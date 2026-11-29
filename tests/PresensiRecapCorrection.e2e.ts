@@ -1,0 +1,163 @@
+import { Buffer } from 'node:buffer';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+const PREVIEW_URL = '/dashboard/preview-converted?role=guru';
+const CLASS_ID = 8;
+const STUDENT_ID = 1001;
+const CORRECTION_NOTE = 'Klarifikasi Wali Murid / Surat Susulan';
+
+/**
+ * Build the single recap row the page renders.
+ *
+ * @returns One recap payload shaped like the backend response.
+ */
+function recapRow() {
+  return {
+    bulan: 10,
+    class_id: CLASS_ID,
+    class_name: 'VIII A',
+    created_at: '2026-10-31T00:00:00Z',
+    id: 1,
+    persentase_hadir: 90,
+    status_kunci: 'draft',
+    student_id: STUDENT_ID,
+    student_name: 'Aisyah Pratama',
+    tahun: 2026,
+    total_alpa: 0,
+    total_hadir: 18,
+    total_izin: 1,
+    total_sakit: 0,
+    verified_by: null,
+  };
+}
+
+/**
+ * Build an unsigned session token the proxy accepts for the given roles.
+ *
+ * @param roles - Staff roles carried in the token claims.
+ * @returns A JWT-shaped token string.
+ */
+function sessionToken(roles: string[]) {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256' })).toString('base64url');
+  const claims = Buffer.from(
+    JSON.stringify({
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      roles,
+      school_id: 1,
+    }),
+  ).toString('base64url');
+  return `${header}.${claims}.test-signature`;
+}
+
+/**
+ * Serve the recap list, the daily rows, and the two write calls from fixtures.
+ *
+ * The daily fixture flips only after the attendance write lands, so reopening the modal proves
+ * the screen re-reads the backend rather than trusting local state.
+ *
+ * @param page - Playwright page whose backend calls are intercepted.
+ * @returns Collected write calls, inspected by the assertions.
+ */
+async function stubCorrectionApi(page: Page) {
+  let corrected = false;
+  const writes: string[] = [];
+
+  await page.route('**/api/backend/v1/recaps/students**', async (route) => {
+    await route.fulfill({
+      body: JSON.stringify({ data: [recapRow()] }),
+      contentType: 'application/json',
+      status: 200,
+    });
+  });
+
+  await page.route(`**/api/backend/v1/recaps/students/${STUDENT_ID}/daily**`, async (route) => {
+    const data = corrected
+      ? [
+          { keterangan: CORRECTION_NOTE, status: 'hadir', tanggal: '2026-10-05' },
+          { keterangan: null, status: 'izin', tanggal: '2026-10-12' },
+        ]
+      : [
+          { keterangan: null, status: 'izin', tanggal: '2026-10-05' },
+          { keterangan: null, status: 'izin', tanggal: '2026-10-12' },
+        ];
+
+    await route.fulfill({
+      body: JSON.stringify({ data }),
+      contentType: 'application/json',
+      status: 200,
+    });
+  });
+
+  await page.route('**/api/backend/v1/attendance-sessions', async (route) => {
+    writes.push(`session:${route.request().postData() ?? ''}`);
+    await route.fulfill({
+      body: JSON.stringify({
+        data: {
+          class_id: CLASS_ID,
+          class_subject_id: null,
+          created_at: '2026-10-05T00:00:00Z',
+          id: 555,
+          is_locked: false,
+          recorded_by: 1,
+          tanggal: '2026-10-05',
+        },
+      }),
+      contentType: 'application/json',
+      status: 200,
+    });
+  });
+
+  await page.route('**/api/backend/v1/attendance-sessions/555/attendances', async (route) => {
+    writes.push(`attendance:${route.request().postData() ?? ''}`);
+    corrected = true;
+    await route.fulfill({ body: JSON.stringify({ data: {} }), contentType: 'application/json', status: 200 });
+  });
+
+  return writes;
+}
+
+test.describe('Presensi recap calendar correction', () => {
+  test.describe.configure({ timeout: 90_000 });
+
+  test.beforeEach(async ({ context }) => {
+    await context.addCookies([
+      {
+        httpOnly: true,
+        name: 'ifter_token',
+        url: test.info().project.use.baseURL ?? 'http://localhost:3008',
+        value: sessionToken(['guru']),
+      },
+    ]);
+  });
+
+  test('persists the correction through the backend instead of local state', async ({ page }) => {
+    const writes = await stubCorrectionApi(page);
+    await page.goto(PREVIEW_URL);
+
+    await page.locator('button', { hasText: 'Kalender & Koreksi' }).first().click();
+    await expect(page.locator('h2', { hasText: 'Aisyah Pratama' })).toBeVisible();
+
+    // Pick day 5 and switch it to hadir, then save the correction.
+    await page.getByRole('button', { name: /^Tanggal 5,/u }).click();
+    await page.locator('button', { hasText: /^Hadir$/u }).click();
+    await page.getByRole('button', { name: 'Simpan Koreksi' }).click();
+
+    await expect(page.getByText('Koreksi berhasil disimpan.')).toBeVisible();
+
+    // The correction must have travelled through the session and attendance endpoints.
+    expect(writes).toHaveLength(2);
+    expect(writes[0]).toContain(`"class_id":${CLASS_ID}`);
+    expect(writes[0]).toContain('"tanggal":"2026-10-05"');
+    expect(writes[1]).toContain(`"student_id":${STUDENT_ID}`);
+    expect(writes[1]).toContain('"status":"hadir"');
+
+    // Reopen the same student: the value must come back from the backend, not from memory.
+    await page.locator('button', { hasText: 'Tutup' }).click();
+    await page.locator('button', { hasText: 'Kalender & Koreksi' }).first().click();
+    await expect(page.locator('h2', { hasText: 'Aisyah Pratama' })).toBeVisible();
+    // Day 5 must now read hadir, which only the backend fixture can have produced.
+    await expect(page.getByRole('button', { name: /^Tanggal 5, Hadir/u })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Tanggal 12, Izin/u })).toBeVisible();
+  });
+});

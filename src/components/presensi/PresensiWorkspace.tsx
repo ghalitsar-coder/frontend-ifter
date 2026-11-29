@@ -16,6 +16,13 @@ import type { PresensiRosterEntry } from '@/components/presensi/PresensiRosterLi
 import { PresensiRosterToolbar } from '@/components/presensi/PresensiRosterToolbar';
 import type { PresensiSortOption } from '@/components/presensi/PresensiRosterToolbar';
 import { PresensiSaveBar } from '@/components/presensi/PresensiSaveBar';
+import {
+  daysInMonth,
+  periodDateValue,
+  semesterCalendarYear,
+  semesterMonths,
+} from '@/components/presensi/PresensiPeriodFilter';
+import type { PresensiSemester } from '@/components/presensi/PresensiPeriodFilter';
 import { PresensiSessionBanner } from '@/components/presensi/PresensiSessionBanner';
 import { PresensiSessionBar } from '@/components/presensi/PresensiSessionBar';
 import { countPresensiStatuses, presensiPercent } from '@/components/presensi/presensiStatusStyles';
@@ -168,7 +175,14 @@ export function PresensiWorkspace() {
   // shortcut: PUT cannot unset a row, so students that were blank at snapshot time stay marked once saved.
   // shortcut: id 0 never leaves the browser — every read stays disabled until a class is picked.
   const [classId, setClassId] = useState(0);
-  const [tanggal, setTanggal] = useState(() => format(new Date(), 'yyyy-MM-dd'));
+  // The session is addressed by an explicit day, so the toolbar picks year, semester, month, and
+  // day instead of a raw date input that could carry a month outside the chosen semester.
+  const [academicYear, setAcademicYear] = useState(2026);
+  const [semester, setSemester] = useState<PresensiSemester>('ganjil');
+  const [month, setMonth] = useState(() => Number(format(new Date(), 'M')));
+  const [day, setDay] = useState(() => Number(format(new Date(), 'd')));
+  const tanggal = periodDateValue(academicYear, semester, month, day);
+  const periodYear = semesterCalendarYear(academicYear, semester);
   const [overrides, setOverrides] = useState<Record<string, Exclude<PresensiStatus, 'none'>>>({});
   const [activeFilter, setActiveFilter] = useState<PresensiFilter>('all');
   const [sortOption, setSortOption] = useState<PresensiSortOption>('nomor');
@@ -325,15 +339,34 @@ export function PresensiWorkspace() {
     currentPage * ROSTER_PAGE_SIZE,
   );
 
-  const handleTanggalChange = (nextTanggal: string) => {
-    // Clearing the native date field would send an empty tanggal the backend rejects outright.
-    if (nextTanggal === '') {
-      return;
-    }
-
-    setTanggal(nextTanggal);
+  const resetSessionSelection = () => {
     setOverrides({});
     setPage(1);
+  };
+
+  const handleSemesterChange = (nextSemester: PresensiSemester) => {
+    setSemester(nextSemester);
+    // Keep the day inside the new semester by landing on its first month.
+    const firstMonth = semesterMonths(nextSemester)[0] ?? 7;
+    setMonth(firstMonth);
+    resetSessionSelection();
+  };
+
+  const handleMonthChange = (nextMonth: number) => {
+    setMonth(nextMonth);
+    // Clamp the day so switching to a shorter month never points past its end.
+    setDay((current) => Math.min(current, daysInMonth(periodYear, nextMonth)));
+    resetSessionSelection();
+  };
+
+  const handleAcademicYearChange = (nextYear: number) => {
+    setAcademicYear(nextYear);
+    resetSessionSelection();
+  };
+
+  const handleDayChange = (nextDay: number) => {
+    setDay(nextDay);
+    resetSessionSelection();
   };
 
   const handleStatusChange = (id: string, status: Exclude<PresensiStatus, 'none'>) => {
@@ -412,6 +445,11 @@ export function PresensiWorkspace() {
     presentToast(t('demo_capture_label'), t('demo_capture_description'));
   };
 
+  const noteStudent =
+    noteRequest === null
+      ? null
+      : (students.find((student) => student.id === noteRequest.student.id) ?? noteRequest.student);
+
   return (
     <div className="flex w-full flex-col">
       <div className="flex w-full flex-col gap-space-lg">
@@ -449,11 +487,17 @@ export function PresensiWorkspace() {
         <PresensiClassHero
           locked={locked}
           namaKelas={activeClass.nama_kelas}
+          academicYear={academicYear}
+          day={day}
+          month={month}
+          onAcademicYearChange={handleAcademicYearChange}
+          onDayChange={handleDayChange}
           onMarkRemainingPresent={handleMarkRemainingPresent}
-          onTanggalChange={handleTanggalChange}
+          onMonthChange={handleMonthChange}
+          onSemesterChange={handleSemesterChange}
           progressPercent={progressPercent}
           recorded={counts.recorded}
-          tanggal={tanggal}
+          semester={semester}
           total={counts.total}
           waliKelas={activeClass.wali_kelas}
         />
@@ -504,7 +548,8 @@ export function PresensiWorkspace() {
 
       {!locked && (
         <PresensiSaveBar
-          disabled={counts.recorded === 0 || save.isPending}
+          disabled={Object.keys(overrides).length === 0 || save.isPending}
+          markRemainingDisabled={counts.unrecorded === 0 || save.isPending}
           onMarkRemainingAndSave={handleMarkRemainingAndSave}
           onSaveDraft={handleSaveDraft}
           recorded={counts.recorded}
@@ -520,15 +565,18 @@ export function PresensiWorkspace() {
         visible={toast !== null}
       />
 
-      {noteRequest !== null && (
+      {noteRequest !== null && noteStudent !== null ? (
         <PresensiDispensationModal
+          onCategoryChange={(category) => {
+            handleStatusChange(noteStudent.id, category);
+          }}
           onClose={() => {
             setNoteRequest(null);
           }}
           ordinal={noteRequest.ordinal}
-          student={noteRequest.student}
+          student={noteStudent}
         />
-      )}
+      ) : null}
     </div>
   );
 }
