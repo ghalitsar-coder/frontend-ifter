@@ -122,7 +122,11 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             href: '/dashboard/presensi',
             badge: { label: '2 Belum', tone: 'pine' },
           },
-          { icon: 'history', label: 'Riwayat & Rekap Kelas' },
+          {
+            icon: 'history',
+            label: 'Riwayat & Rekap Kelas',
+            href: '/dashboard/presensi/histori',
+          },
         ],
       },
       {

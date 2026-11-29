@@ -1,6 +1,17 @@
 import type { Envelope } from '@/services/presensiApi';
-import { PresensiApiError } from '@/services/presensiApi';
-import type { ClassRecapSummary, RecapVerification, StaffRecap, StudentRecap } from '@/types/recap';
+import {
+  createSession,
+  PresensiApiError,
+  recordAttendances,
+} from '@/services/presensiApi';
+import type {
+  ClassRecapSummary,
+  RecapVerification,
+  StaffRecap,
+  StudentDailyAttendance,
+  StudentDailyStatus,
+  StudentRecap,
+} from '@/types/recap';
 
 /**
  * Call the Go backend through the /api/backend passthrough.
@@ -88,6 +99,43 @@ export async function listStudentRecaps(bulan: number, tahun: number): Promise<S
   );
 
   return envelope.data ?? [];
+}
+
+/**
+ * Fetch per-day attendance logs for one student in a month.
+ * Returns an empty list if the backend endpoint is not available yet (404).
+ *
+ * @param studentId - Student ID.
+ * @param bulan - Month number (1–12).
+ * @param tahun - 4-digit year.
+ * @returns Daily attendance records ordered by date.
+ * @throws {PresensiApiError} When the backend fails for reasons other than 404.
+ */
+export async function listStudentDailyAttendances(
+  studentId: number,
+  bulan: number,
+  tahun: number,
+): Promise<StudentDailyAttendance[]> {
+  try {
+    const envelope = await recapRequest<StudentDailyAttendance[]>(
+      `v1/recaps/students/${studentId}/daily?bulan=${bulan}&tahun=${tahun}`,
+    );
+
+    if (Array.isArray(envelope)) {
+      return envelope;
+    }
+    const responseWithData = envelope as unknown as { data?: StudentDailyAttendance[] };
+    if (responseWithData.data && Array.isArray(responseWithData.data)) {
+      return responseWithData.data;
+    }
+    return [];
+  } catch (error) {
+    if (error instanceof PresensiApiError && error.status === 404) {
+      return [];
+    }
+
+    throw error;
+  }
 }
 
 /**
@@ -201,4 +249,42 @@ export function toClassSummaries(students: StudentRecap[]): ClassRecapSummary[] 
   }
 
   return [...map.values()].toSorted((a, b) => a.class_name.localeCompare(b.class_name));
+}
+
+/**
+ * Fields needed to rewrite one student's row on a single day.
+ */
+export type CorrectDailyAttendanceInput = {
+  classId: number;
+  studentId: number;
+  tanggal: string;
+  status: StudentDailyStatus;
+  keterangan: string | null;
+};
+
+/**
+ * Persist one daily attendance correction from the recap calendar.
+ *
+ * The backend has no per-day write endpoint, so this mirrors what the presensi page does:
+ * resolve the session of that class and date, then write the single student's row into it.
+ * Session creation is idempotent, so correcting the same day twice reuses the same session.
+ *
+ * @param input - Class, date, student, and the corrected status and note.
+ * @returns The session id that now holds the corrected row.
+ * @throws {PresensiApiError} When the session or the attendance write fails.
+ */
+export async function correctStudentDailyAttendance(
+  input: CorrectDailyAttendanceInput,
+): Promise<number> {
+  const session = await createSession({ class_id: input.classId, tanggal: input.tanggal });
+
+  await recordAttendances(session.id, [
+    {
+      keterangan: input.keterangan,
+      status: input.status,
+      student_id: input.studentId,
+    },
+  ]);
+
+  return session.id;
 }

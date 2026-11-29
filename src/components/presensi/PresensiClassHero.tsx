@@ -1,6 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { PresensiSemester } from '@/components/presensi/PresensiPeriodFilter';
+import { PresensiPeriodFilter } from '@/components/presensi/PresensiPeriodFilter';
 
 /**
  * Editorial class context hero with session meta and the quick mark-present action.
@@ -15,9 +17,15 @@ export function PresensiClassHero(props: {
   locked: boolean;
   namaKelas: string;
   waliKelas: string | null;
-  tanggal: string;
+  academicYear: number;
+  semester: PresensiSemester;
+  month: number;
+  day: number;
+  onAcademicYearChange: (year: number) => void;
+  onSemesterChange: (semester: PresensiSemester) => void;
+  onMonthChange: (month: number) => void;
+  onDayChange: (day: number) => void;
   onMarkRemainingPresent: () => void;
-  onTanggalChange: (tanggal: string) => void;
 }) {
   const t = useTranslations('PresensiPage');
 
@@ -39,25 +47,16 @@ export function PresensiClassHero(props: {
           </span>
         </h1>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 font-label-md text-label-md text-on-surface-variant">
-          <label className="inline-flex items-center gap-1.5">
-            <span className="sr-only">{t('date_picker_label')}</span>
-            <span className="material-symbols-outlined text-[18px] text-text-muted">
-              calendar_today
-            </span>
-            <input
-              className="rounded-lg border border-border-control bg-surface px-2 py-1 font-label-md text-label-md text-on-surface focus:border-pine-deep focus:ring-1 focus:ring-pine-deep focus:outline-none"
-              onChange={(event) => {
-                props.onTanggalChange(event.target.value);
-              }}
-              type="date"
-              value={props.tanggal}
-            />
-          </label>
-          <span className="text-border-control">•</span>
-          <span className="inline-flex items-center gap-1.5 font-medium text-emerald-900">
-            <span className="material-symbols-outlined text-[18px] text-pine-deep">schedule</span>
-            {t('session_time')}
-          </span>
+          <PresensiPeriodFilter
+            academicYear={props.academicYear}
+            day={props.day}
+            month={props.month}
+            onAcademicYearChange={props.onAcademicYearChange}
+            onDayChange={props.onDayChange}
+            onMonthChange={props.onMonthChange}
+            onSemesterChange={props.onSemesterChange}
+            semester={props.semester}
+          />
           <span className="text-border-control">•</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[18px] text-text-muted">

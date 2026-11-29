@@ -27,14 +27,9 @@ export function PresensiSessionBanner(props: {
           <span className="absolute top-[-0.25rem] right-[-0.25rem] h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" />
         </div>
         <div className="flex flex-col">
-          <div className="flex items-center gap-2">
-            <h3 className="font-headline-sm text-headline-sm font-bold tracking-tight text-white">
-              {t('banner_title')}
-            </h3>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold tracking-wider text-amber-gold uppercase">
-              {t('banner_time_left')}
-            </span>
-          </div>
+          <h3 className="font-headline-sm text-headline-sm font-bold tracking-tight text-white">
+            {t('banner_title')}
+          </h3>
           <p className="mt-0.5 font-caption text-caption text-emerald-100/90">
             {t('banner_description', {
               recorded: props.recorded,
