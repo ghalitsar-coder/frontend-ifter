@@ -1,4 +1,4 @@
-import type { DispensationState } from '@/types/presensi';
+import type { DispensationState, PresensiStatus } from '@/types/presensi';
 
 /**
  * Shell geometry the Stitch export uses per state: `record` is the editable
@@ -10,6 +10,20 @@ export type DispensationLayout = 'record' | 'register' | 'upload';
  * Absence category the teacher files the dispensation under.
  */
 export type DispensationCategory = 'izin' | 'sakit';
+
+/**
+ * Map a roster absence status onto the dispensation category tabs.
+ *
+ * @param status - Current roster status for the student.
+ * @returns Matching category, or null when the status is not sakit/izin.
+ */
+export function categoryFromStudentStatus(status: PresensiStatus): DispensationCategory | null {
+  if (status === 'sakit' || status === 'izin') {
+    return status;
+  }
+
+  return null;
+}
 
 /**
  * Values collected by the upload form.

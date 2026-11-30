@@ -2,12 +2,16 @@
 
 import { useState } from 'react';
 import {
+  categoryFromStudentStatus,
   DISPENSATION_LAYOUT,
   EMPTY_DISPENSATION_DRAFT,
   nextDispensationState,
   readDispensationDocument,
 } from '@/components/presensi/presensiDispensation';
-import type { DispensationDraft } from '@/components/presensi/presensiDispensation';
+import type {
+  DispensationCategory,
+  DispensationDraft,
+} from '@/components/presensi/presensiDispensation';
 import { PresensiDispensationRecord } from '@/components/presensi/PresensiDispensationRecord';
 import { PresensiDispensationRegister } from '@/components/presensi/PresensiDispensationRegister';
 import { PresensiDispensationUpload } from '@/components/presensi/PresensiDispensationUpload';
@@ -34,28 +38,56 @@ const SHELL_CLASSES = {
 const CHUNK_PACE_MS = 60;
 
 /**
+ * Seed the upload draft so the category tab matches the roster row that opened it.
+ *
+ * @param student - Roster row the teacher opened the note for.
+ * @returns Draft with category aligned to sakit/izin when applicable.
+ */
+function draftFromStudent(student: PresensiStudent): DispensationDraft {
+  return {
+    ...EMPTY_DISPENSATION_DRAFT,
+    category: categoryFromStudentStatus(student.status) ?? EMPTY_DISPENSATION_DRAFT.category,
+  };
+}
+
+/**
  * Absence note dialog for permission and official dispensation requests, picking
  * its shell from where the filing currently stands.
  *
- * @param props - Student context and close handler.
+ * @param props - Student context, close handler, and category sync into the roster.
  * @returns Modal overlay for the dispensation flow.
  */
 export function PresensiDispensationModal(props: {
   student: PresensiStudent;
   ordinal: number;
+  onCategoryChange: (category: DispensationCategory) => void;
   onClose: () => void;
 }) {
   const [state, setState] = useState<DispensationState>(
     props.student.hasDocument ? 'detail' : 'initial',
   );
-  const [draft, setDraft] = useState<DispensationDraft>(EMPTY_DISPENSATION_DRAFT);
+  const [draft, setDraft] = useState<DispensationDraft>(() => draftFromStudent(props.student));
   const [abort, setAbort] = useState<AbortController | null>(null);
   const [percent, setPercent] = useState(0);
   const shell = SHELL_CLASSES[DISPENSATION_LAYOUT[state]];
+  const liveCategory = categoryFromStudentStatus(props.student.status) ?? draft.category;
+  const draftForUi = liveCategory === draft.category ? draft : { ...draft, category: liveCategory };
+
+  function handleDraftChange(next: DispensationDraft) {
+    setDraft(next);
+    if (next.category !== draft.category) {
+      props.onCategoryChange(next.category);
+    }
+  }
+
+  function handleCategoryChange(category: DispensationCategory) {
+    setDraft((current) => ({ ...current, category }));
+    props.onCategoryChange(category);
+  }
 
   async function upload() {
-    const { document } = draft;
-    const next = nextDispensationState(state, { draft, type: 'submit' });
+    const { document } = draftForUi;
+    const next = nextDispensationState(state, { draft: draftForUi, type: 'submit' });
     setState(next);
 
     if (next !== 'uploading' || !document) {
@@ -91,6 +123,7 @@ export function PresensiDispensationModal(props: {
       case 'detail': {
         return (
           <PresensiDispensationRecord
+            onCategoryChange={handleCategoryChange}
             onClose={props.onClose}
             onRatify={ratify}
             ordinal={props.ordinal}
@@ -101,7 +134,7 @@ export function PresensiDispensationModal(props: {
       case 'verified': {
         return (
           <PresensiDispensationVerified
-            file={draft.document}
+            file={draftForUi.document}
             onClose={props.onClose}
             ordinal={props.ordinal}
             student={props.student}
@@ -111,7 +144,7 @@ export function PresensiDispensationModal(props: {
       case 'approved': {
         return (
           <PresensiDispensationRegister
-            file={draft.document}
+            file={draftForUi.document}
             onClose={props.onClose}
             ordinal={props.ordinal}
             student={props.student}
@@ -123,10 +156,10 @@ export function PresensiDispensationModal(props: {
       case 'uploading': {
         return (
           <PresensiDispensationUpload
-            draft={draft}
+            draft={draftForUi}
             onCancelUpload={cancelUpload}
             onClose={props.onClose}
-            onDraftChange={setDraft}
+            onDraftChange={handleDraftChange}
             onSubmit={() => {
               void upload();
             }}

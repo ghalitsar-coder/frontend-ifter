@@ -1,5 +1,13 @@
 export type RecapStatus = 'draft' | 'dikunci';
 
+export type StudentDailyStatus = 'hadir' | 'sakit' | 'izin' | 'alpa';
+
+export type StudentDailyAttendance = {
+  tanggal: string;
+  status: StudentDailyStatus;
+  keterangan: string | null;
+};
+
 export type StudentRecap = {
   id: number;
   student_id: number;

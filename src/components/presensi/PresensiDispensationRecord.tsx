@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { DispensationCategory } from '@/components/presensi/presensiDispensation';
 import { PresensiDispensationForm } from '@/components/presensi/PresensiDispensationForm';
 import type { PresensiStudent } from '@/types/presensi';
 
@@ -8,12 +9,13 @@ import type { PresensiStudent } from '@/types/presensi';
  * Detail layout of the dispensation dialog: the editable view of a filed record,
  * with the pine-to-amber accent rail the mock puts above the form.
  *
- * @param props - Student context, close handler, and the ratifying action.
+ * @param props - Student context, close handler, category sync, and the ratifying action.
  * @returns Header, form and action footer of the record view.
  */
 export function PresensiDispensationRecord(props: {
   student: PresensiStudent;
   ordinal: number;
+  onCategoryChange: (category: DispensationCategory) => void;
   onClose: () => void;
   onRatify: () => void;
 }) {
@@ -59,7 +61,11 @@ export function PresensiDispensationRecord(props: {
         </button>
       </div>
 
-      <PresensiDispensationForm ordinal={props.ordinal} student={props.student} />
+      <PresensiDispensationForm
+        onCategoryChange={props.onCategoryChange}
+        ordinal={props.ordinal}
+        student={props.student}
+      />
 
       <div className="flex shrink-0 flex-col-reverse items-center justify-between gap-space-md bg-canvas-base px-space-xl py-space-md sm:flex-row">
         <div className="flex w-full items-center gap-space-xs font-caption text-caption text-text-muted sm:w-auto">

@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { categoryFromStudentStatus } from '@/components/presensi/presensiDispensation';
+import type { DispensationCategory } from '@/components/presensi/presensiDispensation';
 import type { PresensiStudent } from '@/types/presensi';
 
 const RADIO_OPTION_BASE =
@@ -10,12 +12,19 @@ const RADIO_OPTION_BASE =
 /**
  * Scrollable body of the absence-note dialog: identity, category, dates, files, and notes.
  *
- * @param props - Student the note belongs to and its class number.
+ * @param props - Student the note belongs to, class number, and category sync handler.
  * @returns Dialog body sections.
  */
-export function PresensiDispensationForm(props: { student: PresensiStudent; ordinal: number }) {
+export function PresensiDispensationForm(props: {
+  student: PresensiStudent;
+  ordinal: number;
+  onCategoryChange: (category: DispensationCategory) => void;
+}) {
   const t = useTranslations('PresensiPage');
-  const [category, setCategory] = useState<'sakit' | 'izin'>('izin');
+  const [categoryFallback, setCategoryFallback] = useState<DispensationCategory>(
+    () => categoryFromStudentStatus(props.student.status) ?? 'izin',
+  );
+  const category = categoryFromStudentStatus(props.student.status) ?? categoryFallback;
   const [subCategory, setSubCategory] = useState(0);
   const [detail, setDetail] = useState(t('form_detail_default'));
   const [sessionScope, setSessionScope] = useState(0);
@@ -93,7 +102,8 @@ export function PresensiDispensationForm(props: { student: PresensiStudent; ordi
                 : 'text-text-muted hover:bg-surface-card/60 hover:text-text-primary'
             }`}
             onClick={() => {
-              setCategory('sakit');
+              setCategoryFallback('sakit');
+              props.onCategoryChange('sakit');
             }}
             type="button"
           >
@@ -111,7 +121,8 @@ export function PresensiDispensationForm(props: { student: PresensiStudent; ordi
                 : 'text-text-muted hover:bg-surface-card/60 hover:text-text-primary'
             }`}
             onClick={() => {
-              setCategory('izin');
+              setCategoryFallback('izin');
+              props.onCategoryChange('izin');
             }}
             type="button"
           >
