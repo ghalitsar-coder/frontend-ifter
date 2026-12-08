@@ -509,6 +509,8 @@ export function PresensiWorkspace() {
             onMarkRemainingPresent={handleMarkRemainingPresent}
             progressPercent={progressPercent}
             recorded={counts.recorded}
+            saved={counts.recorded > 0}
+            savedAt={session.data.session.created_at}
             total={counts.total}
             unrecorded={counts.unrecorded}
           />
