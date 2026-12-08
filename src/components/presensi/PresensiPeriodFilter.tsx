@@ -82,6 +82,38 @@ export function daysInMonth(year: number, month: number): number {
 }
 
 /**
+ * Period selection restored when the teacher asks to jump back to today.
+ */
+export type PresensiPeriodSelection = {
+  academicYear: number;
+  semester: PresensiSemester;
+  month: number;
+  day: number;
+};
+
+/**
+ * Map a real date onto the academic year, semester, month, and day the toolbar understands.
+ *
+ * The academic year starts in July, so any date from July onwards belongs to that calendar year's
+ * ganjil semester while January to June belongs to the genap semester of the previous year, for
+ * example 2027-02-10 is TA 2026/2027 genap.
+ *
+ * @param today - Date to resolve, defaults to the current date.
+ * @returns Selection whose `periodDateValue` equals the input date.
+ */
+export function periodSelectionForDate(today: Date = new Date()): PresensiPeriodSelection {
+  const month = today.getMonth() + 1;
+  const isGanjil = month >= GANJIL_MONTHS[0];
+
+  return {
+    academicYear: isGanjil ? today.getFullYear() : today.getFullYear() - 1,
+    semester: isGanjil ? 'ganjil' : 'genap',
+    month,
+    day: today.getDate(),
+  };
+}
+
+/**
  * Period picker: academic year, semester, month, and day, replacing the raw date input.
  *
  * @param props - Current selection and the change handlers.
@@ -92,10 +124,13 @@ export function PresensiPeriodFilter(props: {
   semester: PresensiSemester;
   month: number;
   day: number;
+  /** True when the current selection already points at today. */
+  isToday?: boolean;
   onAcademicYearChange: (year: number) => void;
   onSemesterChange: (semester: PresensiSemester) => void;
   onMonthChange: (month: number) => void;
   onDayChange: (day: number) => void;
+  onResetToToday: () => void;
 }) {
   const t = useTranslations('PresensiPage');
   const year = semesterCalendarYear(props.academicYear, props.semester);
@@ -183,6 +218,21 @@ export function PresensiPeriodFilter(props: {
           ))}
         </select>
       </label>
+
+      <button
+        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 font-label-md text-label-md transition-colors ${
+          props.isToday === true
+            ? 'border-border-control bg-canvas-base text-text-muted'
+            : 'border-pine-deep bg-surface text-pine-deep hover:bg-surface-container'
+        }`}
+        disabled={props.isToday === true}
+        onClick={props.onResetToToday}
+        title={t('filter_reset_today_hint')}
+        type="button"
+      >
+        <span className="material-symbols-outlined text-[16px]">today</span>
+        <span>{t('filter_reset_today')}</span>
+      </button>
     </div>
   );
 }

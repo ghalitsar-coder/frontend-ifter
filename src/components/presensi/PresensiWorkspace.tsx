@@ -13,6 +13,7 @@ import { PresensiNotice } from '@/components/presensi/PresensiNotice';
 import {
   daysInMonth,
   periodDateValue,
+  periodSelectionForDate,
   semesterCalendarYear,
   semesterMonths,
 } from '@/components/presensi/PresensiPeriodFilter';
@@ -177,8 +178,10 @@ export function PresensiWorkspace() {
   const [classId, setClassId] = useState(0);
   // The session is addressed by an explicit day, so the toolbar picks year, semester, month, and
   // day instead of a raw date input that could carry a month outside the chosen semester.
-  const [academicYear, setAcademicYear] = useState(2026);
-  const [semester, setSemester] = useState<PresensiSemester>('ganjil');
+  const [academicYear, setAcademicYear] = useState(() => periodSelectionForDate().academicYear);
+  const [semester, setSemester] = useState<PresensiSemester>(
+    () => periodSelectionForDate().semester,
+  );
   const [month, setMonth] = useState(() => Number(format(new Date(), 'M')));
   const [day, setDay] = useState(() => Number(format(new Date(), 'd')));
   const tanggal = periodDateValue(academicYear, semester, month, day);
@@ -369,6 +372,25 @@ export function PresensiWorkspace() {
     resetSessionSelection();
   };
 
+  const handleResetToToday = () => {
+    const today = periodSelectionForDate();
+    setAcademicYear(today.academicYear);
+    setSemester(today.semester);
+    setMonth(today.month);
+    setDay(today.day);
+    resetSessionSelection();
+  };
+
+  const isToday = (() => {
+    const today = periodSelectionForDate();
+    return (
+      today.academicYear === academicYear &&
+      today.semester === semester &&
+      today.month === month &&
+      today.day === day
+    );
+  })();
+
   const handleStatusChange = (id: string, status: Exclude<PresensiStatus, 'none'>) => {
     setOverrides((current) => ({ ...current, [id]: status }));
   };
@@ -490,10 +512,12 @@ export function PresensiWorkspace() {
           academicYear={academicYear}
           day={day}
           month={month}
+          isToday={isToday}
           onAcademicYearChange={handleAcademicYearChange}
           onDayChange={handleDayChange}
           onMarkRemainingPresent={handleMarkRemainingPresent}
           onMonthChange={handleMonthChange}
+          onResetToToday={handleResetToToday}
           onSemesterChange={handleSemesterChange}
           progressPercent={progressPercent}
           recorded={counts.recorded}

@@ -290,6 +290,8 @@
     "filter_hadir": "Hadir ({count})",
     "filter_izin": "Izin ({count})",
     "filter_month_label": "Bulan",
+    "filter_reset_today": "Hari ini",
+    "filter_reset_today_hint": "Kembali ke tanggal hari ini",
     "filter_sakit": "Sakit ({count})",
     "filter_semester_ganjil": "Ganjil",
     "filter_semester_genap": "Genap",
