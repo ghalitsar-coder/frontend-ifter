@@ -1,21 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { toAttendanceInputs, toPresensiStudent } from '@/services/presensiApi';
+import { toPresensiStudent, withAttendanceEdit } from '@/services/presensiApi';
 import type { SessionAttendance } from '@/services/presensiApi';
-import type { PresensiStatus, PresensiStudent } from '@/types/presensi';
 
 function attendanceRow(overrides: Partial<SessionAttendance>): SessionAttendance {
   return {
     keterangan: null,
     nama: 'Budi Santoso',
     nis: '00829107',
+    revision: 1,
     status: 'hadir',
     student_id: 7,
     ...overrides,
   };
-}
-
-function student(id: string, status: PresensiStatus, note?: string): PresensiStudent {
-  return { id, initials: 'BS', name: 'Budi Santoso', nisn: '00829107', note, status };
 }
 
 describe('Presensi roster mapper', () => {
@@ -65,20 +61,32 @@ describe('Presensi roster mapper', () => {
 });
 
 describe('Presensi save payload', () => {
-  it('sends every marked row and drops the unmarked ones', () => {
-    expect(
-      toAttendanceInputs([
-        student('7', 'hadir'),
-        student('8', 'none'),
-        student('9', 'sakit', 'Surat dokter'),
-      ]),
-    ).toStrictEqual([
-      { keterangan: null, status: 'hadir', student_id: 7 },
-      { keterangan: 'Surat dokter', status: 'sakit', student_id: 9 },
+  it('keeps only changed rows using the displayed revision', () => {
+    const row = attendanceRow({ keterangan: 'Surat dokter', revision: 4 });
+    const draft = withAttendanceEdit({ draft: {}, row, status: 'sakit' });
+    const sameStatus = withAttendanceEdit({
+      draft,
+      row: attendanceRow({ student_id: 8 }),
+      status: 'hadir',
+    });
+
+    expect(Object.values(sameStatus)).toStrictEqual([
+      { keterangan: 'Surat dokter', revision: 4, status: 'sakit', student_id: 7 },
     ]);
   });
 
-  it('sends nothing when the teacher has not marked a single student', () => {
-    expect(toAttendanceInputs([student('1', 'none')])).toStrictEqual([]);
+  it('preserves the first revision until the pending change is discarded', () => {
+    const row = attendanceRow({ revision: 0, status: null });
+    const draft = withAttendanceEdit({ draft: {}, row, status: 'sakit' });
+    const updated = withAttendanceEdit({
+      draft,
+      row: { ...row, revision: 1, status: 'hadir' },
+      status: 'izin',
+    });
+
+    expect(updated['7']?.revision).toBe(0);
+    expect(
+      withAttendanceEdit({ draft, row: { ...row, status: 'hadir' }, status: 'hadir' }),
+    ).toStrictEqual({});
   });
 });

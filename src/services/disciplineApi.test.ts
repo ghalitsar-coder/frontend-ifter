@@ -60,10 +60,19 @@ describe('Discipline queries & mutations', () => {
     );
   });
 
+  it.each([{}, { data: { deleted: false } }])('rejects an unconfirmed deletion', async (body) => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(Response.json(body)));
+    await expect(deleteViolationRecord(5)).rejects.toMatchObject({ code: 'delete_unconfirmed' });
+  });
+
   it('calls CRUD endpoints for violation types, violations, watchlist, and summons', async () => {
     const fetcher = vi
       .fn<typeof fetch>()
-      .mockImplementation(() => Promise.resolve(Response.json({ data: { id: 1 } })));
+      .mockImplementation((_input, init) =>
+        Promise.resolve(
+          Response.json({ data: init?.method === 'DELETE' ? { deleted: true } : { id: 1 } }),
+        ),
+      );
     vi.stubGlobal('fetch', fetcher);
 
     await createViolationType({

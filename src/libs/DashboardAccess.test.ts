@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeBackendToken, isAllowedPage } from './DashboardAccess';
+import { canManageRecaps, decodeBackendToken, isAllowedPage } from './DashboardAccess';
 
 function encodeSegment(value: unknown): string {
   return btoa(JSON.stringify(value)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -48,7 +48,6 @@ describe(isAllowedPage, () => {
   it('admits teachers and administrators to personal attendance', () => {
     expect(isAllowedPage(['guru'], 'absen')).toBeTruthy();
     expect(isAllowedPage(['admin'], 'absen')).toBeTruthy();
-    expect(isAllowedPage(['school_admin'], 'absen')).toBeTruthy();
   });
 
   it('admits kesiswaan to personal attendance', () => {
@@ -66,8 +65,8 @@ describe(isAllowedPage, () => {
     expect(isAllowedPage(['kesiswaan'], 'kedisiplinan')).toBeTruthy();
   });
 
-  it('denies TU access to teacher attendance', () => {
-    expect(isAllowedPage(['tu'], 'presensi')).toBeFalsy();
+  it('admits TU to daily attendance', () => {
+    expect(isAllowedPage(['tu'], 'presensi')).toBeTruthy();
   });
 
   it.each(['guru', 'admin', 'school_admin', 'kepsek', 'tu'])(
@@ -77,12 +76,39 @@ describe(isAllowedPage, () => {
     },
   );
 
-  it('treats any role containing admin as allowed on general restricted pages', () => {
-    expect(isAllowedPage(['school_admin'], 'presensi')).toBeTruthy();
+  it('matches the backend administrator role exactly', () => {
+    expect(isAllowedPage(['admin'], 'presensi')).toBeTruthy();
+    expect(isAllowedPage(['school_admin'], 'presensi')).toBeFalsy();
   });
+
+  it('allows QR management only for accounts with the TU role', () => {
+    expect(isAllowedPage(['tu'], 'qr')).toBeTruthy();
+    expect(isAllowedPage(['admin'], 'qr')).toBeFalsy();
+    expect(isAllowedPage(['admin', 'tu'], 'qr')).toBeTruthy();
+  });
+
+  it.each(['kepala_sekolah', 'kepsek'])(
+    'allows %s to read recaps and denies daily edits',
+    (role) => {
+      expect(isAllowedPage([role], 'rekap')).toBeTruthy();
+      expect(isAllowedPage([role], 'presensi')).toBeFalsy();
+    },
+  );
 
   it('allows every signed-in role on unrestricted dashboard pages', () => {
     expect(isAllowedPage(['tu'], '')).toBeTruthy();
     expect(isAllowedPage(['kepsek'], 'segera')).toBeTruthy();
+  });
+});
+
+describe(canManageRecaps, () => {
+  it('permits edits for TU and administrator roles', () => {
+    expect(canManageRecaps(['admin'])).toBeTruthy();
+    expect(canManageRecaps(['tu'])).toBeTruthy();
+    expect(canManageRecaps(['kepala_sekolah', 'tu'])).toBeTruthy();
+  });
+
+  it.each(['kepala_sekolah', 'kepsek', 'guru', 'kesiswaan'])('denies %s recap edits', (role) => {
+    expect(canManageRecaps([role])).toBeFalsy();
   });
 });

@@ -1,9 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { MaterialIcon } from '@/components/landing/MaterialIcon';
 import { PresensiClassHero } from '@/components/presensi/PresensiClassHero';
 import { PresensiDispensationModal } from '@/components/presensi/PresensiDispensationModal';
@@ -13,6 +12,7 @@ import { PresensiNotice } from '@/components/presensi/PresensiNotice';
 import {
   daysInMonth,
   periodDateValue,
+  PresensiPeriodFilter,
   semesterCalendarYear,
   semesterMonths,
 } from '@/components/presensi/PresensiPeriodFilter';
@@ -28,23 +28,37 @@ import { PresensiSessionBar } from '@/components/presensi/PresensiSessionBar';
 import { countPresensiStatuses, presensiPercent } from '@/components/presensi/presensiStatusStyles';
 import { PresensiSupportCards } from '@/components/presensi/PresensiSupportCards';
 import { PresensiToast } from '@/components/presensi/PresensiToast';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { Env } from '@/libs/Env';
 import {
   AUTH_QUERY_KEY,
   createSession,
   getClasses,
   getSession,
+  lockAttendanceSession,
   recordAttendances,
-  toAttendanceInputs,
   toPresensiStudent,
+  withAttendanceEdit,
 } from '@/services/presensiApi';
-import type { AttendanceInput, SessionDetail } from '@/services/presensiApi';
+import type { AttendanceDraft, AttendanceInput, SessionDetail } from '@/services/presensiApi';
 import type { PresensiFilter, PresensiStatus, PresensiStudent } from '@/types/presensi';
 
 const ROSTER_PAGE_SIZE = 10;
 const TOAST_DURATION_MS = 3500;
 const CLASSES_QUERY_KEY = ['presensi', 'classes'] as const;
 const SESSION_QUERY_KEY = ['presensi', 'session'] as const;
+type SessionQueryKey = readonly [...typeof SESSION_QUERY_KEY, number, string];
+type NoteRequest = { ordinal: number; student: PresensiStudent };
 
 /**
  * Keep roster rows that match the active status filter and search text.
@@ -162,6 +176,116 @@ function readDemoSnapshot(storageKey: string): Record<string, Exclude<PresensiSt
 }
 
 /**
+ * Show pending edits, conflict recovery, and session finalization.
+ *
+ * @param props - Draft counts and finalization actions for the visible session.
+ * @returns The controls for the visible editable session.
+ */
+function PresensiDraftControls(props: {
+  canFinalize: boolean;
+  conflicts: number;
+  locked: boolean;
+  pending: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onReview: () => void;
+  onFinalize: () => void;
+}) {
+  const t = useTranslations('PresensiPage');
+
+  return (
+    <>
+      {props.pending > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-text-muted">{t('pending_draft', { count: props.pending })}</p>
+          {props.conflicts > 0 && (
+            <Button onClick={props.onReview} type="button" variant="outline">
+              {t('review_conflicts', { count: props.conflicts })}
+            </Button>
+          )}
+        </div>
+      )}
+      {!props.locked && (
+        <AlertDialog open={props.open} onOpenChange={props.onOpenChange}>
+          <AlertDialogTrigger
+            disabled={!props.canFinalize}
+            render={<Button type="button" variant="outline" />}
+          >
+            {t('finalize_title')}
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('finalize_title')}</AlertDialogTitle>
+              <AlertDialogDescription>{t('finalize_confirm')}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t('finalize_cancel')}</AlertDialogCancel>
+              <Button onClick={props.onFinalize} type="button">
+                {t('finalize_title')}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+    </>
+  );
+}
+
+/**
+ * Determine which actions are available given the draft and roster state.
+ *
+ * @param state - Lock, write, draft and roster state.
+ * @returns Action availability.
+ */
+function attendanceActions(state: {
+  conflicts: number;
+  finalizing: boolean;
+  locked: boolean;
+  pending: number;
+  saving: boolean;
+  total: number;
+  unrecorded: number;
+}) {
+  const editingDisabled = state.saving || state.finalizing || state.locked;
+  const savingDisabled = editingDisabled || state.conflicts > 0;
+  return {
+    editingDisabled,
+    finalize: !editingDisabled && state.pending === 0 && state.total > 0 && state.unrecorded === 0,
+    markRemaining: !savingDisabled && state.unrecorded > 0,
+    save: !savingDisabled && state.pending > 0,
+  };
+}
+
+/**
+ * Open the note form using the visible student's pending status.
+ *
+ * @param props - Open note request, visible roster and edit callbacks.
+ * @returns The note form for the selected student.
+ */
+function PresensiSessionNote(props: {
+  request: NoteRequest | null;
+  students: PresensiStudent[];
+  onClose: () => void;
+  onStatusChange: (id: string, status: AttendanceInput['status']) => void;
+}) {
+  if (props.request === null) {
+    return null;
+  }
+  const { ordinal, student } = props.request;
+  const displayed = props.students.find((item) => item.id === student.id) ?? student;
+  return (
+    <PresensiDispensationModal
+      onCategoryChange={(category) => {
+        props.onStatusChange(displayed.id, category);
+      }}
+      onClose={props.onClose}
+      ordinal={ordinal}
+      student={displayed}
+    />
+  );
+}
+
+/**
  * Interactive Attendly daily attendance workspace, read from and written to the Go backend. Status
  * edits stay local until the teacher saves, so one screen rebuilds the roster from the session
  * detail plus the pending edits.
@@ -175,24 +299,26 @@ export function PresensiWorkspace() {
   // shortcut: PUT cannot unset a row, so students that were blank at snapshot time stay marked once saved.
   // shortcut: id 0 never leaves the browser — every read stays disabled until a class is picked.
   const [classId, setClassId] = useState(0);
-  // The session is addressed by an explicit day, so the toolbar picks year, semester, month, and
-  // day instead of a raw date input that could carry a month outside the chosen semester.
-  const [academicYear, setAcademicYear] = useState(2026);
-  const [semester, setSemester] = useState<PresensiSemester>('ganjil');
-  const [month, setMonth] = useState(() => Number(format(new Date(), 'M')));
-  const [day, setDay] = useState(() => Number(format(new Date(), 'd')));
+  const openedOn = new Date();
+  const openedMonth = openedOn.getMonth() + 1;
+  const [academicYear, setAcademicYear] = useState(
+    () => openedOn.getFullYear() - (openedMonth < 7 ? 1 : 0),
+  );
+  const [semester, setSemester] = useState<PresensiSemester>(() =>
+    openedMonth < 7 ? 'genap' : 'ganjil',
+  );
+  const [month, setMonth] = useState(openedMonth);
+  const [day, setDay] = useState(() => openedOn.getDate());
   const tanggal = periodDateValue(academicYear, semester, month, day);
   const periodYear = semesterCalendarYear(academicYear, semester);
-  const [overrides, setOverrides] = useState<Record<string, Exclude<PresensiStatus, 'none'>>>({});
+  const [drafts, setDrafts] = useState<Record<string, AttendanceDraft>>({});
+  const [finalizeOpen, setFinalizeOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<PresensiFilter>('all');
   const [sortOption, setSortOption] = useState<PresensiSortOption>('nomor');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
   const [toast, setToast] = useState<{ title: string; description: string } | null>(null);
-  const [noteRequest, setNoteRequest] = useState<{
-    student: PresensiStudent;
-    ordinal: number;
-  } | null>(null);
+  const [noteRequest, setNoteRequest] = useState<NoteRequest | null>(null);
 
   const presentToast = (title: string, description: string) => {
     setToast({ title, description });
@@ -214,10 +340,53 @@ export function PresensiWorkspace() {
     }
   };
 
+  const resetSessionSelection = () => {
+    setNoteRequest(null);
+    setFinalizeOpen(false);
+    setPage(1);
+  };
+
   const handleClassChange = (nextClassId: number) => {
     setClassId(nextClassId);
-    setOverrides({});
-    setPage(1);
+    resetSessionSelection();
+  };
+
+  const handleSemesterChange = (nextSemester: PresensiSemester) => {
+    setSemester(nextSemester);
+    const firstMonth = semesterMonths(nextSemester)[0] ?? 7;
+    setMonth(firstMonth);
+    const year = semesterCalendarYear(academicYear, nextSemester);
+    setDay((current) => Math.min(current, daysInMonth(year, firstMonth)));
+    resetSessionSelection();
+  };
+
+  const handleMonthChange = (nextMonth: number) => {
+    setMonth(nextMonth);
+    setDay((current) => Math.min(current, daysInMonth(periodYear, nextMonth)));
+    resetSessionSelection();
+  };
+
+  const handleAcademicYearChange = (nextYear: number) => {
+    setAcademicYear(nextYear);
+    const year = semesterCalendarYear(nextYear, semester);
+    setDay((current) => Math.min(current, daysInMonth(year, month)));
+    resetSessionSelection();
+  };
+
+  const handleDayChange = (nextDay: number) => {
+    setDay(nextDay);
+    resetSessionSelection();
+  };
+
+  const periodFilterProps = {
+    academicYear,
+    day,
+    month,
+    onAcademicYearChange: handleAcademicYearChange,
+    onDayChange: handleDayChange,
+    onMonthChange: handleMonthChange,
+    onSemesterChange: handleSemesterChange,
+    semester,
   };
 
   const classes = useQuery({
@@ -225,7 +394,10 @@ export function PresensiWorkspace() {
     queryKey: CLASSES_QUERY_KEY,
   });
   const selectedClassId = classId === 0 ? (classes.data?.[0]?.id ?? 0) : classId;
-  const demoSnapshotKey = `${DEMO_SNAPSHOT_PREFIX}${selectedClassId}:${tanggal}`;
+  const draftKey = `${selectedClassId}:${tanggal}`;
+  const draft = drafts[draftKey] ?? {};
+  const demoSnapshotKey = `${DEMO_SNAPSHOT_PREFIX}${draftKey}`;
+  const sessionQueryKey: SessionQueryKey = [...SESSION_QUERY_KEY, selectedClassId, tanggal];
 
   const session = useQuery({
     enabled: selectedClassId > 0,
@@ -241,37 +413,48 @@ export function PresensiWorkspace() {
 
       return detail;
     },
-    queryKey: [...SESSION_QUERY_KEY, selectedClassId, tanggal],
+    queryKey: sessionQueryKey,
   });
 
   const save = useMutation({
-    mutationFn: async (input: { attendances: AttendanceInput[]; sessionId: number }) =>
-      await guard(recordAttendances(input.sessionId, input.attendances)),
-    onError: (error) => {
-      // A rejected save can mean the session moved on (locked, roster changed), so re-read it.
-      void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY });
+    mutationFn: async (input: {
+      attendances: AttendanceInput[];
+      draftKey: string;
+      queryKey: SessionQueryKey;
+      sessionId: number;
+    }) => await guard(recordAttendances(input.sessionId, input.attendances)),
+    onError: (error, input) => {
+      void queryClient.invalidateQueries({ queryKey: input.queryKey });
       presentToast(t('toast_failed_title'), t(presensiErrorKey(error)));
     },
-    onSuccess: () => {
-      setOverrides({});
-      void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY });
+    onSuccess: (detail, input) => {
+      queryClient.setQueryData(input.queryKey, detail);
+      setDrafts((current) => ({
+        ...current,
+        [input.draftKey]: Object.fromEntries(
+          Object.entries(current[input.draftKey] ?? {}).filter(
+            ([, entry]) => !input.attendances.includes(entry),
+          ),
+        ),
+      }));
       presentToast(t('toast_draft_title'), t('toast_draft_description'));
     },
   });
 
-  const roster = useMemo(
-    () => (session.data?.attendances ?? []).map(toPresensiStudent),
-    [session.data],
-  );
-  const students = useMemo(
-    () =>
-      roster.map((student) => {
-        const override = overrides[student.id];
-
-        return override === undefined ? student : { ...student, status: override };
-      }),
-    [overrides, roster],
-  );
+  const finalize = useMutation({
+    mutationFn: async (input: { queryKey: SessionQueryKey; sessionId: number }) =>
+      await guard(lockAttendanceSession(input.sessionId)),
+    onError: (error, input) => {
+      void queryClient.invalidateQueries({ queryKey: input.queryKey });
+      presentToast(t('toast_failed_title'), t(presensiErrorKey(error)));
+    },
+    onSuccess: (locked, input) => {
+      queryClient.setQueryData<SessionDetail>(input.queryKey, (data) =>
+        data === undefined ? data : { ...data, session: locked },
+      );
+      presentToast(t('finalize_title'), t('locked_notice'));
+    },
+  });
 
   if (classes.isPending) {
     return <PresensiNotice state="loading" text={t('loading_classes')} />;
@@ -286,7 +469,16 @@ export function PresensiWorkspace() {
     );
   }
 
-  if (session.error !== null) {
+  const activeClass = classes.data.find((record) => record.id === selectedClassId);
+
+  if (activeClass === undefined) {
+    return <PresensiNotice state="empty" text={t('classes_empty')} />;
+  }
+
+  if (session.data === undefined) {
+    if (session.error === null) {
+      return <PresensiNotice state="loading" text={t('loading_session')} />;
+    }
     // The class switcher stays mounted so a forbidden or missing session is not a dead end.
     return (
       <div className="flex w-full flex-col">
@@ -297,6 +489,7 @@ export function PresensiWorkspace() {
             onClassChange={handleClassChange}
             progressPercent={0}
           />
+          <PresensiPeriodFilter {...periodFilterProps} />
           <PresensiNotice
             state="error"
             text={t('load_failed', { reason: t(presensiErrorKey(session.error)) })}
@@ -306,20 +499,34 @@ export function PresensiWorkspace() {
     );
   }
 
-  // No class means no session to wait for, so this check has to come before the loading notice.
-  const activeClass = classes.data.find((record) => record.id === selectedClassId);
-
-  if (activeClass === undefined) {
-    return <PresensiNotice state="empty" text={t('classes_empty')} />;
-  }
-
-  if (session.data === undefined) {
-    return <PresensiNotice state="loading" text={t('loading_session')} />;
-  }
-
+  const roster = session.data.attendances;
+  const students = roster.map((row) => {
+    const student = toPresensiStudent(row);
+    const edit = draft[student.id];
+    return edit === undefined ? student : { ...student, status: edit.status };
+  });
   const counts = countPresensiStatuses(students);
   const progressPercent = Math.round(Number(presensiPercent(counts.recorded, counts.total)));
-  const locked = session.data.session.is_locked;
+  const currentSession = session.data.session;
+  const locked = currentSession.is_locked;
+  const pendingCount = Object.keys(draft).length;
+  const conflicts = new Set(
+    roster
+      .filter((row) => {
+        const edit = draft[String(row.student_id)];
+        return edit !== undefined && edit.revision !== row.revision;
+      })
+      .map((row) => String(row.student_id)),
+  );
+  const actions = attendanceActions({
+    conflicts: conflicts.size,
+    finalizing: finalize.isPending,
+    locked,
+    pending: pendingCount,
+    saving: save.isPending,
+    total: counts.total,
+    unrecorded: counts.unrecorded,
+  });
   const unrecordedIds = students
     .filter((student) => student.status === 'none')
     .map((student) => student.id);
@@ -339,76 +546,52 @@ export function PresensiWorkspace() {
     currentPage * ROSTER_PAGE_SIZE,
   );
 
-  const resetSessionSelection = () => {
-    setOverrides({});
-    setPage(1);
-  };
-
-  const handleSemesterChange = (nextSemester: PresensiSemester) => {
-    setSemester(nextSemester);
-    // Keep the day inside the new semester by landing on its first month.
-    const firstMonth = semesterMonths(nextSemester)[0] ?? 7;
-    setMonth(firstMonth);
-    resetSessionSelection();
-  };
-
-  const handleMonthChange = (nextMonth: number) => {
-    setMonth(nextMonth);
-    // Clamp the day so switching to a shorter month never points past its end.
-    setDay((current) => Math.min(current, daysInMonth(periodYear, nextMonth)));
-    resetSessionSelection();
-  };
-
-  const handleAcademicYearChange = (nextYear: number) => {
-    setAcademicYear(nextYear);
-    resetSessionSelection();
-  };
-
-  const handleDayChange = (nextDay: number) => {
-    setDay(nextDay);
-    resetSessionSelection();
-  };
-
   const handleStatusChange = (id: string, status: Exclude<PresensiStatus, 'none'>) => {
-    setOverrides((current) => ({ ...current, [id]: status }));
+    const row = roster.find((entry) => String(entry.student_id) === id);
+    if (row === undefined || actions.editingDisabled) {
+      return;
+    }
+    setDrafts((current) => ({
+      ...current,
+      [draftKey]: withAttendanceEdit({ draft: current[draftKey] ?? {}, row, status }),
+    }));
+  };
+
+  const markRemaining = () => {
+    let next = draft;
+    for (const row of roster) {
+      if (row.status === null && next[String(row.student_id)] === undefined) {
+        next = withAttendanceEdit({ draft: next, row, status: 'hadir' });
+      }
+    }
+    return next;
   };
 
   const handleMarkRemainingPresent = () => {
-    setOverrides((current) => ({
-      ...current,
-      ...Object.fromEntries(unrecordedIds.map((id) => [id, 'hadir' as const])),
-    }));
+    if (actions.editingDisabled) {
+      return;
+    }
+    setDrafts((current) => ({ ...current, [draftKey]: markRemaining() }));
     presentToast(
       t('toast_marked_title'),
       t('toast_marked_description', { count: unrecordedIds.length }),
     );
   };
 
-  const handleSaveDraft = () => {
-    const attendances = toAttendanceInputs(students);
-
+  const submitDraft = (pending: AttendanceDraft) => {
+    const attendances = Object.values(pending);
     if (attendances.length === 0) {
       presentToast(t('toast_nothing_title'), t('toast_nothing_description'));
       return;
     }
 
-    save.mutate({ attendances, sessionId: session.data.session.id });
+    save.mutate({ attendances, draftKey, queryKey: sessionQueryKey, sessionId: currentSession.id });
   };
 
   const handleMarkRemainingAndSave = () => {
-    const marked = students.map((student) =>
-      student.status === 'none' ? { ...student, status: 'hadir' as const } : student,
-    );
-
-    setOverrides((current) => ({
-      ...current,
-      ...Object.fromEntries(
-        students
-          .filter((student) => student.status === 'none')
-          .map((student) => [student.id, 'hadir' as const]),
-      ),
-    }));
-    save.mutate({ attendances: toAttendanceInputs(marked), sessionId: session.data.session.id });
+    const marked = markRemaining();
+    setDrafts((current) => ({ ...current, [draftKey]: marked }));
+    submitDraft(marked);
   };
 
   const handleFocusUnrecorded = () => {
@@ -420,35 +603,28 @@ export function PresensiWorkspace() {
   };
 
   const handleDemoReset = () => {
-    setOverrides({});
+    const saved = readDemoSnapshot(demoSnapshotKey);
+    let restored: AttendanceDraft = {};
+    for (const row of roster) {
+      const status = saved[String(row.student_id)];
+      if (status !== undefined) {
+        restored = withAttendanceEdit({ draft: restored, row, status });
+      }
+    }
+    setDrafts((current) => ({ ...current, [draftKey]: restored }));
 
-    const rows = Object.entries(readDemoSnapshot(demoSnapshotKey)).map(([id, status]) => ({
-      keterangan: null,
-      status,
-      student_id: Number(id),
-    }));
-
-    if (rows.length === 0) {
-      void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY });
+    if (Object.keys(restored).length === 0) {
       presentToast(t('demo_reset_label'), t('demo_reset_empty_description'));
       return;
     }
 
-    save.mutate({ attendances: rows, sessionId: session.data.session.id });
+    submitDraft(restored);
   };
 
   const handleDemoCapture = () => {
-    localStorage.setItem(
-      demoSnapshotKey,
-      JSON.stringify(collectSavedStatuses(session.data.attendances)),
-    );
+    localStorage.setItem(demoSnapshotKey, JSON.stringify(collectSavedStatuses(roster)));
     presentToast(t('demo_capture_label'), t('demo_capture_description'));
   };
-
-  const noteStudent =
-    noteRequest === null
-      ? null
-      : (students.find((student) => student.id === noteRequest.student.id) ?? noteRequest.student);
 
   return (
     <div className="flex w-full flex-col">
@@ -468,7 +644,7 @@ export function PresensiWorkspace() {
               </button>
               <button
                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-gold bg-surface-card px-3 py-1.5 font-label-md text-label-md font-semibold text-amber-dark transition-all hover:bg-amber-gold/20 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
-                disabled={save.isPending}
+                disabled={actions.editingDisabled}
                 onClick={handleDemoReset}
                 type="button"
               >
@@ -485,19 +661,12 @@ export function PresensiWorkspace() {
           progressPercent={progressPercent}
         />
         <PresensiClassHero
+          {...periodFilterProps}
           locked={locked}
           namaKelas={activeClass.nama_kelas}
-          academicYear={academicYear}
-          day={day}
-          month={month}
-          onAcademicYearChange={handleAcademicYearChange}
-          onDayChange={handleDayChange}
           onMarkRemainingPresent={handleMarkRemainingPresent}
-          onMonthChange={handleMonthChange}
-          onSemesterChange={handleSemesterChange}
           progressPercent={progressPercent}
           recorded={counts.recorded}
-          semester={semester}
           total={counts.total}
           waliKelas={activeClass.wali_kelas}
         />
@@ -513,6 +682,26 @@ export function PresensiWorkspace() {
             unrecorded={counts.unrecorded}
           />
         )}
+        <PresensiDraftControls
+          canFinalize={actions.finalize}
+          conflicts={conflicts.size}
+          locked={locked}
+          onFinalize={() => {
+            setFinalizeOpen(false);
+            finalize.mutate({ queryKey: sessionQueryKey, sessionId: currentSession.id });
+          }}
+          onOpenChange={setFinalizeOpen}
+          onReview={() => {
+            setDrafts((current) => ({
+              ...current,
+              [draftKey]: Object.fromEntries(
+                Object.entries(current[draftKey] ?? {}).filter(([id]) => !conflicts.has(id)),
+              ),
+            }));
+          }}
+          open={finalizeOpen}
+          pending={pendingCount}
+        />
         <PresensiMetricGrid counts={counts} onFilterUnrecorded={handleFocusUnrecorded} />
         <PresensiProgressBarRow counts={counts} />
         <PresensiRosterToolbar
@@ -530,7 +719,7 @@ export function PresensiWorkspace() {
         />
         <div id="presensi-roster">
           <PresensiRosterList
-            disabled={locked}
+            disabled={actions.editingDisabled}
             entries={visibleEntries}
             onPageChange={setPage}
             onOpenNote={(student, ordinal) => {
@@ -548,10 +737,12 @@ export function PresensiWorkspace() {
 
       {!locked && (
         <PresensiSaveBar
-          disabled={Object.keys(overrides).length === 0 || save.isPending}
-          markRemainingDisabled={counts.unrecorded === 0 || save.isPending}
+          disabled={!actions.save}
+          markRemainingDisabled={!actions.markRemaining}
           onMarkRemainingAndSave={handleMarkRemainingAndSave}
-          onSaveDraft={handleSaveDraft}
+          onSaveDraft={() => {
+            submitDraft(draft);
+          }}
           recorded={counts.recorded}
           saving={save.isPending}
           total={counts.total}
@@ -565,18 +756,14 @@ export function PresensiWorkspace() {
         visible={toast !== null}
       />
 
-      {noteRequest !== null && noteStudent !== null ? (
-        <PresensiDispensationModal
-          onCategoryChange={(category) => {
-            handleStatusChange(noteStudent.id, category);
-          }}
-          onClose={() => {
-            setNoteRequest(null);
-          }}
-          ordinal={noteRequest.ordinal}
-          student={noteStudent}
-        />
-      ) : null}
+      <PresensiSessionNote
+        onClose={() => {
+          setNoteRequest(null);
+        }}
+        onStatusChange={handleStatusChange}
+        request={noteRequest}
+        students={students}
+      />
     </div>
   );
 }

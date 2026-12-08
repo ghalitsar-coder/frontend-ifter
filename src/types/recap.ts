@@ -1,11 +1,19 @@
 export type RecapStatus = 'draft' | 'dikunci';
 
-export type StudentDailyStatus = 'hadir' | 'sakit' | 'izin' | 'alpa';
+export type StudentAttendanceStatus = 'hadir' | 'sakit' | 'izin' | 'alpa';
+
+export type StudentDailyStatus = StudentAttendanceStatus | 'belum_tercatat';
 
 export type StudentDailyAttendance = {
   tanggal: string;
   status: StudentDailyStatus;
   keterangan: string | null;
+  session_id: number;
+  class_id: number;
+  class_subject_id: number | null;
+  is_locked: boolean;
+  period_locked: boolean;
+  revision: number;
 };
 
 export type StudentRecap = {
@@ -20,7 +28,10 @@ export type StudentRecap = {
   total_sakit: number;
   total_izin: number;
   total_alpa: number;
+  total_dijadwalkan: number;
+  total_belum_tercatat: number;
   persentase_hadir: number;
+  source_revision: string;
   status_kunci: RecapStatus;
   verified_by: number | null;
   created_at: string;
@@ -39,7 +50,9 @@ export type StaffRecap = {
   total_izin: number;
   total_sakit: number;
   total_alpa: number;
+  total_belum_tercatat: number;
   persentase_hadir: number;
+  source_revision: string;
   status_kunci: RecapStatus;
   verified_by: number | null;
   created_at: string;
@@ -59,5 +72,7 @@ export type ClassRecapSummary = {
   total_sakit: number;
   total_izin: number;
   total_alpa: number;
+  total_dijadwalkan: number;
+  total_belum_tercatat: number;
   persentase_hadir: number;
 };

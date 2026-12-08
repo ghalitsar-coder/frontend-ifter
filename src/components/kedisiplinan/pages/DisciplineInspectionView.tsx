@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  AlertCircle,
   ArrowLeft,
   Calendar,
   Check,
@@ -16,6 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { DisciplineViolationTypesModal } from '@/components/kedisiplinan/DisciplineViolationTypesModal';
 import { Link } from '@/libs/I18nNavigation';
@@ -74,8 +76,9 @@ function syncChecksFromInspection(
  * @returns Rendered daily class inspection page.
  */
 export function DisciplineInspectionView() {
+  const t = useTranslations('DisciplinePage');
   const [classes, setClasses] = useState<ClassRecord[]>([]);
-  const [selectedClassId, setSelectedClassId] = useState<number>(1);
+  const [selectedClassId, setSelectedClassId] = useState(0);
   const [inspectionDate, setInspectionDate] = useState<string>(() =>
     new Date().toISOString().slice(0, 10),
   );
@@ -94,10 +97,15 @@ export function DisciplineInspectionView() {
   );
   const [isManageTypesOpen, setIsManageTypesOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [metaStatus, setMetaStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [rosterStatus, setRosterStatus] = useState<{ key: string; loaded: boolean } | null>(null);
+  const selectionKey = `${selectedClassId}:${inspectionDate}`;
+  const rosterReady = metaStatus === 'ready' && rosterStatus?.key === selectionKey && rosterStatus.loaded;
+  const canChangeChecklist = rosterReady && !submitting;
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
+  const showToast = (text: string, error = false) => {
+    setToastMessage({ text, error });
     setTimeout(() => {
       setToastMessage(null);
     }, 3500);
@@ -111,13 +119,14 @@ export function DisciplineInspectionView() {
         fetchInspections(),
       ]);
       setClasses(cls);
-      if (cls[0] && !cls.some((c) => c.id === selectedClassId)) {
-        setSelectedClassId(cls[0].id);
-      }
+      setSelectedClassId((current) =>
+        cls.some((c) => c.id === current) ? current : (cls[0]?.id ?? 0),
+      );
       setViolationTypes(vts);
       setSavedInspections(insList);
+      setMetaStatus('ready');
     } catch {
-      // Keep current state when offline.
+      setMetaStatus('error');
     }
   };
 
@@ -128,7 +137,7 @@ export function DisciplineInspectionView() {
   useEffect(() => {
     let active = true;
     async function loadRosterAndMatch() {
-      if (selectedClassId <= 0) {
+      if (metaStatus !== 'ready' || selectedClassId <= 0 || !inspectionDate) {
         return;
       }
       try {
@@ -151,20 +160,26 @@ export function DisciplineInspectionView() {
           setGeneralNotes('');
           setSelectedTypeIdsByStudent(syncChecksFromInspection(list, undefined));
         }
+        setRosterStatus({ key: selectionKey, loaded: true });
       } catch {
         if (!active) {
           return;
         }
         setStudents([]);
+        setRosterStatus({ key: selectionKey, loaded: false });
       }
     }
     void loadRosterAndMatch();
     return () => {
       active = false;
     };
-  }, [selectedClassId, inspectionDate, savedInspections]);
+  }, [selectedClassId, inspectionDate, savedInspections, metaStatus, selectionKey]);
 
   const activeTypes = violationTypes.filter((vt) => vt.is_active);
+  const savedInspection = savedInspections.find((item) => item.id === editingInspectionId);
+  const savedViolations = savedInspection?.violations ?? [];
+  const savedViolation = (studentId: number, typeId: number) =>
+    savedViolations.find((item) => item.student_id === studentId && item.violation_type_id === typeId);
   const getColumnsForPreset = (): ViolationTypeRecord[] => {
     if (categoryPreset === 'pagi') {
       const mainCodes = ['ATR-01', 'ATR-02', 'KRP-01', 'PRL-01'];
@@ -191,10 +206,10 @@ export function DisciplineInspectionView() {
     });
   };
 
-  const calcStudentPoints = (typeIds: number[]): number => {
+  const calcStudentPoints = (studentId: number, typeIds: number[]): number => {
     return typeIds.reduce((sum, id) => {
       const vt = violationTypes.find((item) => item.id === id);
-      return sum + (vt?.poin_default ?? 0);
+      return sum + (savedViolation(studentId, id)?.poin ?? vt?.poin_default ?? 0);
     }, 0);
   };
 
@@ -203,14 +218,16 @@ export function DisciplineInspectionView() {
   ): CreateInspectionViolationItem[] => {
     const source = overrideMap ?? selectedTypeIdsByStudent;
     const items: CreateInspectionViolationItem[] = [];
-    for (const s of students) {
-      const pickedIds = source[s.id] ?? [];
+    for (const [studentId, pickedIds] of Object.entries(source)) {
       for (const typeId of pickedIds) {
+        const item = { student_id: Number(studentId), violation_type_id: typeId };
+        if (savedViolation(item.student_id, typeId)) {
+          items.push(item);
+          continue;
+        }
         const vt = violationTypes.find((item) => item.id === typeId);
         items.push({
-          student_id: s.id,
-          violation_type_id: typeId,
-          poin: vt?.poin_default,
+          ...item,
           keterangan: vt
             ? `[${vt.kode}] ${vt.nama} (Pemeriksaan Harian)`
             : 'Catatan Pemeriksaan Harian',
@@ -224,41 +241,50 @@ export function DisciplineInspectionView() {
     overrideMap?: Record<number, number[]>,
     successMessage?: string,
   ) => {
-    if (selectedClassId <= 0) {
+    if (!canChangeChecklist || students.length === 0) {
       return;
     }
     setSubmitting(true);
     const items = buildViolationItems(overrideMap);
 
     try {
-      if (editingInspectionId !== null) {
-        await updateInspection(editingInspectionId, {
-          tanggal: inspectionDate,
-          jumlah_diperiksa: students.length,
-          catatan: generalNotes.trim() || undefined,
-          violations: items,
-        });
-      } else {
-        await postCreateInspection({
-          class_id: selectedClassId,
-          tanggal: inspectionDate,
-          jumlah_diperiksa: students.length,
-          catatan: generalNotes.trim() || undefined,
-          violations: items,
-        });
-      }
+      const payload = {
+        tanggal: inspectionDate,
+        jumlah_diperiksa: savedInspection?.jumlah_diperiksa ?? students.length,
+        catatan: generalNotes.trim() || undefined,
+      };
+      const checklistChanged =
+        items.length !== savedViolations.length ||
+        items.some((item) => !savedViolation(item.student_id, item.violation_type_id));
+      const saved = editingInspectionId === null
+        ? await postCreateInspection({ ...payload, class_id: selectedClassId, violations: items })
+        : await updateInspection(editingInspectionId, {
+            ...payload,
+            violations: checklistChanged ? items : undefined,
+          });
+      setEditingInspectionId(saved.id);
       setEditingStudentId(null);
-      const updated = await fetchInspections();
-      setSavedInspections(updated);
+      setGeneralNotes(saved.catatan ?? '');
+      setSelectedTypeIdsByStudent(syncChecksFromInspection(students, saved));
+      setSavedInspections((current) => [saved, ...current.filter((item) => item.id !== saved.id)]);
       showToast(
         successMessage ??
           `Checklist Kelas ${selectedClassName} berhasil disimpan (${items.length} catatan). Riwayat diperbarui.`,
       );
     } catch (error) {
       if (error instanceof DisciplineApiError) {
-        showToast(error.message);
+        if (error.status === 409) {
+          const message =
+            error.code === 'inspection_followup_exists'
+              ? t('inspection_followup_conflict')
+              : error.message;
+          showToast(message, true);
+          await loadMeta();
+        } else {
+          showToast(error.message, true);
+        }
       } else {
-        showToast('Gagal menyimpan hasil pemeriksaan.');
+        showToast(t('inspection_save_failed'), true);
       }
     } finally {
       setSubmitting(false);
@@ -266,14 +292,14 @@ export function DisciplineInspectionView() {
   };
 
   const handleMarkAllOrderly = () => {
-    const cleared = syncChecksFromInspection(students, undefined);
-    setSelectedTypeIdsByStudent(cleared);
+    const cleared = { ...selectedTypeIdsByStudent, ...syncChecksFromInspection(students, undefined) };
     if (editingInspectionId !== null) {
       void persistChecklist(
         cleared,
         `Semua siswa Kelas ${selectedClassName} ditandai tertib & disimpan.`,
       );
     } else {
+      setSelectedTypeIdsByStudent(cleared);
       showToast('Semua siswa pada checklist ditandai tertib.');
     }
   };
@@ -283,21 +309,22 @@ export function DisciplineInspectionView() {
       ...selectedTypeIdsByStudent,
       [student.id]: [],
     };
-    setSelectedTypeIdsByStudent(nextMap);
     if (editingInspectionId !== null) {
       void persistChecklist(
         nextMap,
         `Catatan ${student.nama} dihapus (menjadi Tertib & Lengkap).`,
       );
     } else {
+      setSelectedTypeIdsByStudent(nextMap);
       showToast(`Centang ${student.nama} direset.`);
     }
   };
 
   const handleDeleteCurrentInspection = async () => {
-    if (editingInspectionId === null) {
+    if (editingInspectionId === null || !canChangeChecklist) {
       return;
     }
+    setSubmitting(true);
     try {
       await deleteInspection(editingInspectionId);
       setEditingInspectionId(null);
@@ -307,8 +334,12 @@ export function DisciplineInspectionView() {
       showToast(`Pemeriksaan Kelas ${selectedClassName} (${inspectionDate}) dihapus.`);
     } catch (error) {
       if (error instanceof DisciplineApiError) {
-        showToast(error.message);
+        showToast(error.message, true);
+      } else {
+        showToast(t('inspection_save_failed'), true);
       }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -319,7 +350,7 @@ export function DisciplineInspectionView() {
   ).length;
   const orderlyStudentsCount = students.length - violationStudentsCount;
   const totalDayPoints = students.reduce(
-    (sum, s) => sum + calcStudentPoints(selectedTypeIdsByStudent[s.id] ?? []),
+    (sum, s) => sum + calcStudentPoints(s.id, selectedTypeIdsByStudent[s.id] ?? []),
     0,
   );
 
@@ -327,9 +358,18 @@ export function DisciplineInspectionView() {
     <div className="space-y-6">
       {toastMessage && (
         <div className="fixed top-6 right-6 z-50 flex animate-in items-center gap-2 rounded-xl bg-pine-deep px-4 py-3 text-sm font-semibold text-white shadow-xl duration-200 slide-in-from-top-4">
-          <CheckCircle2 className="size-4.5 text-amber-gold" />
-          <span>{toastMessage}</span>
+          {toastMessage.error ? (
+            <AlertCircle className="size-4.5 text-amber-gold" />
+          ) : (
+            <CheckCircle2 className="size-4.5 text-amber-gold" />
+          )}
+          <span role={toastMessage.error ? 'alert' : 'status'}>{toastMessage.text}</span>
         </div>
+      )}
+      {(metaStatus === 'error' || (rosterStatus?.key === selectionKey && !rosterStatus.loaded)) && (
+        <p role="alert" className="rounded-xl bg-error-container p-3 text-sm text-error">
+          {t('inspection_load_failed')}
+        </p>
       )}
 
       {/* Header */}
@@ -369,6 +409,7 @@ export function DisciplineInspectionView() {
 
           <button
             type="button"
+            disabled={!canChangeChecklist || students.length === 0}
             onClick={handleMarkAllOrderly}
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xs transition-colors hover:bg-muted"
           >
@@ -378,7 +419,7 @@ export function DisciplineInspectionView() {
 
           <button
             type="button"
-            disabled={submitting || students.length === 0}
+            disabled={!canChangeChecklist || students.length === 0}
             onClick={() => {
               void persistChecklist();
             }}
@@ -412,6 +453,7 @@ export function DisciplineInspectionView() {
           <div className="relative">
             <select
               aria-label="Pilih Kelas Pemeriksaan"
+              disabled={submitting}
               value={selectedClassId}
               onChange={(e) => {
                 setSelectedClassId(Number(e.target.value));
@@ -433,6 +475,7 @@ export function DisciplineInspectionView() {
             <Calendar className="size-3.5 text-pine-deep" />
             <input
               type="date"
+              disabled={submitting}
               value={inspectionDate}
               onChange={(e) => {
                 setInspectionDate(e.target.value);
@@ -442,6 +485,7 @@ export function DisciplineInspectionView() {
           </label>
           <input
             type="text"
+            disabled={!canChangeChecklist}
             value={generalNotes}
             onChange={(e) => {
               setGeneralNotes(e.target.value);
@@ -553,10 +597,10 @@ export function DisciplineInspectionView() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {students.map((student) => {
+              {(rosterReady ? students : []).map((student) => {
                 const pickedIds = selectedTypeIdsByStudent[student.id] ?? [];
-                const pts = calcStudentPoints(pickedIds);
-                const extraItems = activeTypes.filter(
+                const pts = calcStudentPoints(student.id, pickedIds);
+                const extraItems = violationTypes.filter(
                   (vt) => pickedIds.includes(vt.id) && !columnTypes.some((c) => c.id === vt.id),
                 );
                 const availableExtras = activeTypes.filter(
@@ -584,6 +628,7 @@ export function DisciplineInspectionView() {
                         <td key={vt.id} className="px-3 py-3.5 text-center">
                           <input
                             type="checkbox"
+                            disabled={!canChangeChecklist}
                             aria-label={`${student.nama} - ${vt.kode}`}
                             checked={checked}
                             onChange={() => {
@@ -602,6 +647,7 @@ export function DisciplineInspectionView() {
                         {availableExtras.length > 0 && (
                           <div className="relative inline-block">
                             <select
+                              disabled={!canChangeChecklist}
                               aria-label={`Tambah pelanggaran lain untuk ${student.nama}`}
                               value=""
                               onChange={(e) => {
@@ -629,6 +675,7 @@ export function DisciplineInspectionView() {
                               <button
                                 key={vt.id}
                                 type="button"
+                                disabled={!canChangeChecklist}
                                 onClick={() => {
                                   setEditingStudentId(student.id);
                                   toggleStudentViolation(student.id, vt.id);
@@ -656,7 +703,7 @@ export function DisciplineInspectionView() {
                     </td>
 
                     <td className="px-3 py-3.5 whitespace-nowrap">
-                      {pts > 0 ? (
+                      {pickedIds.length > 0 ? (
                         <span className="rounded-full bg-amber-surface px-2.5 py-1 text-[11px] font-bold text-amber-dark">
                           Ada Catatan ({pickedIds.length})
                         </span>
@@ -689,7 +736,7 @@ export function DisciplineInspectionView() {
                         </button>
                         <button
                           type="button"
-                          disabled={submitting}
+                          disabled={!canChangeChecklist}
                           onClick={() => {
                             void persistChecklist(
                               undefined,
@@ -703,7 +750,7 @@ export function DisciplineInspectionView() {
                         </button>
                         <button
                           type="button"
-                          disabled={submitting || pickedIds.length === 0}
+                          disabled={!canChangeChecklist || pickedIds.length === 0}
                           onClick={() => {
                             handleClearStudentRow(student);
                           }}

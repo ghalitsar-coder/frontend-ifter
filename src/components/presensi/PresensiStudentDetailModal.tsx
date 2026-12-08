@@ -5,7 +5,6 @@ import { format, parseISO } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { buildSeededDailyAttendances } from '@/components/presensi/presensiHistori';
 import { Badge } from '@/components/ui/badge';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -16,7 +15,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Env } from '@/libs/Env';
 import { listStudentDailyAttendances, listStudentRecaps } from '@/services/recapApi';
 import type { StudentDailyAttendance, StudentDailyStatus, StudentRecap } from '@/types/recap';
 
@@ -24,7 +22,7 @@ type DailyStatusStyle = {
   badge: string;
   calendar: string;
   short: string;
-  labelKey: 'legend_alpa' | 'legend_hadir' | 'legend_izin' | 'legend_sakit';
+  labelKey: 'legend_alpa' | 'legend_hadir' | 'legend_izin' | 'legend_missing' | 'legend_sakit';
 };
 
 const STATUS_STYLE: Record<StudentDailyStatus, DailyStatusStyle> = {
@@ -33,6 +31,12 @@ const STATUS_STYLE: Record<StudentDailyStatus, DailyStatusStyle> = {
     calendar: 'bg-rose-100 text-rose-950 font-semibold hover:bg-rose-200',
     labelKey: 'legend_alpa',
     short: 'A',
+  },
+  belum_tercatat: {
+    badge: 'bg-stone-100 text-stone-800 border-stone-200',
+    calendar: 'bg-stone-100 text-stone-800 font-semibold hover:bg-stone-200',
+    labelKey: 'legend_missing',
+    short: '—',
   },
   hadir: {
     badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
@@ -86,13 +90,14 @@ function groupByWeek(records: StudentDailyAttendance[]): {
 
 function SummaryCards(props: { recap: StudentRecap; t: TranslateFn }) {
   return (
-    <div className="grid grid-cols-4 gap-2.5">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
       {(
         [
           ['hadir', props.recap.total_hadir],
           ['sakit', props.recap.total_sakit],
           ['izin', props.recap.total_izin],
           ['alpa', props.recap.total_alpa],
+          ['belum_tercatat', props.recap.total_belum_tercatat],
         ] as const
       ).map(([status, value]) => (
         <div
@@ -109,23 +114,6 @@ function SummaryCards(props: { recap: StudentRecap; t: TranslateFn }) {
   );
 }
 
-function SeedBanner(props: { isSeeded: boolean; onToggle: () => void; t: TranslateFn }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-amber-gold bg-amber-surface px-3.5 py-2.5">
-      <span className="font-caption text-caption text-amber-dark">
-        {props.isSeeded ? props.t('detail_seed_active') : props.t('detail_no_daily')}
-      </span>
-      <button
-        className="rounded-lg border border-amber-gold bg-surface px-2.5 py-1 font-caption text-caption font-semibold text-amber-dark hover:bg-amber-gold/15"
-        onClick={props.onToggle}
-        type="button"
-      >
-        {props.isSeeded ? 'Reset' : props.t('detail_seed_toggle')}
-      </button>
-    </div>
-  );
-}
-
 function TabMonthContent(props: {
   records: StudentDailyAttendance[];
   tahun: number;
@@ -138,6 +126,9 @@ function TabMonthContent(props: {
   const modifierDates = {
     alpa: props.records
       .filter((item) => item.status === 'alpa')
+      .map((item) => parseISO(item.tanggal)),
+    belum_tercatat: props.records
+      .filter((item) => item.status === 'belum_tercatat')
       .map((item) => parseISO(item.tanggal)),
     hadir: props.records
       .filter((item) => item.status === 'hadir')
@@ -163,6 +154,7 @@ function TabMonthContent(props: {
         modifiers={modifierDates}
         modifiersClassNames={{
           alpa: STATUS_STYLE.alpa.calendar,
+          belum_tercatat: STATUS_STYLE.belum_tercatat.calendar,
           hadir: STATUS_STYLE.hadir.calendar,
           izin: STATUS_STYLE.izin.calendar,
           sakit: STATUS_STYLE.sakit.calendar,
@@ -172,7 +164,7 @@ function TabMonthContent(props: {
         selected={selectedDate}
       />
       <div className="flex flex-wrap justify-center gap-3">
-        {(['hadir', 'sakit', 'izin', 'alpa'] as const).map((status) => (
+        {(['hadir', 'sakit', 'izin', 'alpa', 'belum_tercatat'] as const).map((status) => (
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-caption text-caption font-medium ${STATUS_STYLE[status].badge}`}
             key={status}
@@ -277,39 +269,44 @@ function TabWeekContent(props: { records: StudentDailyAttendance[]; t: Translate
 }
 
 function ModalBody(props: {
-  recap: StudentRecap;
+  recap: StudentRecap | null;
   dailyRecords: StudentDailyAttendance[];
-  isSeeded: boolean;
-  showBanner: boolean;
   bulan: number;
   tahun: number;
-  onToggleSeed: () => void;
   t: TranslateFn;
 }) {
   return (
     <>
-      <SummaryCards recap={props.recap} t={props.t} />
+      {props.recap ? (
+        <SummaryCards recap={props.recap} t={props.t} />
+      ) : (
+        <p className="font-caption text-caption text-text-muted">
+          {props.t('detail_no_recap_period')}
+        </p>
+      )}
 
-      {props.showBanner ? (
-        <SeedBanner isSeeded={props.isSeeded} onToggle={props.onToggleSeed} t={props.t} />
-      ) : null}
+      {props.dailyRecords.length === 0 ? (
+        <p className="py-4 text-center font-caption text-caption text-text-muted">
+          {props.t('detail_no_daily')}
+        </p>
+      ) : (
+        <Tabs defaultValue="month">
+          <TabsList className="w-full justify-start">
+            <TabsTrigger value="month">{props.t('detail_tab_month')}</TabsTrigger>
+            <TabsTrigger value="10d">{props.t('detail_tab_10d')}</TabsTrigger>
+            <TabsTrigger value="week">{props.t('detail_tab_week')}</TabsTrigger>
+          </TabsList>
 
-      <Tabs defaultValue="month">
-        <TabsList className="w-full justify-start">
-          <TabsTrigger value="month">{props.t('detail_tab_month')}</TabsTrigger>
-          <TabsTrigger value="10d">{props.t('detail_tab_10d')}</TabsTrigger>
-          <TabsTrigger value="week">{props.t('detail_tab_week')}</TabsTrigger>
-        </TabsList>
-
-        <TabMonthContent
-          bulan={props.bulan}
-          records={props.dailyRecords}
-          t={props.t}
-          tahun={props.tahun}
-        />
-        <Tab10dContent records={props.dailyRecords} t={props.t} />
-        <TabWeekContent records={props.dailyRecords} t={props.t} />
-      </Tabs>
+          <TabMonthContent
+            bulan={props.bulan}
+            records={props.dailyRecords}
+            t={props.t}
+            tahun={props.tahun}
+          />
+          <Tab10dContent records={props.dailyRecords} t={props.t} />
+          <TabWeekContent records={props.dailyRecords} t={props.t} />
+        </Tabs>
+      )}
     </>
   );
 }
@@ -332,26 +329,23 @@ export function PresensiStudentDetailModal(props: {
   const t = useTranslations('PresensiHistoriPage');
   const [bulan, setBulan] = useState(props.initialBulan);
   const [tahun, setTahun] = useState(props.initialTahun);
-  const [useSeedPreview, setUseSeedPreview] = useState(Env.NEXT_PUBLIC_DEMO_MODE === 'true');
 
   const isInitialPeriod = bulan === props.initialBulan && tahun === props.initialTahun;
 
   const dailyQuery = useQuery({
-    queryFn: async () => {
-      const res = await listStudentDailyAttendances(props.student.student_id, bulan, tahun);
-      console.log(
-        'DEBUG dailyQuery result:',
-        res,
-        'for student_id:',
-        props.student.student_id,
-        'bulan:',
-        bulan,
-        'tahun:',
-        tahun,
-      );
-      return res;
-    },
-    queryKey: ['presensi', 'histori', 'student-daily', props.student.student_id, bulan, tahun],
+    queryFn: () =>
+      listStudentDailyAttendances(props.student.student_id, bulan, tahun, {
+        classId: props.student.class_id,
+      }),
+    queryKey: [
+      'presensi',
+      'histori',
+      'student-daily',
+      props.student.student_id,
+      props.student.class_id,
+      bulan,
+      tahun,
+    ],
     retry: false,
   });
 
@@ -359,20 +353,29 @@ export function PresensiStudentDetailModal(props: {
     enabled: !isInitialPeriod,
     queryFn: async () => {
       const rows = await listStudentRecaps(bulan, tahun);
-      const found = rows.find((item) => item.student_id === props.student.student_id) ?? null;
-      console.log('DEBUG periodRecapQuery result:', found, 'from rows:', rows);
-      return found;
+      return (
+        rows.find(
+          (item) =>
+            item.student_id === props.student.student_id &&
+            item.class_id === props.student.class_id,
+        ) ?? null
+      );
     },
-    queryKey: ['presensi', 'histori', 'student-recap', props.student.student_id, bulan, tahun],
+    queryKey: [
+      'presensi',
+      'histori',
+      'student-recap',
+      props.student.student_id,
+      props.student.class_id,
+      bulan,
+      tahun,
+    ],
     retry: false,
   });
 
-  const activeRecap = isInitialPeriod ? props.student : periodRecapQuery.data;
-  const serverDaily = dailyQuery.data ?? [];
-  const seededDaily = useSeedPreview && activeRecap ? buildSeededDailyAttendances(activeRecap) : [];
-  const dailyRecords = serverDaily.length > 0 ? serverDaily : seededDaily;
-  const isSeeded = serverDaily.length === 0 && seededDaily.length > 0;
-  const showBanner = serverDaily.length === 0 && !dailyQuery.isPending;
+  const activeRecap = isInitialPeriod ? props.student : (periodRecapQuery.data ?? null);
+  const isLoading = dailyQuery.isPending || (!isInitialPeriod && periodRecapQuery.isPending);
+  const failed = dailyQuery.isError || (!isInitialPeriod && periodRecapQuery.isError);
 
   const statusBadgeClass =
     activeRecap?.status_kunci === 'dikunci'
@@ -381,8 +384,6 @@ export function PresensiStudentDetailModal(props: {
 
   const statusLabel =
     activeRecap?.status_kunci === 'dikunci' ? t('detail_status_locked') : t('detail_status_draft');
-
-  const isBodyReady = Boolean(activeRecap);
 
   return (
     <Dialog
@@ -452,29 +453,45 @@ export function PresensiStudentDetailModal(props: {
               ))}
             </select>
           </div>
-          {activeRecap ? (
+          {activeRecap && activeRecap.total_dijadwalkan > 0 ? (
             <span className="rounded-full bg-pine-deep px-3 py-1 font-caption text-caption font-bold text-amber-gold">
               {activeRecap.persentase_hadir}% {t('legend_hadir')}
             </span>
           ) : null}
         </div>
 
-        {periodRecapQuery.isPending || dailyQuery.isPending ? (
+        {isLoading ? (
           <p className="py-4 text-center font-caption text-caption text-text-muted">
             {t('loading')}
           </p>
         ) : null}
 
-        {!dailyQuery.isPending && isBodyReady && activeRecap ? (
+        {failed ? (
+          <div className="text-center font-caption text-caption text-error">
+            <p role="alert">{t('error_load')}</p>
+            <button
+              className="mt-2 rounded-lg border border-border-control px-3 py-1.5"
+              onClick={() => {
+                if (dailyQuery.isError) {
+                  void dailyQuery.refetch();
+                }
+                if (!isInitialPeriod && periodRecapQuery.isError) {
+                  void periodRecapQuery.refetch();
+                }
+              }}
+              type="button"
+            >
+              {t('btn_retry')}
+            </button>
+          </div>
+        ) : null}
+
+        {!isLoading && !failed ? (
           <ModalBody
             bulan={bulan}
-            dailyRecords={dailyRecords}
-            isSeeded={isSeeded}
-            onToggleSeed={() => {
-              setUseSeedPreview((current) => !current);
-            }}
+            dailyRecords={dailyQuery.data ?? []}
+            key={`${tahun}-${bulan}`}
             recap={activeRecap}
-            showBanner={showBanner}
             t={t}
             tahun={tahun}
           />

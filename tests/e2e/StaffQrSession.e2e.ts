@@ -18,8 +18,11 @@ const session: StaffQrSession = {
 };
 
 test.describe('Staff QR session', () => {
-  test.use({ locale: 'en-US' });
-  test.beforeEach(async ({ context, baseURL }) => {
+  test.use({ locale: 'en-US', timezoneId: 'UTC' });
+  test.beforeEach(async ({ context, baseURL, page }) => {
+    await page.route('**/api/backend/v1/staff/qr-sessions/time-zone', (route) =>
+      route.fulfill({ json: { data: { time_zone: 'Asia/Jakarta' } } }),
+    );
     const header = Buffer.from(JSON.stringify({ alg: 'HS256' })).toString('base64url');
     const claims = Buffer.from(
       JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600, roles: ['tu'], school_id: 1 }),
@@ -75,6 +78,18 @@ test.describe('Staff QR session', () => {
         jam_tutup: '23:59',
         batas_terlambat: '13:05',
       });
+  });
+
+  test('defaults the attendance date to the school day when the browser is in UTC', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-11-18T17:30:00Z'));
+    await page.route(activePath, (route) => route.fulfill({ json: { data: null } }));
+    await page.goto('/dashboard/qr?role=tu');
+    await expect(page.getByLabel('Attendance date')).toHaveValue('2026-11-19');
+    await expect(
+      page.getByText('School time zone is Asia/Jakarta.', { exact: false }),
+    ).toBeVisible();
   });
 
   for (const width of [390, 1440]) {

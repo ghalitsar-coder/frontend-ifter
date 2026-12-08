@@ -2,12 +2,12 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { useRouter } from '@/libs/I18nNavigation';
-import { AUTH_QUERY_KEY, signOut } from '@/services/presensiApi';
+import { signOut } from '@/services/presensiApi';
 
 /**
- * Header sign-out button: drops the server-side session cookie, re-checks the gate and returns the
- * browser to the sign-in route, same flow as the dashboard profile menu's Keluar.
+ * Revoke the session, clear cached queries and return to sign-in.
  *
  * @returns Icon button matching the header chip row.
  */
@@ -15,25 +15,41 @@ export function PresensiSignOut() {
   const t = useTranslations('PresensiPage');
   const queryClient = useQueryClient();
   const router = useRouter();
+  const [logoutStatus, setLogoutStatus] = useState<'idle' | 'pending' | 'error'>('idle');
 
   const handleSignOut = async () => {
-    await signOut();
-    // Only the gate is re-read: invalidating every query would refetch the still-mounted workspace
-    // without a cookie and bounce through two pointless 401s.
-    await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+    setLogoutStatus('pending');
+    try {
+      await signOut();
+    } catch {
+      setLogoutStatus('error');
+      return;
+    }
+    queryClient.clear();
     router.replace('/sign-in');
   };
 
   return (
-    <button
-      className="rounded-xl border border-border-subtle bg-surface-container-low p-2.5 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
-      onClick={() => {
-        void handleSignOut();
-      }}
-      title={t('sign_out')}
-      type="button"
-    >
-      <span className="material-symbols-outlined text-[20px]">logout</span>
-    </button>
+    <>
+      <button
+        className="rounded-xl border border-border-subtle bg-surface-container-low p-2.5 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+        disabled={logoutStatus === 'pending'}
+        onClick={() => {
+          void handleSignOut();
+        }}
+        title={t('sign_out')}
+        type="button"
+      >
+        <span className="material-symbols-outlined text-[20px]">logout</span>
+      </button>
+      {logoutStatus === 'error' && (
+        <p
+          className="fixed right-4 bottom-4 z-50 rounded-xl bg-error-container px-4 py-3 text-sm text-on-error-container"
+          role="alert"
+        >
+          {t('sign_out_failed')}
+        </p>
+      )}
+    </>
   );
 }

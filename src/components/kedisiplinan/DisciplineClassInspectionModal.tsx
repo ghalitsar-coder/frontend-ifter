@@ -3,7 +3,8 @@
 import { Check, CheckCircle2, ClipboardCheck, Sparkles, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { fetchClassStudents, postCreateInspection } from '@/services/disciplineApi';
+import { Link } from '@/libs/I18nNavigation';
+import { DisciplineApiError, fetchClassStudents, postCreateInspection } from '@/services/disciplineApi';
 import type {
   ClassStudentRecord,
   CreateInspectionViolationItem,
@@ -33,7 +34,8 @@ export function DisciplineClassInspectionModal(props: {
 }) {
   const t = useTranslations('DisciplinePage');
 
-  const [selectedClassId, setSelectedClassId] = useState<number>(props.classes[0]?.id ?? 1);
+  const [requestedClassId, setSelectedClassId] = useState<number>(0);
+  const selectedClassId = props.classes.find((item) => item.id === requestedClassId)?.id ?? props.classes[0]?.id ?? 0;
   const [inspectionDate, setInspectionDate] = useState<string>(() =>
     new Date().toISOString().slice(0, 10),
   );
@@ -42,11 +44,17 @@ export function DisciplineClassInspectionModal(props: {
   const [checkMap, setCheckMap] = useState<Record<number, StudentCheckState>>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [inspectionExists, setInspectionExists] = useState(false);
+  const [loadedClassId, setLoadedClassId] = useState(0);
+  const rosterReady = selectedClassId > 0 && loadedClassId === selectedClassId;
 
   // Load roster whenever selected class changes
   useEffect(() => {
     let isMounted = true;
     async function loadRoster() {
+      setLoadedClassId(0);
+      setErrorMessage(null);
+      setInspectionExists(false);
       try {
         const data = await fetchClassStudents(selectedClassId);
         if (!isMounted) {
@@ -64,17 +72,14 @@ export function DisciplineClassInspectionModal(props: {
           };
         }
         setCheckMap(initialChecks);
+        setLoadedClassId(selectedClassId);
       } catch {
-        // Fallback demo students if network fails
         if (!isMounted) {
           return;
         }
-        const fallback: ClassStudentRecord[] = [
-          { id: 1, nama: 'Aisyah Putri', nis: '0001', jenis_kelamin: 'P', nama_kelas: '1A' },
-          { id: 2, nama: 'Budi Santoso', nis: '0002', jenis_kelamin: 'L', nama_kelas: '1A' },
-          { id: 3, nama: 'Citra Lestari', nis: '0003', jenis_kelamin: 'P', nama_kelas: '1A' },
-        ];
-        setStudents(fallback);
+        setStudents([]);
+        setCheckMap({});
+        setErrorMessage(t('inspection_load_failed'));
       }
     }
 
@@ -85,7 +90,7 @@ export function DisciplineClassInspectionModal(props: {
     return () => {
       isMounted = false;
     };
-  }, [props.isOpen, selectedClassId]);
+  }, [props.isOpen, selectedClassId, t]);
 
   if (!props.isOpen) {
     return null;
@@ -125,59 +130,43 @@ export function DisciplineClassInspectionModal(props: {
     setCheckMap(cleared);
   };
 
-  const getViolationTypeIdByCode = (prefixes: string[], fallbackCategory: string): number => {
-    for (const prefix of prefixes) {
-      const match = props.violationTypes.find((vt) => vt.kode.startsWith(prefix));
-      if (match) {
-        return match.id;
-      }
-    }
-    const byCategory = props.violationTypes.find((vt) => vt.kategori === fallbackCategory);
-    return byCategory?.id ?? props.violationTypes[0]?.id ?? 1;
-  };
-
   const handleSubmit = async () => {
-    setIsSubmitting(true);
+    if (!rosterReady || students.length === 0 || isSubmitting || !inspectionDate) {
+      return;
+    }
     setErrorMessage(null);
+    setInspectionExists(false);
 
     const violationsToSubmit: CreateInspectionViolationItem[] = [];
 
-    // Map checked items to violation records
+    const checks = [
+      { key: 'uniformAttr', codes: ['ATR-01', 'ATR-03'], detail: t('col_uniform_attr') },
+      { key: 'grooming', codes: ['KRP-01', 'KRP-02'], detail: t('col_grooming') },
+      { key: 'socksShoes', codes: ['ATR-02'], detail: t('col_socks_shoes') },
+      { key: 'conduct', codes: ['PRL-03', 'PRL-04'], detail: t('col_conduct') },
+    ] as const;
     for (const student of students) {
       const c = checkMap[student.id];
-      if (!c) {
-        continue;
-      }
-      if (c.uniformAttr) {
+      for (const check of checks) {
+        if (!c?.[check.key]) {
+          continue;
+        }
+        const type = check.codes
+          .map((code) => props.violationTypes.find((item) => item.is_active && item.kode === code))
+          .find((item) => item !== undefined);
+        if (!type) {
+          setErrorMessage(t('inspection_type_missing', { name: check.detail }));
+          return;
+        }
         violationsToSubmit.push({
           student_id: student.id,
-          violation_type_id: getViolationTypeIdByCode(['ATR-01', 'ATR-03'], 'atribut'),
-          keterangan: 'Kelengkapan atribut seragam/dasi tidak lengkap',
-        });
-      }
-      if (c.grooming) {
-        violationsToSubmit.push({
-          student_id: student.id,
-          violation_type_id: getViolationTypeIdByCode(['KRP-01', 'KRP-02'], 'kerapihan'),
-          keterangan: 'Kerapian rambut atau kuku tidak rapi',
-        });
-      }
-      if (c.socksShoes) {
-        violationsToSubmit.push({
-          student_id: student.id,
-          violation_type_id: getViolationTypeIdByCode(['ATR-02'], 'atribut'),
-          keterangan: 'Kaos kaki atau sepatu tidak sesuai standar',
-        });
-      }
-      if (c.conduct) {
-        violationsToSubmit.push({
-          student_id: student.id,
-          violation_type_id: getViolationTypeIdByCode(['PRL-03', 'PRL-04'], 'perilaku'),
-          keterangan: 'Mengganggu ketertiban kelas / membawa barang terlarang',
+          violation_type_id: type.id,
+          keterangan: check.detail,
         });
       }
     }
 
+    setIsSubmitting(true);
     try {
       await postCreateInspection({
         class_id: selectedClassId,
@@ -188,8 +177,13 @@ export function DisciplineClassInspectionModal(props: {
       });
       props.onSaved();
       props.onClose();
-    } catch {
-      setErrorMessage('Gagal menyimpan hasil inspeksi ke backend.');
+    } catch (error) {
+      if (error instanceof DisciplineApiError && error.status === 409) {
+        setInspectionExists(true);
+        setErrorMessage(t('inspection_existing'));
+      } else {
+        setErrorMessage(error instanceof DisciplineApiError ? error.message : t('inspection_save_failed'));
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -233,6 +227,7 @@ export function DisciplineClassInspectionModal(props: {
                 {t('field_select_class')}
               </label>
               <select
+                disabled={isSubmitting}
                 value={selectedClassId}
                 onChange={(e) => {
                   setSelectedClassId(Number(e.target.value));
@@ -253,9 +248,12 @@ export function DisciplineClassInspectionModal(props: {
               </label>
               <input
                 type="date"
+                disabled={isSubmitting}
                 value={inspectionDate}
                 onChange={(e) => {
                   setInspectionDate(e.target.value);
+                  setInspectionExists(false);
+                  setErrorMessage(null);
                 }}
                 className="mt-1 w-full rounded-xl border border-border bg-surface-container-low p-2.5 text-xs text-foreground focus:border-pine-deep focus:outline-hidden"
               />
@@ -309,8 +307,13 @@ export function DisciplineClassInspectionModal(props: {
         {/* Student Checklist Table */}
         <div className="flex-1 overflow-y-auto p-5">
           {errorMessage && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+            <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
               {errorMessage}
+              {inspectionExists && (
+                <Link href="/dashboard/kedisiplinan/pemeriksaan" className="ml-2 underline">
+                  {t('inspection_open_daily')}
+                </Link>
+              )}
             </div>
           )}
 
@@ -327,7 +330,7 @@ export function DisciplineClassInspectionModal(props: {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-card">
-                {students.map((student) => {
+                {(rosterReady ? students : []).map((student) => {
                   const c = checkMap[student.id] ?? {
                     uniformAttr: false,
                     grooming: false,
@@ -456,7 +459,7 @@ export function DisciplineClassInspectionModal(props: {
           </button>
           <button
             type="button"
-            disabled={isSubmitting}
+            disabled={!rosterReady || students.length === 0 || !inspectionDate || isSubmitting || inspectionExists}
             onClick={handleSubmit}
             className="inline-flex items-center gap-2 rounded-xl bg-pine-deep px-5 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-pine-hover disabled:opacity-50"
           >

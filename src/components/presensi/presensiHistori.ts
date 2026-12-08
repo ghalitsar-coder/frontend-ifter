@@ -1,9 +1,4 @@
-import type {
-  ClassRecapSummary,
-  StudentDailyAttendance,
-  StudentDailyStatus,
-  StudentRecap,
-} from '@/types/recap';
+import type { ClassRecapSummary, StudentRecap } from '@/types/recap';
 
 export type HistoriAttentionFilter = 'all' | 'alpa' | 'low_rate';
 
@@ -17,7 +12,9 @@ export type HistoriTotals = {
   sakit: number;
   izin: number;
   alpa: number;
+  missing: number;
   recorded: number;
+  scheduled: number;
   rate: number;
 };
 
@@ -32,15 +29,19 @@ export function sumHistoriTotals(rows: StudentRecap[]): HistoriTotals {
   const sakit = rows.reduce((total, row) => total + row.total_sakit, 0);
   const izin = rows.reduce((total, row) => total + row.total_izin, 0);
   const alpa = rows.reduce((total, row) => total + row.total_alpa, 0);
+  const missing = rows.reduce((total, row) => total + row.total_belum_tercatat, 0);
+  const scheduled = rows.reduce((total, row) => total + row.total_dijadwalkan, 0);
   const recorded = hadir + sakit + izin + alpa;
 
   return {
     alpa,
     hadir,
     izin,
-    rate: recorded === 0 ? 0 : Math.round((hadir / recorded) * 100),
+    missing,
+    rate: scheduled === 0 ? 0 : (hadir / scheduled) * 100,
     recorded,
     sakit,
+    scheduled,
   };
 }
 
@@ -74,50 +75,6 @@ export function filterHistoriStudents(
 }
 
 /**
- * Build deterministic sample daily records matching a student's monthly totals
- * when the backend daily endpoint has no records yet.
- *
- * @param recap - Monthly student recap row.
- * @returns Daily records distributed across weekdays in that month.
- */
-export function buildSeededDailyAttendances(recap: StudentRecap): StudentDailyAttendance[] {
-  const daysInMonth = new Date(recap.tahun, recap.bulan, 0).getDate();
-  const schoolDays: string[] = [];
-
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    const weekday = new Date(recap.tahun, recap.bulan - 1, day).getDay();
-    if (weekday !== 0 && weekday !== 6) {
-      schoolDays.push(
-        `${recap.tahun}-${String(recap.bulan).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-      );
-    }
-  }
-
-  const statuses: StudentDailyStatus[] = [
-    ...Array.from({ length: recap.total_hadir }, () => 'hadir' as const),
-    ...Array.from({ length: recap.total_sakit }, () => 'sakit' as const),
-    ...Array.from({ length: recap.total_izin }, () => 'izin' as const),
-    ...Array.from({ length: recap.total_alpa }, () => 'alpa' as const),
-  ];
-
-  // Spread non-hadir statuses deterministically across school days based on student_id.
-  const count = Math.min(schoolDays.length, statuses.length);
-  const offset = count === 0 ? 0 : recap.student_id % count;
-  const rotated = statuses
-    .slice(0, count)
-    .map((_, index) => statuses[(index + offset) % count] ?? 'hadir');
-
-  return schoolDays.slice(0, count).map((tanggal, index) => ({
-    keterangan:
-      rotated[index] === 'hadir'
-        ? null
-        : `Catatan kehadiran status ${rotated[index]} tercatat pada sesi harian kelas`,
-    status: rotated[index] ?? 'hadir',
-    tanggal,
-  }));
-}
-
-/**
  * Escape a CSV field value by wrapping in double quotes.
  *
  * @param value - String or number to escape.
@@ -142,6 +99,8 @@ export function buildHistoriCsv(rows: StudentRecap[]): string {
     'Sakit',
     'Izin',
     'Alpa',
+    'Terjadwal',
+    'Belum tercatat',
     '% Hadir',
     'Status',
   ];
@@ -154,6 +113,8 @@ export function buildHistoriCsv(rows: StudentRecap[]): string {
       row.total_sakit,
       row.total_izin,
       row.total_alpa,
+      row.total_dijadwalkan,
+      row.total_belum_tercatat,
       `${row.persentase_hadir}%`,
       row.status_kunci,
     ]

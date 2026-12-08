@@ -41,6 +41,7 @@ export type SessionAttendance = {
   nama: string;
   status: Exclude<PresensiStatus, 'none'> | null;
   keterangan: string | null;
+  revision: number;
 };
 
 /**
@@ -67,7 +68,11 @@ export type AttendanceInput = {
   student_id: number;
   status: Exclude<PresensiStatus, 'none'>;
   keterangan: string | null;
+  revision: number;
 };
+
+/** Pending changes keyed by student ID. */
+export type AttendanceDraft = Record<string, AttendanceInput>;
 
 /**
  * Signed-in staff account as the browser sees it.
@@ -128,6 +133,7 @@ export type StaffQrScanResult = {
   tanggal: string;
   status: 'hadir' | 'terlambat' | 'pulang';
   waktu_scan: string;
+  time_zone: string;
 };
 
 export type CreateStaffQrSessionInput = {
@@ -245,7 +251,7 @@ export async function createSession(input: CreateSessionInput): Promise<Session>
 }
 
 /**
- * Load a session with the active roster of its class and the saved statuses.
+ * Load a session with its captured roster and the saved statuses.
  *
  * @param sessionId - Backend session id.
  * @returns Session detail.
@@ -261,7 +267,7 @@ export async function getSession(sessionId: number): Promise<SessionDetail> {
  * Save the statuses of a session and get the refreshed roster back.
  *
  * @param sessionId - Backend session id.
- * @param attendances - One row per student the teacher marked.
+ * @param attendances - Changed rows with their expected revision.
  * @returns Session detail with the saved statuses.
  * @throws {PresensiApiError} When the backend call fails.
  */
@@ -278,12 +284,38 @@ export async function recordAttendances(
 }
 
 /**
+ * Finalize a complete attendance session.
+ *
+ * @param sessionId - Backend session ID.
+ * @returns The locked session.
+ */
+export async function lockAttendanceSession(sessionId: number): Promise<Session> {
+  return requireData(
+    await requestEnvelope<Session>(`v1/attendance-sessions/${sessionId}/lock`, {
+      method: 'POST',
+    }),
+  );
+}
+
+/**
  * Load the school's active or next scheduled staff QR session.
  *
  * @returns The open session, or null when every session has ended.
  */
 export async function getActiveStaffQrSession(): Promise<StaffQrSession | null> {
   return requireData(await requestEnvelope<StaffQrSession | null>('v1/staff/qr-sessions/active'));
+}
+
+/**
+ * Read the school's time zone for QR dates and form labels.
+ *
+ * @returns The configured IANA zone.
+ */
+export async function getStaffQrTimeZone(): Promise<string> {
+  const result = requireData(
+    await requestEnvelope<{ time_zone: string }>('v1/staff/qr-sessions/time-zone'),
+  );
+  return result.time_zone;
 }
 
 /**
@@ -346,12 +378,19 @@ export async function scanStaffQr(payload: string): Promise<StaffQrScanResult> {
 export const AUTH_QUERY_KEY = ['presensi', 'auth'] as const;
 
 /**
- * Ask the Next session route whether this browser carries the backend cookie. No backend round trip.
+ * Check whether the backend accepts this browser's session.
  *
- * @returns True when a session cookie exists.
+ * @returns True when the backend accepts the session.
  */
 export async function getAuthStatus(): Promise<boolean> {
   const response = await fetch('/api/auth/session');
+  if (!response.ok) {
+    throw new PresensiApiError({
+      code: 'auth_unavailable',
+      message: 'session service unavailable',
+      status: response.status,
+    });
+  }
   const payload: { authenticated: boolean } = await response.json();
 
   return payload.authenticated;
@@ -434,33 +473,45 @@ export async function registerSchool(input: RegisterSchoolInput): Promise<AuthSe
 }
 
 /**
- * Forget the backend session cookie.
+ * Revoke the current access token and forget the session cookie.
  */
 export async function signOut(): Promise<void> {
-  await fetch('/api/auth/session', { method: 'DELETE' });
+  const response = await fetch('/api/auth/session', { method: 'DELETE' });
+  if (!response.ok) {
+    throw new PresensiApiError({
+      code: 'auth_unavailable',
+      message: 'session could not be revoked',
+      status: response.status,
+    });
+  }
 }
 
 /**
- * The rows the backend accepts: every student carrying a status, with the note that belongs to it.
- * Unmarked rows are left out because the backend rejects an empty list.
+ * Track a changed row using the revision seen when the edit began.
  *
- * @param students - Current roster rows.
- * @returns One attendance input per marked student.
+ * @param input - Pending changes, displayed row, and selected status.
+ * @returns Pending changes, excluding rows that match the server.
  */
-export function toAttendanceInputs(students: PresensiStudent[]): AttendanceInput[] {
-  const inputs: AttendanceInput[] = [];
-
-  for (const student of students) {
-    if (student.status !== 'none') {
-      inputs.push({
-        keterangan: student.note ?? null,
-        status: student.status,
-        student_id: Number(student.id),
-      });
-    }
+export function withAttendanceEdit(input: {
+  draft: AttendanceDraft;
+  row: SessionAttendance;
+  status: AttendanceInput['status'];
+}): AttendanceDraft {
+  const studentId = String(input.row.student_id);
+  const previous = input.draft[studentId];
+  if (input.status === input.row.status) {
+    return Object.fromEntries(Object.entries(input.draft).filter(([id]) => id !== studentId));
   }
 
-  return inputs;
+  return {
+    ...input.draft,
+    [studentId]: {
+      keterangan: previous === undefined ? input.row.keterangan : previous.keterangan,
+      revision: previous?.revision ?? input.row.revision,
+      status: input.status,
+      student_id: input.row.student_id,
+    },
+  };
 }
 
 /**

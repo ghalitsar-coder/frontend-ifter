@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-const PREVIEW_URL = '/dashboard/preview-converted?role=guru';
+const HISTORY_URL = '/dashboard/presensi/histori';
 
 const FIRST_NAMES = [
   'Aditya', 'Aisyah', 'Budi', 'Cahaya', 'Dimas', 'Eka', 'Fajar', 'Gita', 'Hadi', 'Indah',
@@ -29,9 +29,12 @@ function recapRows() {
     student_name: `${firstName} Pratama`,
     tahun: 2026,
     total_alpa: index % 13 === 0 ? 4 : 0,
+    total_belum_tercatat: 0,
+    total_dijadwalkan: 20,
     total_hadir: 18 - (index % 5),
     total_izin: index % 7 === 0 ? 1 : 0,
     total_sakit: index % 3 === 0 ? 1 : 0,
+    source_revision: 'a'.repeat(64),
     verified_by: index % 2 === 0 ? 1 : null,
   }));
 }
@@ -84,14 +87,17 @@ test.describe('Presensi recap pagination', () => {
   });
 
   test.beforeEach(async ({ page }) => {
+    await page.route('**/api/auth/session', async (route) => {
+      await route.fulfill({ json: { authenticated: true } });
+    });
     await stubRecapApi(page);
   });
 
   test('splits the roster into ten rows per page', async ({ page }) => {
-    await page.goto(PREVIEW_URL);
+    await page.goto(HISTORY_URL);
 
     await expect(
-      page.locator('h1', { hasText: 'Rekapitulasi Presensi Siswa Kelas VIII A' }),
+      page.locator('h1', { hasText: 'Riwayat & rekap kelas' }),
     ).toBeVisible();
 
     await expect(page.locator('tbody tr')).toHaveCount(10);
@@ -99,7 +105,7 @@ test.describe('Presensi recap pagination', () => {
   });
 
   test('moves to the next page and back', async ({ page }) => {
-    await page.goto(PREVIEW_URL);
+    await page.goto(HISTORY_URL);
 
     const rows = page.locator('tbody tr');
     const counter = page.getByText(/Menampilkan/u).first();
@@ -122,7 +128,7 @@ test.describe('Presensi recap pagination', () => {
   });
 
   test('jumps to the last page through its page number', async ({ page }) => {
-    await page.goto(PREVIEW_URL);
+    await page.goto(HISTORY_URL);
 
     await page.getByRole('button', { name: '4', exact: true }).click();
 
@@ -131,7 +137,7 @@ test.describe('Presensi recap pagination', () => {
   });
 
   test('resets to the first page when search narrows the roster', async ({ page }) => {
-    await page.goto(PREVIEW_URL);
+    await page.goto(HISTORY_URL);
 
     await page.getByRole('button', { name: 'Go to next page' }).click();
     await expect(page.getByText(/Menampilkan 11–20 dari 38 siswa/u)).toBeVisible();

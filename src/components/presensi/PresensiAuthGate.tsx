@@ -10,8 +10,7 @@ import { AUTH_QUERY_KEY, getAuthStatus } from '@/services/presensiApi';
 
 /**
  * Sign-in gate of the attendance screen: the layout already redirects unauthenticated browsers, so
- * this only re-checks the session cookie and bounces back to the sign-in route when a mid-session
- * 401 cleared it.
+ * this checks the backend session and returns to sign-in when the backend rejects it.
  *
  * @returns Loading notice, or the attendance workspace.
  */
@@ -25,6 +24,10 @@ export function PresensiAuthGate() {
       router.replace('/sign-in');
     }
   });
+
+  if (auth.isError) {
+    return <PresensiNotice state="error" text={t('session_unavailable')} />;
+  }
 
   if (auth.data !== true) {
     return <PresensiNotice state="loading" text={t('loading_account')} />;

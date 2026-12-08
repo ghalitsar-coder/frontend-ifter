@@ -19,6 +19,7 @@ type ScanErrorKey =
   | 'error_expired_qr'
   | 'error_not_found'
   | 'error_outside_window'
+  | 'error_recap_locked'
   | 'error_session_closed'
   | 'error_unauthorized';
 
@@ -49,6 +50,9 @@ function scanErrorKey(error: unknown): ScanErrorKey {
     case 'outside_window': {
       return 'error_outside_window';
     }
+    case 'recap_locked': {
+      return 'error_recap_locked';
+    }
     case 'session_closed': {
       return 'error_session_closed';
     }
@@ -61,12 +65,12 @@ function scanErrorKey(error: unknown): ScanErrorKey {
   }
 }
 
-function formatScanTime(value: string): string {
+function formatScanTime(result: StaffQrScanResult): string {
   return new Intl.DateTimeFormat('id-ID', {
     dateStyle: 'medium',
     timeStyle: 'short',
-    timeZone: 'Asia/Jakarta',
-  }).format(new Date(value));
+    timeZone: result.time_zone,
+  }).format(new Date(result.waktu_scan));
 }
 
 function ScanSuccessToast(props: { result: StaffQrScanResult; statusLabel: string }) {
@@ -92,10 +96,11 @@ function ScanSuccessToast(props: { result: StaffQrScanResult; statusLabel: strin
               time: new Intl.DateTimeFormat('id-ID', {
                 hour: '2-digit',
                 minute: '2-digit',
-                timeZone: 'Asia/Jakarta',
+                timeZone: props.result.time_zone,
+                timeZoneName: 'short',
               }).format(new Date(props.result.waktu_scan)),
             })
-          : formatScanTime(props.result.waktu_scan)
+          : formatScanTime(props.result)
       }
       late={props.result.status === 'terlambat'}
       title={props.result.tipe_sesi === 'masuk' ? props.statusLabel : t('toast_check_out')}
@@ -135,6 +140,7 @@ export function StaffQrScanWorkspace() {
           error_expired_qr: t('error_expired_qr'),
           error_not_found: t('error_not_found'),
           error_outside_window: t('error_outside_window'),
+          error_recap_locked: t('error_recap_locked'),
           error_session_closed: t('error_session_closed'),
           error_unauthorized: t('error_unauthorized'),
         };
@@ -394,7 +400,7 @@ export function StaffQrScanWorkspace() {
                 <div className="flex justify-between gap-4">
                   <dt className="text-text-muted">{t('scanned_at')}</dt>
                   <dd className="text-right font-semibold text-text-primary">
-                    {formatScanTime(result.waktu_scan)}
+                    {formatScanTime(result)}
                   </dd>
                 </div>
               </dl>

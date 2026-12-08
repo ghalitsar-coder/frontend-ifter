@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { clearBackendToken, readBackendToken, setBackendToken } from '@/libs/BackendSession';
-import { decodeBackendToken } from '@/libs/DashboardAccess';
+import { backendRetryHeaders } from '@/libs/backendRetryHeaders';
 import { Env } from '@/libs/Env';
 import type { Envelope, LoginResult } from '@/services/presensiApi';
 
@@ -9,15 +9,70 @@ const credentialsSchema = z.object({
   username: z.string().min(1),
 });
 
+const activeSessionSchema = z.object({
+  data: z.object({ roles: z.array(z.string().min(1)).min(1) }),
+  error: z.never().optional(),
+});
+
+const revocationSchema = z.object({
+  data: z.object({ revoked: z.literal(true) }),
+  error: z.never().optional(),
+});
+
 /**
- * Report whether this browser carries a backend session cookie.
+ * Query or revoke the current session using its server-side token.
  *
- * @returns `{ authenticated }`, decided by cookie presence alone.
+ * @param token - Access token held by the browser session.
+ * @param action - Backend operation to call.
+ * @returns The backend response, or null when the operation could not reach it.
+ */
+async function backendSessionRequest(token: string, action: 'session' | 'logout') {
+  return await fetch(`${Env.API_BASE_URL}/v1/auth/${action}`, {
+    cache: 'no-store',
+    headers: { Authorization: `Bearer ${token}` },
+    method: action === 'session' ? 'GET' : 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+}
+
+/**
+ * Report a backend outage while preserving the session.
+ *
+ * @param response - Backend response, or null when the service was unreachable.
+ * @returns The error response for the browser.
+ */
+function sessionUnavailable(response: Response | null) {
+  return Response.json(
+    { code: 'auth_unavailable', message: 'session service unavailable' },
+    { headers: backendRetryHeaders(response), status: response?.status === 429 ? 429 : 503 },
+  );
+}
+
+/**
+ * Report whether the backend accepts the browser's session.
+ *
+ * @returns The current session status or a service error.
  */
 export async function GET(): Promise<Response> {
   const token = await readBackendToken();
-  const session = decodeBackendToken(token);
-  return Response.json({ authenticated: Boolean(token && session && !session.expired) });
+  if (token === undefined) {
+    return Response.json({ authenticated: false });
+  }
+
+  const response = await backendSessionRequest(token, 'session');
+  if (response?.status === 401) {
+    await clearBackendToken();
+    return Response.json({ authenticated: false });
+  }
+  if (response?.ok !== true) {
+    return sessionUnavailable(response);
+  }
+  const payload: unknown = await response.json().catch(() => null);
+  if (!activeSessionSchema.safeParse(payload).success) {
+    return sessionUnavailable(response);
+  }
+  return Response.json({ authenticated: true });
 }
 
 /**
@@ -40,6 +95,8 @@ export async function POST(request: Request): Promise<Response> {
     body: JSON.stringify(credentials.data),
     headers: { 'Content-Type': 'application/json' },
     method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
 
   if (response === null) {
@@ -49,24 +106,28 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const envelope: Envelope<LoginResult> = await response.json();
-
-  if (!response.ok) {
+  const envelope: Envelope<LoginResult> | null = await response.json().catch(() => null);
+  if (envelope === null) {
     return Response.json(
-      envelope.error ?? { code: 'internal_error', message: 'backend login failed' },
-      { status: response.status },
-    );
-  }
-
-  if (envelope.data === undefined) {
-    return Response.json(
-      { code: 'internal_error', message: 'backend login response carries no token' },
+      { code: 'internal_error', message: 'backend login response is not JSON' },
       { status: 502 },
     );
   }
 
+  if (!response.ok) {
+    return Response.json(
+      envelope.error ?? { code: 'internal_error', message: 'backend login failed' },
+      { headers: backendRetryHeaders(response), status: response.status },
+    );
+  }
+
   const user = envelope.data;
-  await setBackendToken(user.token);
+  if (!user || !(await setBackendToken(user.token, user.expires_at))) {
+    return Response.json(
+      { code: 'internal_error', message: 'backend login response carries no valid session' },
+      { status: 502 },
+    );
+  }
 
   return Response.json({
     nama: user.nama,
@@ -77,12 +138,25 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 /**
- * Sign out by clearing the backend session cookie.
+ * Revoke the backend access token and clear the browser session.
  *
  * @returns `{ authenticated: false }`.
  */
 export async function DELETE(): Promise<Response> {
-  await clearBackendToken();
+  const token = await readBackendToken();
+  if (token !== undefined) {
+    const response = await backendSessionRequest(token, 'logout');
+    if (response?.status !== 401) {
+      if (response?.status !== 200) {
+        return sessionUnavailable(response);
+      }
+      const payload: unknown = await response.json().catch(() => null);
+      if (!revocationSchema.safeParse(payload).success) {
+        return sessionUnavailable(response);
+      }
+    }
+    await clearBackendToken();
+  }
 
   return Response.json({ authenticated: false });
 }

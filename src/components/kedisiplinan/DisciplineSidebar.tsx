@@ -1,6 +1,5 @@
 import { AlertOctagon, Calendar, Download, Eye, Headphones, Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { mockDisciplineWatchlist } from '@/data/mockDiscipline';
 import type { WatchlistStudentRecord } from '@/services/disciplineApi';
 import type { DisciplineWatchStudent } from '@/types/discipline';
 
@@ -131,7 +130,7 @@ function handleHandbookDownload(e: React.MouseEvent) {
 
 function mapWatchlist(records?: WatchlistStudentRecord[]): DisciplineWatchStudent[] {
   if (!records || records.length === 0) {
-    return mockDisciplineWatchlist;
+    return [];
   }
   return records.slice(0, 4).map((r) => {
     let riskLevel: 'tinggi' | 'waspada' | 'tinjau' = 'tinjau';

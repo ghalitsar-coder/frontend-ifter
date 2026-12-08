@@ -11,7 +11,9 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { normalizeSummonsPhone } from '@/components/kedisiplinan/summonsPhone';
 import { Link } from '@/libs/I18nNavigation';
 import {
   createCounselingRecord,
@@ -28,6 +30,7 @@ import type { CounselingStatus, WatchlistStudentRecord } from '@/services/discip
  * @returns Rendered Pembinaan & SP page.
  */
 export function DisciplineWatchlistView() {
+  const t = useTranslations('DisciplinePage');
   const [students, setStudents] = useState<WatchlistStudentRecord[]>([]);
   const [filterTab, setFilterTab] = useState<'all' | 'panggilan' | 'sp1'>('all');
   const [bkModalStudent, setBkModalStudent] = useState<WatchlistStudentRecord | null>(null);
@@ -99,7 +102,7 @@ export function DisciplineWatchlistView() {
     setMeetingDateTime(`${new Date().toISOString().slice(0, 10)}T09:00`);
     setRoom('Ruang Bimbingan Konseling (BK) SD Islam Bakti Asih');
     setParentName(`Orang Tua / Wali ${s.student_name}`);
-    setParentPhone(s.no_hp_ortu ?? '6281200000000');
+    setParentPhone(normalizeSummonsPhone(s.no_hp_ortu) ?? '');
     setReason(
       `Akumulasi poin kedisiplinan mencapai ${s.total_points} poin (${s.status_sp}) dari ${s.total_incidents} catatan pelanggaran.`,
     );
@@ -133,6 +136,11 @@ export function DisciplineWatchlistView() {
     if (!summonsModalStudent || !letterNumber.trim() || !reason.trim()) {
       return;
     }
+    const phone = normalizeSummonsPhone(parentPhone);
+    if (parentPhone.trim() && !phone) {
+      showToast(t('summons_invalid_phone'));
+      return;
+    }
     try {
       await createParentSummons({
         student_id: summonsModalStudent.student_id,
@@ -142,7 +150,7 @@ export function DisciplineWatchlistView() {
         ruangan: room.trim(),
         alasan: reason.trim(),
         nama_ortu: parentName.trim() || undefined,
-        no_hp_ortu: parentPhone.trim() || undefined,
+        no_hp_ortu: phone ?? undefined,
         status: 'draft',
       });
       showToast(`Surat panggilan orang tua ${summonsModalStudent.student_name} berhasil dibuat.`);

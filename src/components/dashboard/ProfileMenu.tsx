@@ -1,6 +1,8 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,11 +34,20 @@ type ProfileMenuProps = {
  */
 export const ProfileMenu = (props: ProfileMenuProps) => {
   const t = useTranslations('DashboardLayout');
+  const queryClient = useQueryClient();
   const router = useRouter();
   const roleQuery = props.role === 'admin' ? '' : `&role=${props.role}`;
+  const [logoutStatus, setLogoutStatus] = useState<'idle' | 'pending' | 'error'>('idle');
 
   const handleSignOut = async () => {
-    await signOut();
+    setLogoutStatus('pending');
+    try {
+      await signOut();
+    } catch {
+      setLogoutStatus('error');
+      return;
+    }
+    queryClient.clear();
     router.replace('/sign-in');
   };
 
@@ -72,9 +83,20 @@ export const ProfileMenu = (props: ProfileMenuProps) => {
           {t('menu_settings')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="cursor-pointer" onClick={handleSignOut} variant="destructive">
+        <DropdownMenuItem
+          className="cursor-pointer"
+          closeOnClick={false}
+          disabled={logoutStatus === 'pending'}
+          onClick={handleSignOut}
+          variant="destructive"
+        >
           {t('menu_sign_out')}
         </DropdownMenuItem>
+        {logoutStatus === 'error' && (
+          <p className="px-1.5 py-1 text-xs text-destructive" role="alert">
+            {t('sign_out_failed')}
+          </p>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

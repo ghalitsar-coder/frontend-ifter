@@ -17,6 +17,7 @@ import type { StaffQrCode, StaffQrSession } from '@/services/presensiApi';
  */
 export function StaffQrCodePanel(props: {
   session: StaffQrSession | null;
+  timeZone: string;
   code: StaffQrCode | undefined;
   error: string | null;
   closing: boolean;
@@ -41,7 +42,7 @@ export function StaffQrCodePanel(props: {
         minute: '2-digit',
         second: '2-digit',
         hourCycle: 'h23',
-        timeZone: 'Asia/Jakarta',
+        timeZone: props.timeZone,
       }).format(new Date(props.code.valid_until)),
     });
   }

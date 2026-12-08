@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PresensiHistoriWorkspace } from '@/components/presensi/PresensiHistoriWorkspace';
-import { readBackendToken } from '@/libs/BackendSession';
-import { redirect } from '@/libs/I18nNavigation';
+import { requireDashboardRoles } from '@/libs/DashboardSession';
 
 type DashboardPresensiHistoriPageProps = {
   params: Promise<{ locale: string }>;
@@ -38,9 +37,7 @@ export default async function DashboardPresensiHistoriPage(
   const { locale } = await props.params;
   setRequestLocale(locale);
 
-  if ((await readBackendToken()) === undefined) {
-    redirect({ href: '/sign-in', locale });
-  }
+  const roles = await requireDashboardRoles({ locale, page: 'presensi' });
 
-  return <PresensiHistoriWorkspace />;
+  return <PresensiHistoriWorkspace canVerify={roles.includes('tu') || roles.includes('admin')} />;
 }

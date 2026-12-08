@@ -5,6 +5,6 @@ import { PresensiClassRecapView } from '@/components/presensi/PresensiClassRecap
 /**
  * Replaces the old history workspace with the new fully-integrated PresensiClassRecapView.
  */
-export function PresensiHistoriWorkspace() {
-  return <PresensiClassRecapView />;
+export function PresensiHistoriWorkspace(props: { canVerify: boolean }) {
+  return <PresensiClassRecapView canVerify={props.canVerify} />;
 }

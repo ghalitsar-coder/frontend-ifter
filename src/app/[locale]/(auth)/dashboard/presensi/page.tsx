@@ -1,7 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { PresensiAuthGate } from '@/components/presensi/PresensiAuthGate';
-import { readBackendToken } from '@/libs/BackendSession';
-import { redirect } from '@/libs/I18nNavigation';
+import { requireDashboardRoles } from '@/libs/DashboardSession';
 
 type DashboardPresensiPageProps = {
   params: Promise<{ locale: string }>;
@@ -18,9 +17,7 @@ export default async function DashboardPresensiPage(props: DashboardPresensiPage
   const { locale } = await props.params;
   setRequestLocale(locale);
 
-  if ((await readBackendToken()) === undefined) {
-    redirect({ href: '/sign-in', locale });
-  }
+  await requireDashboardRoles({ locale, page: 'presensi' });
 
   return (
     <div className="attendly text-body-md text-on-surface">

@@ -278,6 +278,17 @@ function requireData<T>(envelope: Envelope<T>): T {
   return envelope.data;
 }
 
+async function deleteResource(path: string): Promise<void> {
+  const result = await requestEnvelope<{ deleted: boolean }>(path, { method: 'DELETE' });
+  if (result.data?.deleted !== true) {
+    throw new DisciplineApiError({
+      code: 'delete_unconfirmed',
+      message: 'backend did not confirm deletion',
+      status: 502,
+    });
+  }
+}
+
 export async function fetchViolationTypes(includeInactive = false): Promise<ViolationTypeRecord[]> {
   const path = includeInactive ? 'v1/discipline/types?include_inactive=true' : 'v1/discipline/types';
   const envelope = await requestEnvelope<ViolationTypeRecord[]>(path);
@@ -306,9 +317,7 @@ export async function updateViolationType(
 }
 
 export async function deleteViolationType(id: number): Promise<void> {
-  await requestEnvelope<{ deleted: boolean }>(`v1/discipline/types/${id}`, {
-    method: 'DELETE',
-  });
+  await deleteResource(`v1/discipline/types/${id}`);
 }
 
 export async function fetchStudentViolations(filter?: {
@@ -369,9 +378,7 @@ export async function updateViolationFollowup(
 }
 
 export async function deleteViolationRecord(id: number): Promise<void> {
-  await requestEnvelope<{ deleted: boolean }>(`v1/discipline/records/${id}`, {
-    method: 'DELETE',
-  });
+  await deleteResource(`v1/discipline/records/${id}`);
 }
 
 export async function postCreateInspection(
@@ -417,9 +424,7 @@ export async function updateInspection(
 }
 
 export async function deleteInspection(id: number): Promise<void> {
-  await requestEnvelope<{ deleted: boolean }>(`v1/discipline/inspections/${id}`, {
-    method: 'DELETE',
-  });
+  await deleteResource(`v1/discipline/inspections/${id}`);
 }
 
 export async function fetchClassStudents(classId: number): Promise<ClassStudentRecord[]> {
@@ -489,9 +494,7 @@ export async function updateCounselingRecord(
 }
 
 export async function deleteCounselingRecord(id: number): Promise<void> {
-  await requestEnvelope<{ deleted: boolean }>(`v1/discipline/counseling/${id}`, {
-    method: 'DELETE',
-  });
+  await deleteResource(`v1/discipline/counseling/${id}`);
 }
 
 export async function fetchParentSummons(filter?: {
@@ -549,7 +552,5 @@ export async function updateParentSummonsStatus(
 }
 
 export async function deleteParentSummons(id: number): Promise<void> {
-  await requestEnvelope<{ deleted: boolean }>(`v1/discipline/summons/${id}`, {
-    method: 'DELETE',
-  });
+  await deleteResource(`v1/discipline/summons/${id}`);
 }

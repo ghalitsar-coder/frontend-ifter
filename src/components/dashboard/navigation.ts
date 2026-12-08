@@ -13,7 +13,7 @@ export type NavBadgeTone =
 export type NavItem = {
   icon: string;
   label: string;
-  labelKey?: 'nav_teacher_attendance' | 'nav_staff_attendance';
+  labelKey?: 'nav_teacher_attendance' | 'nav_staff_attendance' | 'nav_student_daily_attendance';
   href?: string;
 
   badge?: { label: string; tone: NavBadgeTone; box?: boolean };
@@ -188,8 +188,7 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
           {
             icon: 'supervisor_account',
             label: 'Evaluasi Kehadiran & Guru',
-            href: '/dashboard/presensi',
-            badge: { label: '98.2%', tone: 'muted', box: true },
+            href: '/dashboard/rekap',
           },
         ],
       },
@@ -229,10 +228,10 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
           { icon: 'qr_code_2', label: 'Presensi Guru dengan QR', href: '/dashboard/qr' },
           { icon: 'qr_code_scanner', label: 'Scan QR Kehadiran', href: '/dashboard/scan-qr' },
           {
-            icon: 'mark_email_read',
-            label: 'Verifikasi Berkas Izin & SK',
+            icon: 'fact_check',
+            label: '',
+            labelKey: 'nav_student_daily_attendance',
             href: '/dashboard/presensi',
-            badge: { label: '5 Berkas', tone: 'permission' },
           },
         ],
       },

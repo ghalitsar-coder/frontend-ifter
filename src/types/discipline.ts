@@ -82,18 +82,10 @@ export type DisciplineFilterState = {
  * Form inputs for creating or editing a disciplinary violation incident.
  */
 export type NewIncidentFormData = {
-  studentId: number;
-  studentName: string;
-  studentNis: string;
-  studentClass: string;
+  studentId?: number;
   violationTypeId: number;
-  violationCode: string;
-  violationName: string;
-  backendCategory: string;
   points: number;
   date: string;
-  time: string;
-  location: string;
   description: string;
   immediateAction: string;
 };

@@ -2,15 +2,16 @@
 // free of next/headers and Env imports (middleware bundle-size convention).
 export const SESSION_COOKIE_NAME = 'ifter_token';
 
-// shortcut: page-level gate is UX only — the Go backend re-checks the JWT role on every API call.
-// Roles outside this table only reach the unrestricted dashboard pages.
-const RESTRICTED_PAGES: Record<string, string[]> = {
-  absen: ['admin', 'guru', 'kesiswaan'],
-  kedisiplinan: ['kesiswaan'],
-  presensi: ['admin', 'guru'],
-  qr: ['tu'],
-  rekap: ['admin', 'tu'],
-};
+const RECAP_MANAGERS = ['admin', 'tu'];
+
+// The Go backend enforces the same permissions on data reads and writes.
+const RESTRICTED_PAGES = new Map<string, readonly string[]>([
+  ['absen', ['admin', 'guru', 'kesiswaan']],
+  ['kedisiplinan', ['kesiswaan']],
+  ['presensi', ['admin', 'guru', 'tu']],
+  ['qr', ['tu']],
+  ['rekap', [...RECAP_MANAGERS, 'kepala_sekolah', 'kepsek']],
+]);
 
 type DecodedToken = {
   expired: boolean;
@@ -60,19 +61,17 @@ export function decodeBackendToken(token?: string): DecodedToken | null {
  * @returns True when the page is unrestricted or one of the roles may see it.
  */
 export function isAllowedPage(roles: string[], page: string): boolean {
-  const allowedRoles = RESTRICTED_PAGES[page];
+  const allowedRoles = RESTRICTED_PAGES.get(page);
+  return allowedRoles === undefined || roles.some((role) => allowedRoles.includes(role));
+}
 
-  if (allowedRoles === undefined) {
-    return true;
-  }
-
-  // Student discipline management is strictly restricted to BK / Kesiswaan staff.
-  if (page === 'kedisiplinan') {
-    return roles.some((role) => allowedRoles.includes(role));
-  }
-
-  // School admins registered through the wizard may carry any role name containing `admin`.
-  return roles.some((role) => allowedRoles.includes(role) || role.includes('admin'));
+/**
+ * Determine whether the account can generate and verify monthly recaps.
+ * @param roles - Roles from the backend session.
+ * @returns True for an account with TU or admin privileges.
+ */
+export function canManageRecaps(roles: string[]): boolean {
+  return roles.some((role) => RECAP_MANAGERS.includes(role));
 }
 
 /**
@@ -88,7 +87,7 @@ export function dashboardRoleForRoles(roles: string[]) {
     }
   }
 
-  if (roles.some((role) => role.includes('admin'))) {
+  if (roles.includes('admin')) {
     return 'admin';
   }
 

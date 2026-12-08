@@ -6,9 +6,6 @@ import { Env } from '@/libs/Env';
  */
 const BACKEND_SESSION_COOKIE = 'ifter_token';
 
-// Matches APP_AUTH_ACCESS_TOKEN_TTL on the backend.
-const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 12;
-
 /**
  * Read the backend JWT of the current request.
  *
@@ -24,19 +21,28 @@ export async function readBackendToken(): Promise<string | undefined> {
  * Store the backend JWT for the whole app.
  *
  * @param token - JWT issued by POST /v1/auth/login.
+ * @param expiresAt - Exact expiration returned by the backend.
+ * @returns Whether the backend supplied a usable session.
  */
-export async function setBackendToken(token: string): Promise<void> {
+export async function setBackendToken(token: string, expiresAt: string): Promise<boolean> {
+  const expires = new Date(expiresAt);
+
+  if (!token || !Number.isFinite(expires.getTime()) || expires.getTime() <= Date.now()) {
+    return false;
+  }
+
   const cookieStore = await cookies();
 
   cookieStore.set({
+    expires,
     httpOnly: true,
-    maxAge: COOKIE_MAX_AGE_SECONDS,
     name: BACKEND_SESSION_COOKIE,
     path: '/',
     sameSite: 'lax',
     secure: Env.NODE_ENV === 'production',
     value: token,
   });
+  return true;
 }
 
 /**

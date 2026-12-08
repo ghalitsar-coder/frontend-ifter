@@ -20,7 +20,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Link } from '@/libs/I18nNavigation';
-import { AUTH_QUERY_KEY } from '@/services/presensiApi';
+import { AUTH_QUERY_KEY, PresensiApiError } from '@/services/presensiApi';
 import {
   generateStaffRecaps,
   generateStudentRecaps,
@@ -35,21 +35,32 @@ import type { ClassRecapSummary, StaffRecap, StudentRecap } from '@/types/recap'
 const PAGE_SIZE = 10;
 
 type RecapMode = 'students' | 'classes' | 'staff';
+type RecapReview = {
+  kind: 'student' | 'staff';
+  id: number;
+  sourceRevision: string;
+};
+type VerifyRecapInput = RecapReview & {
+  month: number;
+  year: number;
+};
+
+function hasReviewRevision(row: StudentRecap | StaffRecap): boolean {
+  const scheduled = 'total_dijadwalkan' in row ? row.total_dijadwalkan : row.total_hari_kerja;
+  return row.id > 0 && Boolean(row.source_revision) && scheduled > 0;
+}
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat('id-ID').format(value);
 }
 
 function formatPercentage(value: number): string {
-  return `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value)}%`;
+  const display = value < 100 ? Math.min(value, 99.99) : 100;
+  return `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(display)}%`;
 }
 
 function averageRate(present: number, total: number): number {
-  return total === 0 ? 0 : Math.round((present / total) * 100);
-}
-
-function attendanceTotal(row: StudentRecap): number {
-  return row.total_hadir + row.total_sakit + row.total_izin + row.total_alpa;
+  return total === 0 ? 0 : (present / total) * 100;
 }
 
 function getStudentMetrics(
@@ -58,13 +69,15 @@ function getStudentMetrics(
   t: ReturnType<typeof useTranslations<'RecapPage'>>,
 ): RecapMetric[] {
   const present = rows.reduce((total, row) => total + row.total_hadir, 0);
-  const recorded = rows.reduce((total, row) => total + attendanceTotal(row), 0);
+  const scheduled = rows.reduce((total, row) => total + row.total_dijadwalkan, 0);
   const absent = rows.reduce((total, row) => total + row.total_alpa, 0);
-  const [bestClass] = summaries.toSorted(
-    (left, right) =>
-      right.persentase_hadir - left.persentase_hadir ||
-      left.class_name.localeCompare(right.class_name),
-  );
+  const [bestClass] = summaries
+    .filter((summary) => summary.total_dijadwalkan > 0)
+    .toSorted(
+      (left, right) =>
+        right.persentase_hadir - left.persentase_hadir ||
+        left.class_name.localeCompare(right.class_name),
+    );
 
   return [
     {
@@ -74,7 +87,7 @@ function getStudentMetrics(
     },
     {
       label: t('metric_avg_attendance'),
-      value: recorded === 0 ? '—' : formatPercentage(averageRate(present, recorded)),
+      value: scheduled === 0 ? '—' : formatPercentage(averageRate(present, scheduled)),
       accent: 'green',
     },
     {
@@ -125,7 +138,10 @@ function getStaffMetrics(
   ];
 }
 
-function RateCell(props: { rate: number }) {
+function RateCell(props: { rate: number; scheduled: number }) {
+  if (props.scheduled <= 0) {
+    return <span className="text-text-muted">—</span>;
+  }
   const rate = Math.max(0, Math.min(100, props.rate));
 
   return (
@@ -143,6 +159,7 @@ function RateCell(props: { rate: number }) {
 function VerifyButton(props: {
   disabled: boolean;
   label: string;
+  title?: string;
   loading: boolean;
   loadingLabel: string;
   onClick: () => void;
@@ -152,6 +169,7 @@ function VerifyButton(props: {
       className="rounded-lg px-2 py-1 text-xs font-semibold whitespace-nowrap text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:text-stone-400"
       disabled={props.disabled || props.loading}
       onClick={props.onClick}
+      title={props.title}
       type="button"
     >
       {props.loading ? props.loadingLabel : props.label}
@@ -169,23 +187,26 @@ function RecapTable(props: {
   verifying: boolean;
   verifyingId?: number;
   verifyingKind?: 'student' | 'staff';
-  onVerify: (kind: 'student' | 'staff', id: number) => void;
+  onVerify: (review: RecapReview) => void;
   labels: {
     action: string;
     alpa: string;
     class: string;
     hadir: string;
     izin: string;
+    missing: string;
     name: string;
     nip: string;
     rate: string;
     sakit: string;
+    scheduled: string;
     staff: string;
     status: string;
     students: string;
     terlambat: string;
     verify: string;
     verifying: string;
+    verifyUnavailable: string;
     workdays: string;
   };
 }) {
@@ -205,6 +226,9 @@ function RecapTable(props: {
                 {props.labels.students}
               </th>
               <th className="px-3 py-3 text-center" scope="col">
+                {props.labels.scheduled}
+              </th>
+              <th className="px-3 py-3 text-center" scope="col">
                 {props.labels.hadir}
               </th>
               <th className="px-3 py-3 text-center" scope="col">
@@ -215,6 +239,9 @@ function RecapTable(props: {
               </th>
               <th className="px-3 py-3 text-center" scope="col">
                 {props.labels.alpa}
+              </th>
+              <th className="px-3 py-3 text-center" scope="col">
+                {props.labels.missing}
               </th>
               <th className="px-3 py-3" scope="col">
                 {props.labels.rate}
@@ -231,14 +258,16 @@ function RecapTable(props: {
                   {row.class_name}
                 </th>
                 <td className="px-3 py-3 text-center">{formatNumber(row.student_count)}</td>
+                <td className="px-3 py-3 text-center">{formatNumber(row.total_dijadwalkan)}</td>
                 <td className="px-3 py-3 text-center">{formatNumber(row.total_hadir)}</td>
                 <td className="px-3 py-3 text-center">{formatNumber(row.total_izin)}</td>
                 <td className="px-3 py-3 text-center">{formatNumber(row.total_sakit)}</td>
                 <td className="px-3 py-3 text-center font-semibold text-[#e55332]">
                   {formatNumber(row.total_alpa)}
                 </td>
+                <td className="px-3 py-3 text-center">{formatNumber(row.total_belum_tercatat)}</td>
                 <td className="px-3 py-3">
-                  <RateCell rate={row.persentase_hadir} />
+                  <RateCell rate={row.persentase_hadir} scheduled={row.total_dijadwalkan} />
                 </td>
               </tr>
             ))}
@@ -281,6 +310,9 @@ function RecapTable(props: {
               <th className="px-3 py-3 text-center" scope="col">
                 {props.labels.alpa}
               </th>
+              <th className="px-3 py-3 text-center" scope="col">
+                {props.labels.missing}
+              </th>
               <th className="px-3 py-3" scope="col">
                 {props.labels.rate}
               </th>
@@ -296,7 +328,7 @@ function RecapTable(props: {
           </thead>
           <tbody>
             {props.staff.map((row, index) => (
-              <tr className="border-t border-stone-200 text-text-primary" key={row.id}>
+              <tr className="border-t border-stone-200 text-text-primary" key={row.staff_id}>
                 <td className="px-3 py-3 text-text-muted">
                   {(props.page - 1) * PAGE_SIZE + index + 1}
                 </td>
@@ -312,8 +344,9 @@ function RecapTable(props: {
                 <td className="px-3 py-3 text-center font-semibold text-[#e55332]">
                   {formatNumber(row.total_alpa)}
                 </td>
+                <td className="px-3 py-3 text-center">{formatNumber(row.total_belum_tercatat)}</td>
                 <td className="px-3 py-3">
-                  <RateCell rate={row.persentase_hadir} />
+                  <RateCell rate={row.persentase_hadir} scheduled={row.total_hari_kerja} />
                 </td>
                 <td className="px-3 py-3">
                   <RecapStatusBadge status={row.status_kunci} />
@@ -321,7 +354,9 @@ function RecapTable(props: {
                 {props.canManage ? (
                   <td className="px-3 py-3">
                     <VerifyButton
-                      disabled={row.status_kunci === 'dikunci' || props.verifying}
+                      disabled={
+                        row.status_kunci === 'dikunci' || props.verifying || !hasReviewRevision(row)
+                      }
                       label={props.labels.verify}
                       loading={
                         props.verifying &&
@@ -329,8 +364,17 @@ function RecapTable(props: {
                         props.verifyingKind === 'staff'
                       }
                       loadingLabel={props.labels.verifying}
+                      title={
+                        row.status_kunci === 'draft' && !hasReviewRevision(row)
+                          ? props.labels.verifyUnavailable
+                          : undefined
+                      }
                       onClick={() => {
-                        props.onVerify('staff', row.id);
+                        props.onVerify({
+                          kind: 'staff',
+                          id: row.id,
+                          sourceRevision: row.source_revision,
+                        });
                       }}
                     />
                   </td>
@@ -358,6 +402,9 @@ function RecapTable(props: {
               {props.labels.class}
             </th>
             <th className="px-3 py-3 text-center" scope="col">
+              {props.labels.scheduled}
+            </th>
+            <th className="px-3 py-3 text-center" scope="col">
               {props.labels.hadir}
             </th>
             <th className="px-3 py-3 text-center" scope="col">
@@ -368,6 +415,9 @@ function RecapTable(props: {
             </th>
             <th className="px-3 py-3 text-center" scope="col">
               {props.labels.alpa}
+            </th>
+            <th className="px-3 py-3 text-center" scope="col">
+              {props.labels.missing}
             </th>
             <th className="px-3 py-3" scope="col">
               {props.labels.rate}
@@ -384,7 +434,10 @@ function RecapTable(props: {
         </thead>
         <tbody>
           {props.students.map((row, index) => (
-            <tr className="border-t border-stone-200 text-text-primary" key={row.id}>
+            <tr
+              className="border-t border-stone-200 text-text-primary"
+              key={`${row.student_id}:${row.class_id}`}
+            >
               <td className="px-3 py-3 text-text-muted">
                 {(props.page - 1) * PAGE_SIZE + index + 1}
               </td>
@@ -392,14 +445,16 @@ function RecapTable(props: {
                 {row.student_name}
               </th>
               <td className="px-3 py-3">{row.class_name}</td>
+              <td className="px-3 py-3 text-center">{formatNumber(row.total_dijadwalkan)}</td>
               <td className="px-3 py-3 text-center">{formatNumber(row.total_hadir)}</td>
               <td className="px-3 py-3 text-center">{formatNumber(row.total_izin)}</td>
               <td className="px-3 py-3 text-center">{formatNumber(row.total_sakit)}</td>
               <td className="px-3 py-3 text-center font-semibold text-[#e55332]">
                 {formatNumber(row.total_alpa)}
               </td>
+              <td className="px-3 py-3 text-center">{formatNumber(row.total_belum_tercatat)}</td>
               <td className="px-3 py-3">
-                <RateCell rate={row.persentase_hadir} />
+                <RateCell rate={row.persentase_hadir} scheduled={row.total_dijadwalkan} />
               </td>
               <td className="px-3 py-3">
                 <RecapStatusBadge status={row.status_kunci} />
@@ -407,7 +462,9 @@ function RecapTable(props: {
               {props.canManage ? (
                 <td className="px-3 py-3">
                   <VerifyButton
-                    disabled={row.status_kunci === 'dikunci' || props.verifying}
+                    disabled={
+                      row.status_kunci === 'dikunci' || props.verifying || !hasReviewRevision(row)
+                    }
                     label={props.labels.verify}
                     loading={
                       props.verifying &&
@@ -415,8 +472,17 @@ function RecapTable(props: {
                       props.verifyingKind === 'student'
                     }
                     loadingLabel={props.labels.verifying}
+                    title={
+                      row.status_kunci === 'draft' && !hasReviewRevision(row)
+                        ? props.labels.verifyUnavailable
+                        : undefined
+                    }
                     onClick={() => {
-                      props.onVerify('student', row.id);
+                      props.onVerify({
+                        kind: 'student',
+                        id: row.id,
+                        sourceRevision: row.source_revision,
+                      });
                     }}
                   />
                 </td>
@@ -463,6 +529,7 @@ function RecapResults(props: {
   isPending: boolean;
   error: Error | null;
   isEmpty: boolean;
+  isUnfiltered: boolean;
   canShowGenerateHint: boolean;
   onRetry: () => Promise<void>;
   children: React.ReactNode;
@@ -507,7 +574,7 @@ function RecapResults(props: {
       <div className="flex min-h-44 flex-col items-center justify-center gap-2 text-center">
         <MaterialIcon className="text-3xl text-text-muted" name="event_busy" />
         <p className="text-sm font-semibold text-pine-deep">
-          {props.canShowGenerateHint ? t('empty_state') : t('empty_search')}
+          {props.isUnfiltered ? t('empty_state') : t('empty_search')}
         </p>
         {props.canShowGenerateHint ? (
           <p className="text-sm text-text-muted">{t('empty_generate_hint')}</p>
@@ -593,21 +660,32 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
     },
   });
 
+  const refreshReviewedPeriod = (input: VerifyRecapInput) =>
+    queryClient.invalidateQueries({
+      queryKey: ['recaps', input.kind === 'staff' ? 'staff' : 'students', input.month, input.year],
+    });
+
   const verify = useMutation({
-    mutationFn: async (input: { kind: 'student' | 'staff'; id: number }) =>
-      await guard(
-        input.kind === 'staff' ? verifyStaffRecap(input.id) : verifyStudentRecap(input.id),
-      ),
-    onError: (error) => {
-      setNotice({
-        kind: 'error',
-        text: isUnauthorized(error) ? t('error_unauthorized') : t('error_verify'),
-      });
+    mutationFn: async (input: VerifyRecapInput) => {
+      const action = input.kind === 'staff' ? verifyStaffRecap : verifyStudentRecap;
+      return await guard(action(input.id, input.sourceRevision));
     },
-    onSuccess: (_data, input) => {
-      void queryClient.invalidateQueries({
-        queryKey: input.kind === 'staff' ? staffQueryKey : studentQueryKey,
-      });
+    onError: async (error, input) => {
+      if (error instanceof PresensiApiError && error.status === 409) {
+        setNotice({
+          kind: 'error',
+          text: error.code === 'recap_stale' ? t('error_verify_stale') : t('error_verify'),
+        });
+        await refreshReviewedPeriod(input);
+      } else {
+        setNotice({
+          kind: 'error',
+          text: isUnauthorized(error) ? t('error_unauthorized') : t('error_verify'),
+        });
+      }
+    },
+    onSuccess: async (_data, input) => {
+      await refreshReviewedPeriod(input);
       setNotice({ kind: 'success', text: t('toast_verified') });
     },
   });
@@ -680,18 +758,17 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
     });
   };
 
-  const handleVerify = (kind: 'student' | 'staff', id: number) => {
+  const handleVerify = (review: RecapReview) => {
     setConfirmation({
       title: t('btn_verify'),
       message: t('confirm_verify'),
       confirm: () => {
         setNotice(null);
-        verify.mutate({ kind, id });
+        verify.mutate({ ...review, month: bulan, year: tahun });
       },
     });
   };
-  const canShowGenerateHint =
-    normalizedSearch === '' && (mode === 'staff' || classFilter === 'all');
+  const isUnfiltered = normalizedSearch === '' && (mode === 'staff' || classFilter === 'all');
 
   const searchLabel = {
     staff: t('filter_search_staff'),
@@ -870,7 +947,8 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
           isPending={activeQuery.isPending}
           error={activeQuery.error}
           isEmpty={activeCount === 0}
-          canShowGenerateHint={canShowGenerateHint}
+          isUnfiltered={isUnfiltered}
+          canShowGenerateHint={isUnfiltered && !props.readOnly}
           onRetry={async () => {
             await activeQuery.refetch();
           }}
@@ -884,16 +962,19 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
               class: t('col_class'),
               hadir: t('col_hadir'),
               izin: t('col_izin'),
+              missing: t('col_missing'),
               name: t('col_name'),
               nip: t('col_nip'),
               rate: t('col_rate'),
               sakit: t('col_sakit'),
+              scheduled: t('col_scheduled'),
               staff: t('col_staff'),
               status: t('col_status'),
               students: t('col_students'),
               terlambat: t('col_terlambat'),
               verify: t('btn_verify'),
               verifying: t('verifying'),
+              verifyUnavailable: t('verify_unavailable'),
               workdays: t('col_workdays'),
             }}
             mode={mode}

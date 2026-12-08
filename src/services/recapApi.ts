@@ -1,15 +1,11 @@
 import type { Envelope } from '@/services/presensiApi';
-import {
-  createSession,
-  PresensiApiError,
-  recordAttendances,
-} from '@/services/presensiApi';
+import { PresensiApiError, recordAttendances } from '@/services/presensiApi';
 import type {
   ClassRecapSummary,
   RecapVerification,
   StaffRecap,
+  StudentAttendanceStatus,
   StudentDailyAttendance,
-  StudentDailyStatus,
   StudentRecap,
 } from '@/types/recap';
 
@@ -103,39 +99,31 @@ export async function listStudentRecaps(bulan: number, tahun: number): Promise<S
 
 /**
  * Fetch per-day attendance logs for one student in a month.
- * Returns an empty list if the backend endpoint is not available yet (404).
  *
  * @param studentId - Student ID.
  * @param bulan - Month number (1–12).
  * @param tahun - 4-digit year.
+ * @param scope - Class or subject whose dated sessions should be shown.
  * @returns Daily attendance records ordered by date.
- * @throws {PresensiApiError} When the backend fails for reasons other than 404.
+ * @throws {PresensiApiError} When the backend call fails.
  */
 export async function listStudentDailyAttendances(
   studentId: number,
   bulan: number,
   tahun: number,
+  scope?: { classId?: number; classSubjectId?: number },
 ): Promise<StudentDailyAttendance[]> {
-  try {
-    const envelope = await recapRequest<StudentDailyAttendance[]>(
-      `v1/recaps/students/${studentId}/daily?bulan=${bulan}&tahun=${tahun}`,
-    );
-
-    if (Array.isArray(envelope)) {
-      return envelope;
-    }
-    const responseWithData = envelope as unknown as { data?: StudentDailyAttendance[] };
-    if (responseWithData.data && Array.isArray(responseWithData.data)) {
-      return responseWithData.data;
-    }
-    return [];
-  } catch (error) {
-    if (error instanceof PresensiApiError && error.status === 404) {
-      return [];
-    }
-
-    throw error;
+  const params = new URLSearchParams({ bulan: String(bulan), tahun: String(tahun) });
+  if (scope?.classId !== undefined) {
+    params.set('class_id', String(scope.classId));
   }
+  if (scope?.classSubjectId !== undefined) {
+    params.set('class_subject_id', String(scope.classSubjectId));
+  }
+  const envelope = await recapRequest<StudentDailyAttendance[]>(
+    `v1/recaps/students/${studentId}/daily?${params}`,
+  );
+  return requireData(envelope);
 }
 
 /**
@@ -143,11 +131,16 @@ export async function listStudentDailyAttendances(
  * Calls POST /v1/recaps/students/:id/verify.
  *
  * @param id - ID of the StudentRecap to lock.
+ * @param sourceRevision - Revision of the data reviewed by the user.
  * @returns The updated verification payload.
  * @throws {PresensiApiError} When the backend call fails.
  */
-export async function verifyStudentRecap(id: number): Promise<RecapVerification> {
+export async function verifyStudentRecap(
+  id: number,
+  sourceRevision: string,
+): Promise<RecapVerification> {
   const envelope = await recapRequest<RecapVerification>(`v1/recaps/students/${id}/verify`, {
+    body: JSON.stringify({ revision: sourceRevision }),
     method: 'POST',
   });
 
@@ -194,11 +187,16 @@ export async function listStaffRecaps(bulan: number, tahun: number): Promise<Sta
  * Calls POST /v1/recaps/staff/:id/verify.
  *
  * @param id - ID of the StaffRecap to lock.
+ * @param sourceRevision - Revision of the data reviewed by the user.
  * @returns The updated verification payload.
  * @throws {PresensiApiError} When the backend call fails.
  */
-export async function verifyStaffRecap(id: number): Promise<RecapVerification> {
+export async function verifyStaffRecap(
+  id: number,
+  sourceRevision: string,
+): Promise<RecapVerification> {
   const envelope = await recapRequest<RecapVerification>(`v1/recaps/staff/${id}/verify`, {
+    body: JSON.stringify({ revision: sourceRevision }),
     method: 'POST',
   });
 
@@ -208,8 +206,7 @@ export async function verifyStaffRecap(id: number): Promise<RecapVerification> {
 /**
  * Aggregate an array of StudentRecap rows into per-class summaries.
  * The backend sends per-student data; the "Per kelas" tab groups them on the frontend.
- * The class rate is calculated from summed status counts, so students with more recorded sessions
- * contribute proportionally instead of receiving the same weight as students with fewer sessions.
+ * Uses scheduled sessions as the denominator, including sessions without a recorded status.
  *
  * @param students - Full list of student recap rows for the period.
  * @returns One ClassRecapSummary per unique class_id, sorted by class_name.
@@ -229,6 +226,8 @@ export function toClassSummaries(students: StudentRecap[]): ClassRecapSummary[] 
         total_sakit: s.total_sakit,
         total_izin: s.total_izin,
         total_alpa: s.total_alpa,
+        total_dijadwalkan: s.total_dijadwalkan,
+        total_belum_tercatat: s.total_belum_tercatat,
         persentase_hadir: s.persentase_hadir,
       });
     } else {
@@ -237,15 +236,14 @@ export function toClassSummaries(students: StudentRecap[]): ClassRecapSummary[] 
       existing.total_sakit += s.total_sakit;
       existing.total_izin += s.total_izin;
       existing.total_alpa += s.total_alpa;
-      // Running average: accumulate then divide at the end
+      existing.total_dijadwalkan += s.total_dijadwalkan;
+      existing.total_belum_tercatat += s.total_belum_tercatat;
     }
   }
 
   for (const summary of map.values()) {
-    const recordedSessions =
-      summary.total_hadir + summary.total_sakit + summary.total_izin + summary.total_alpa;
-    summary.persentase_hadir =
-      recordedSessions === 0 ? 0 : Math.round((summary.total_hadir / recordedSessions) * 100);
+    const scheduled = summary.total_dijadwalkan;
+    summary.persentase_hadir = scheduled === 0 ? 0 : (summary.total_hadir / scheduled) * 100;
   }
 
   return [...map.values()].toSorted((a, b) => a.class_name.localeCompare(b.class_name));
@@ -255,36 +253,31 @@ export function toClassSummaries(students: StudentRecap[]): ClassRecapSummary[] 
  * Fields needed to rewrite one student's row on a single day.
  */
 export type CorrectDailyAttendanceInput = {
-  classId: number;
+  sessionId: number;
   studentId: number;
-  tanggal: string;
-  status: StudentDailyStatus;
+  revision: number;
+  status: StudentAttendanceStatus;
   keterangan: string | null;
 };
 
 /**
- * Persist one daily attendance correction from the recap calendar.
+ * Correct one row of an existing attendance session using its reviewed revision.
  *
- * The backend has no per-day write endpoint, so this mirrors what the presensi page does:
- * resolve the session of that class and date, then write the single student's row into it.
- * Session creation is idempotent, so correcting the same day twice reuses the same session.
- *
- * @param input - Class, date, student, and the corrected status and note.
- * @returns The session id that now holds the corrected row.
- * @throws {PresensiApiError} When the session or the attendance write fails.
+ * @param input - Session, student, reviewed row revision, and corrected status and note.
+ * @returns The updated session id.
+ * @throws {PresensiApiError} When the attendance write fails.
  */
 export async function correctStudentDailyAttendance(
   input: CorrectDailyAttendanceInput,
 ): Promise<number> {
-  const session = await createSession({ class_id: input.classId, tanggal: input.tanggal });
-
-  await recordAttendances(session.id, [
+  await recordAttendances(input.sessionId, [
     {
       keterangan: input.keterangan,
+      revision: input.revision,
       status: input.status,
       student_id: input.studentId,
     },
   ]);
 
-  return session.id;
+  return input.sessionId;
 }

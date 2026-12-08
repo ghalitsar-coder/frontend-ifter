@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { StudentRecap } from '@/types/recap';
 
 /**
@@ -34,7 +35,7 @@ function lockTone(statusKunci: StudentRecap['status_kunci']) {
  */
 function RecapRow(props: { student: StudentRecap; onOpenCalendar: (student: StudentRecap) => void }) {
   const { student } = props;
-  const needsAttention = student.total_alpa > 1 || student.persentase_hadir < 90;
+  const needsAttention = student.total_alpa > 1 || (student.total_dijadwalkan > 0 && student.persentase_hadir < 90);
   const initials = student.student_name
     .split(' ')
     .map((part) => part[0])
@@ -64,11 +65,12 @@ function RecapRow(props: { student: StudentRecap; onOpenCalendar: (student: Stud
       <td className='py-4 px-4 text-center font-medium text-text-primary'>{student.total_sakit}</td>
       <td className='py-4 px-4 text-center font-medium text-text-primary'>{student.total_izin}</td>
       <td className='py-4 px-4 text-center font-bold text-error bg-error-container/20'>{student.total_alpa}</td>
+      <td className='py-4 px-4 text-center font-medium text-text-primary'>{student.total_belum_tercatat}</td>
       <td className='py-4 px-4 text-center'>
         <div
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-caption text-caption font-semibold ${percentageTone(student.persentase_hadir)}`}
         >
-          {student.persentase_hadir}%
+          {student.total_dijadwalkan > 0 ? `${student.persentase_hadir}%` : '—'}
         </div>
       </td>
       <td className='py-4 px-4 text-center'>
@@ -104,6 +106,7 @@ export function PresensiRecapTable(props: {
   students: StudentRecap[];
   onOpenCalendar: (student: StudentRecap) => void;
 }) {
+  const t = useTranslations('PresensiHistoriPage');
   return (
     <table className='w-full text-left border-collapse'>
       <thead>
@@ -113,6 +116,7 @@ export function PresensiRecapTable(props: {
           <th className='py-3 px-4 font-semibold text-center'>Sakit</th>
           <th className='py-3 px-4 font-semibold text-center'>Izin</th>
           <th className='py-3 px-4 font-semibold text-center'>Alpa</th>
+          <th className='py-3 px-4 font-semibold text-center'>{t('legend_missing')}</th>
           <th className='py-3 px-4 font-semibold text-center'>Persentase</th>
           <th className='py-3 px-4 font-semibold text-center'>Status Kunci</th>
           <th className='py-3 px-6 font-semibold text-right'>Aksi Kalender</th>
@@ -121,7 +125,7 @@ export function PresensiRecapTable(props: {
       <tbody className='divide-y divide-border-subtle font-body-md text-body-md'>
         {props.students.map((student) => (
           <RecapRow
-            key={student.id}
+            key={`${student.class_id}:${student.student_id}`}
             student={student}
             onOpenCalendar={props.onOpenCalendar}
           />

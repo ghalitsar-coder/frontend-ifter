@@ -1,6 +1,5 @@
 import { Info, Scale } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { mockDisciplineRules } from '@/data/mockDiscipline';
 import type { ViolationTypeRecord } from '@/services/disciplineApi';
 
 function getPointBadgeClass(points: number): string {
@@ -26,24 +25,14 @@ export function DisciplineRuleCatalog(props: { violationTypes?: ViolationTypeRec
   const t = useTranslations('DisciplinePage');
   const activeTypes = (props.violationTypes ?? []).filter((vt) => vt.is_active).slice(0, 5);
 
-  const items =
-    activeTypes.length > 0
-      ? activeTypes.map((vt) => ({
-          id: String(vt.id),
-          code: vt.kode,
-          title: vt.nama,
-          subtitle: vt.kategori.toUpperCase(),
-          points: vt.poin_default,
-          badgeClass: getPointBadgeClass(vt.poin_default),
-        }))
-      : mockDisciplineRules.map((rule) => ({
-          id: rule.code,
-          code: rule.code,
-          title: rule.title,
-          subtitle: rule.subtitle,
-          points: rule.points,
-          badgeClass: rule.badgeClass,
-        }));
+  const items = activeTypes.map((vt) => ({
+    id: String(vt.id),
+    code: vt.kode,
+    title: vt.nama,
+    subtitle: vt.kategori.toUpperCase(),
+    points: vt.poin_default,
+    badgeClass: getPointBadgeClass(vt.poin_default),
+  }));
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-xs">
@@ -62,6 +51,7 @@ export function DisciplineRuleCatalog(props: { violationTypes?: ViolationTypeRec
       </div>
 
       <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2 md:grid-cols-5">
+        {items.length === 0 && <p className="text-xs text-muted-foreground">{t('catalog_no_rules')}</p>}
         {items.map((rule) => (
           <div
             key={rule.id}

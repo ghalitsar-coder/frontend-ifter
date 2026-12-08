@@ -1,6 +1,7 @@
 'use client';
 
-import type { StudentDailyAttendance, StudentRecap, StudentDailyStatus } from '@/types/recap';
+import { useTranslations } from 'next-intl';
+import type { StudentAttendanceStatus, StudentDailyAttendance, StudentDailyStatus, StudentRecap } from '@/types/recap';
 
 const ALL_STATUSES = ['hadir', 'sakit', 'izin', 'alpa'] as const;
 
@@ -11,7 +12,7 @@ const CORRECTION_REASONS = [
   'Kendala Mesin Presensi / Kartu RFID Rusak',
 ];
 
-const DAY_LABELS = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU (LIBUR)', 'MINGGU (LIBUR)'];
+const DAY_LABELS = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU', 'MINGGU'];
 
 const STATUS_DOT: Record<(typeof ALL_STATUSES)[number], string> = {
   hadir: 'bg-emerald-500',
@@ -23,16 +24,15 @@ const STATUS_DOT: Record<(typeof ALL_STATUSES)[number], string> = {
 /**
  * Cell appearance for one calendar day.
  *
- * @param isWeekend - Whether the date falls on Saturday or Sunday.
  * @param status - Attendance status shown in the cell.
  * @returns Class names for the day cell and its badge.
  */
-function dayTone(isWeekend: boolean, status: string) {
-  if (isWeekend) {
+function dayTone(status: StudentDailyStatus | undefined) {
+  if (status === undefined || status === 'belum_tercatat') {
     return {
-      cell: 'bg-slate-100 border-slate-200/80 opacity-60 cursor-not-allowed',
+      cell: 'bg-slate-100 border-slate-200/80',
       badge: 'bg-slate-200/70 text-slate-500',
-      label: 'Libur Pekan',
+      label: '',
     };
   }
   if (status === 'alpa') {
@@ -66,12 +66,11 @@ function dayTone(isWeekend: boolean, status: string) {
 /**
  * Text tone for the day number inside a calendar cell.
  *
- * @param isWeekend - Whether the date falls on Saturday or Sunday.
  * @param status - Attendance status shown in the cell.
  * @returns Tailwind classes for the day number.
  */
-function dayNumberTone(isWeekend: boolean, status: StudentDailyStatus) {
-  if (isWeekend) {
+function dayNumberTone(status: StudentDailyStatus | undefined) {
+  if (status === undefined) {
     return 'text-slate-400';
   }
   return status === 'alpa' ? 'text-rose-600 font-bold' : 'text-slate-700';
@@ -87,7 +86,8 @@ function buildMonthCells(props: {
   year: number;
   month: number;
   dailyData: StudentDailyAttendance[];
-  onPickDay: (day: number, status: StudentDailyStatus, keterangan: string | null) => void;
+  onPickDay: (record: StudentDailyAttendance) => void;
+  labels: { unscheduled: string; unconfirmed: string; missing: string };
 }) {
   const firstWeekday = new Date(props.year, props.month - 1, 1).getDay();
   const leadingBlanks = (firstWeekday + 6) % 7;
@@ -104,26 +104,33 @@ function buildMonthCells(props: {
   }
 
   for (let day = 1; day <= totalDays; day += 1) {
-    const weekday = new Date(props.year, props.month - 1, day).getDay();
-    const isWeekend = weekday === 0 || weekday === 6;
-    const record = props.dailyData.find((entry) => new Date(entry.tanggal).getDate() === day);
-    const status: StudentDailyStatus = record?.status ?? 'hadir';
-    const tone = dayTone(isWeekend, status);
+    const date = `${props.year}-${String(props.month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const record = props.dailyData.find((entry) => entry.tanggal === date);
+    const statusTone = dayTone(record?.status);
+    const tone = record?.is_locked ? statusTone : dayTone(undefined);
+    const recordedLabel = record?.status === 'belum_tercatat' ? props.labels.missing : statusTone.label;
+    const label = record === undefined
+      ? props.labels.unscheduled
+      : record.is_locked
+        ? recordedLabel
+        : `${recordedLabel} · ${props.labels.unconfirmed}`;
 
     cells.push(
       <button
         key={day}
         type='button'
-        disabled={isWeekend}
-        aria-label={`Tanggal ${day}, ${tone.label}`}
+        disabled={record === undefined || record.is_locked || record.period_locked}
+        aria-label={`Tanggal ${day}, ${label}`}
         onClick={() => {
-          props.onPickDay(day, status, record?.keterangan ?? null);
+          if (record !== undefined) {
+            props.onPickDay(record);
+          }
         }}
         className={`border rounded-xl p-2 min-h-[74px] transition flex flex-col justify-between text-left ${tone.cell}`}
       >
-        <span className={`text-xs font-semibold ${dayNumberTone(isWeekend, status)}`}>{day}</span>
+        <span className={`text-xs font-semibold ${dayNumberTone(record?.status)}`}>{day}</span>
         <span className={`text-[10px] font-medium py-1 px-1 rounded text-center w-full ${tone.badge}`}>
-          {tone.label}
+          {label}
         </span>
       </button>,
     );
@@ -142,10 +149,10 @@ function CorrectionPopover(props: {
   dateLabel: string;
   student: StudentRecap;
   originStatus: StudentDailyStatus;
-  status: StudentDailyStatus;
+  status: StudentAttendanceStatus;
   reason: string;
   notes: string;
-  onStatusChange: (status: StudentDailyStatus) => void;
+  onStatusChange: (status: StudentAttendanceStatus) => void;
   onReasonChange: (reason: string) => void;
   onNotesChange: (notes: string) => void;
   onCancel: () => void;
@@ -286,13 +293,16 @@ export function PresensiRecapCalendarModal(props: {
   month: number;
   dailyData: StudentDailyAttendance[];
   isLoadingDaily: boolean;
-  editing: { day: number; dateStr: string; status: StudentDailyStatus } | null;
-  status: StudentDailyStatus;
+  dailyError: boolean;
+  canVerify: boolean;
+  verifying: boolean;
+  editing: StudentDailyAttendance | null;
+  status: StudentAttendanceStatus;
   reason: string;
   notes: string;
   onClose: () => void;
-  onPickDay: (day: number, status: StudentDailyStatus, keterangan: string | null) => void;
-  onStatusChange: (status: StudentDailyStatus) => void;
+  onPickDay: (record: StudentDailyAttendance) => void;
+  onStatusChange: (status: StudentAttendanceStatus) => void;
   onReasonChange: (reason: string) => void;
   onNotesChange: (notes: string) => void;
   onCancelCorrection: () => void;
@@ -300,6 +310,7 @@ export function PresensiRecapCalendarModal(props: {
   savingCorrection: boolean;
   onVerify: () => void;
 }) {
+  const t = useTranslations('PresensiHistoriPage');
   const { student } = props;
   const initials = student.student_name
     .split(' ')
@@ -369,14 +380,12 @@ export function PresensiRecapCalendarModal(props: {
             <div className='py-12 text-center text-slate-500 text-sm'>
               Memuat kalender harian siswa...
             </div>
+          ) : props.dailyError ? (
+            <p className='p-8 text-center text-sm text-error' role='alert'>{t('history_load_failed')}</p>
           ) : (
             <div>
               <div className='mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs text-emerald-900'>
-                <span>
-                  Klik tanggal manapun di kalender di bawah untuk membuka popup koreksi presensi
-                  harian (Sabtu &amp; Minggu otomatis libur).
-                </span>
-                <span className='font-semibold'>{props.dailyData.length} catatan hari aktif</span>
+                <span>{props.dailyData.length === 0 ? t('detail_no_daily') : t('history_correction_scope')}</span>
               </div>
 
               <div className='grid grid-cols-7 gap-2 mb-2 text-center'>
@@ -393,6 +402,11 @@ export function PresensiRecapCalendarModal(props: {
                   month: props.month,
                   dailyData: props.dailyData,
                   onPickDay: props.onPickDay,
+                  labels: {
+                    unscheduled: t('history_unscheduled'),
+                    unconfirmed: t('history_unconfirmed'),
+                    missing: t('legend_missing'),
+                  },
                 })}
               </div>
             </div>
@@ -400,7 +414,7 @@ export function PresensiRecapCalendarModal(props: {
 
           {props.editing !== null && (
             <CorrectionPopover
-              dateLabel={props.editing.dateStr}
+              dateLabel={props.editing.tanggal}
               student={student}
               originStatus={props.editing.status}
               status={props.status}
@@ -424,8 +438,9 @@ export function PresensiRecapCalendarModal(props: {
             </span>
           </div>
           <div className='flex items-center gap-2'>
-            {student.status_kunci !== 'dikunci' && (
+            {props.canVerify && student.status_kunci !== 'dikunci' && student.id > 0 && student.source_revision && (
               <button
+                disabled={props.verifying || props.isLoadingDaily || props.dailyError || props.dailyData.some((record) => !record.is_locked)}
                 onClick={props.onVerify}
                 className='px-4 py-2 text-xs font-semibold text-white bg-[#173F36] hover:bg-[#12322b] rounded-lg transition shadow-sm'
                 type='button'

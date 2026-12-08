@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { setBackendToken } from '@/libs/BackendSession';
+import { backendRetryHeaders } from '@/libs/backendRetryHeaders';
 import { Env } from '@/libs/Env';
 import type { Envelope, LoginResult } from '@/services/presensiApi';
 
@@ -46,6 +47,7 @@ export async function POST(request: Request): Promise<Response> {
     }),
     headers: { 'Content-Type': 'application/json' },
     method: 'POST',
+    redirect: 'error',
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
 
@@ -68,19 +70,17 @@ export async function POST(request: Request): Promise<Response> {
   if (!response.ok) {
     return Response.json(
       envelope.error ?? { code: 'internal_error', message: 'backend registration failed' },
-      { status: response.status },
-    );
-  }
-
-  if (envelope.data === undefined) {
-    return Response.json(
-      { code: 'internal_error', message: 'backend registration response carries no token' },
-      { status: 502 },
+      { headers: backendRetryHeaders(response), status: response.status },
     );
   }
 
   const admin = envelope.data;
-  await setBackendToken(admin.token);
+  if (!admin || !(await setBackendToken(admin.token, admin.expires_at))) {
+    return Response.json(
+      { code: 'internal_error', message: 'backend registration response carries no valid session' },
+      { status: 502 },
+    );
+  }
 
   return Response.json({
     nama: admin.nama,

@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { MaterialIcon } from '@/components/landing/MaterialIcon';
 import type { CreateStaffQrSessionInput, StaffQrSession } from '@/services/presensiApi';
 
-function today() {
+function today(timeZone: string) {
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
+    timeZone,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -19,13 +19,14 @@ function today() {
  */
 export function StaffQrSessionForm(props: {
   session: StaffQrSession | null;
+  timeZone: string;
   pending: boolean;
   notice: string;
   onCreate: (input: CreateStaffQrSessionInput) => void;
 }) {
   const t = useTranslations('StaffQrPage');
   const [type, setType] = useState<CreateStaffQrSessionInput['tipe_sesi']>('masuk');
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(() => today(props.timeZone));
   const [openAt, setOpenAt] = useState('06:30');
   const [closeAt, setCloseAt] = useState('08:00');
   const [lateAfter, setLateAfter] = useState('07:00');
@@ -110,7 +111,9 @@ export function StaffQrSessionForm(props: {
           />
         </label>
       </div>
-      <p className="-mt-3 text-xs text-text-muted">{t('timezone_hint')}</p>
+      <p className="-mt-3 text-xs text-text-muted">
+        {t('timezone_hint', { timeZone: props.timeZone })}
+      </p>
       {selectedType === 'masuk' ? (
         <label className="block space-y-1.5 text-sm font-semibold text-text-primary">
           {t('late_after')}

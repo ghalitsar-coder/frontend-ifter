@@ -69,6 +69,7 @@ test.describe('Teacher attendance', () => {
                 tanggal: '2026-11-23',
                 tipe_sesi: 'masuk',
                 waktu_scan: '2026-11-23T06:50:00+07:00',
+                time_zone: 'Asia/Jakarta',
               },
             },
           });
@@ -132,6 +133,7 @@ test.describe('Teacher attendance', () => {
                 tanggal: '2026-11-18',
                 tipe_sesi: 'pulang',
                 waktu_scan: '2026-11-18T15:30:00+07:00',
+                time_zone: 'Asia/Jakarta',
               },
             },
           });
@@ -173,6 +175,7 @@ test.describe('Teacher attendance', () => {
               tanggal: '2026-11-18',
               tipe_sesi: 'masuk',
               waktu_scan: '2026-11-18T07:30:00+07:00',
+              time_zone: 'Asia/Jakarta',
             },
           },
         });
@@ -302,6 +305,7 @@ test.describe('Teacher attendance', () => {
                 tanggal: '2026-11-19',
                 tipe_sesi: 'masuk',
                 waktu_scan: '2026-11-19T06:50:00+07:00',
+                time_zone: 'Asia/Jakarta',
               },
             },
           });
@@ -378,6 +382,7 @@ test.describe('Teacher attendance', () => {
               tanggal: '2026-11-18',
               tipe_sesi: 'masuk',
               waktu_scan: '2026-11-18T06:50:00+07:00',
+              time_zone: 'Asia/Jakarta',
             },
           },
         });

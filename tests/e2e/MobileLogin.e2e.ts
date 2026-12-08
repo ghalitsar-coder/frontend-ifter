@@ -95,9 +95,12 @@ test.describe('Mobile login over the local network', () => {
         });
       });
       await page.route('**/api/backend/**', async (route) => {
-        const activeSession = new URL(route.request().url()).pathname.endsWith(
-          '/staff/qr-sessions/active',
-        );
+        const path = new URL(route.request().url()).pathname;
+        if (path.endsWith('/staff/qr-sessions/time-zone')) {
+          await route.fulfill({ json: { data: { time_zone: 'Asia/Jakarta' } } });
+          return;
+        }
+        const activeSession = path.endsWith('/staff/qr-sessions/active');
         await route.fulfill({ json: { data: activeSession ? null : [] } });
       });
       await page.goto(signInUrl(baseURL));

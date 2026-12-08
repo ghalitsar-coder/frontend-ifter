@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   bestClassSummary,
   buildHistoriCsv,
-  buildSeededDailyAttendances,
   filterHistoriStudents,
   rankByAlpa,
   sumHistoriTotals,
@@ -18,10 +17,13 @@ function row(
     class_name: 'VIII A',
     created_at: '2026-11-01T00:00:00Z',
     persentase_hadir: 0,
+    source_revision: '',
     status_kunci: 'draft',
     student_id: values.id,
     tahun: 2026,
     total_alpa: 0,
+    total_belum_tercatat: 0,
+    total_dijadwalkan: 0,
     total_hadir: 0,
     total_izin: 0,
     total_sakit: 0,
@@ -31,19 +33,29 @@ function row(
 }
 
 describe(sumHistoriTotals, () => {
-  it('sums statuses and computes presence rate', () => {
+  it('uses scheduled days and counts missing days separately from alpa', () => {
     expect(
       sumHistoriTotals([
-        row({ id: 1, student_name: 'Ada', total_alpa: 1, total_hadir: 8, total_izin: 1 }),
-        row({ id: 2, student_name: 'Ben', total_hadir: 10 }),
+        row({
+          id: 1,
+          student_name: 'Ada',
+          total_alpa: 1,
+          total_hadir: 8,
+          total_izin: 1,
+          total_dijadwalkan: 14,
+          total_belum_tercatat: 4,
+        }),
+        row({ id: 2, student_name: 'Ben', total_hadir: 10, total_dijadwalkan: 10 }),
       ]),
     ).toStrictEqual({
       alpa: 1,
       hadir: 18,
       izin: 1,
-      rate: 90,
+      missing: 4,
+      rate: 75,
       recorded: 20,
       sakit: 0,
+      scheduled: 24,
     });
   });
 });
@@ -74,28 +86,6 @@ describe(filterHistoriStudents, () => {
   });
 });
 
-describe(buildSeededDailyAttendances, () => {
-  it('generates weekday records matching monthly totals', () => {
-    const records = buildSeededDailyAttendances(
-      row({
-        bulan: 11,
-        id: 5,
-        student_id: 5,
-        student_name: 'Ada',
-        tahun: 2026,
-        total_alpa: 1,
-        total_hadir: 4,
-        total_izin: 1,
-        total_sakit: 1,
-      }),
-    );
-
-    expect(records).toHaveLength(7);
-    expect(records.filter((item) => item.status === 'hadir')).toHaveLength(4);
-    expect(records.filter((item) => item.status === 'alpa')).toHaveLength(1);
-  });
-});
-
 describe(buildHistoriCsv, () => {
   it('formats header and student rows as csv', () => {
     const csv = buildHistoriCsv([
@@ -104,6 +94,7 @@ describe(buildHistoriCsv, () => {
 
     expect(csv.split('\n')).toHaveLength(2);
     expect(csv).toContain('"Ada, Jr."');
+    expect(csv).toContain('Terjadwal,Belum tercatat');
   });
 });
 
@@ -132,6 +123,8 @@ describe(bestClassSummary, () => {
           persentase_hadir: 80,
           student_count: 2,
           total_alpa: 2,
+          total_belum_tercatat: 0,
+          total_dijadwalkan: 20,
           total_hadir: 16,
           total_izin: 1,
           total_sakit: 1,
@@ -142,6 +135,8 @@ describe(bestClassSummary, () => {
           persentase_hadir: 95,
           student_count: 2,
           total_alpa: 0,
+          total_belum_tercatat: 0,
+          total_dijadwalkan: 20,
           total_hadir: 19,
           total_izin: 1,
           total_sakit: 0,

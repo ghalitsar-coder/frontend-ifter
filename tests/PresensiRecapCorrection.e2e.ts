@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-const PREVIEW_URL = '/dashboard/preview-converted?role=guru';
+const HISTORY_URL = '/dashboard/presensi/histori';
 const CLASS_ID = 8;
 const STUDENT_ID = 1001;
 const CORRECTION_NOTE = 'Klarifikasi Wali Murid / Surat Susulan';
@@ -25,9 +25,12 @@ function recapRow() {
     student_name: 'Aisyah Pratama',
     tahun: 2026,
     total_alpa: 0,
+    total_belum_tercatat: 1,
+    total_dijadwalkan: 20,
     total_hadir: 18,
     total_izin: 1,
     total_sakit: 0,
+    source_revision: 'a'.repeat(64),
     verified_by: null,
   };
 }
@@ -51,7 +54,7 @@ function sessionToken(roles: string[]) {
 }
 
 /**
- * Serve the recap list, the daily rows, and the two write calls from fixtures.
+ * Serve the recap list, daily rows, and the revision-checked correction from fixtures.
  *
  * The daily fixture flips only after the attendance write lands, so reopening the modal proves
  * the screen re-reads the backend rather than trusting local state.
@@ -72,15 +75,12 @@ async function stubCorrectionApi(page: Page) {
   });
 
   await page.route(`**/api/backend/v1/recaps/students/${STUDENT_ID}/daily**`, async (route) => {
-    const data = corrected
-      ? [
-          { keterangan: CORRECTION_NOTE, status: 'hadir', tanggal: '2026-10-05' },
-          { keterangan: null, status: 'izin', tanggal: '2026-10-12' },
-        ]
-      : [
-          { keterangan: null, status: 'izin', tanggal: '2026-10-05' },
-          { keterangan: null, status: 'izin', tanggal: '2026-10-12' },
-        ];
+    const data = [
+      { keterangan: corrected ? CORRECTION_NOTE : null, status: corrected ? 'hadir' : 'izin', tanggal: '2026-10-05',
+        class_id: CLASS_ID, class_subject_id: null, session_id: 555, is_locked: false, period_locked: false, revision: corrected ? 4 : 3 },
+      { keterangan: null, status: 'izin', tanggal: '2026-10-12',
+        class_id: CLASS_ID, class_subject_id: null, session_id: 556, is_locked: true, period_locked: false, revision: 1 },
+    ];
 
     await route.fulfill({
       body: JSON.stringify({ data }),
@@ -132,25 +132,29 @@ test.describe('Presensi recap calendar correction', () => {
   });
 
   test('persists the correction through the backend instead of local state', async ({ page }) => {
+    await page.route('**/api/auth/session', async (route) => {
+      await route.fulfill({ json: { authenticated: true } });
+    });
     const writes = await stubCorrectionApi(page);
-    await page.goto(PREVIEW_URL);
+    await page.goto(HISTORY_URL);
 
     await page.locator('button', { hasText: 'Kalender & Koreksi' }).first().click();
     await expect(page.locator('h2', { hasText: 'Aisyah Pratama' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tanggal 6, Tidak ada sesi' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Tanggal 12, Izin' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Verifikasi & Kunci Rekap' })).toHaveCount(0);
 
     // Pick day 5 and switch it to hadir, then save the correction.
     await page.getByRole('button', { name: /^Tanggal 5,/u }).click();
     await page.locator('button', { hasText: /^Hadir$/u }).click();
     await page.getByRole('button', { name: 'Simpan Koreksi' }).click();
 
-    await expect(page.getByText('Koreksi berhasil disimpan.')).toBeVisible();
+    await expect(page.getByText('Koreksi presensi berhasil disimpan.')).toBeVisible();
 
-    // The correction must have travelled through the session and attendance endpoints.
-    expect(writes).toHaveLength(2);
-    expect(writes[0]).toContain(`"class_id":${CLASS_ID}`);
-    expect(writes[0]).toContain('"tanggal":"2026-10-05"');
-    expect(writes[1]).toContain(`"student_id":${STUDENT_ID}`);
-    expect(writes[1]).toContain('"status":"hadir"');
+    expect(writes).toHaveLength(1);
+    expect(writes[0]).toContain(`"student_id":${STUDENT_ID}`);
+    expect(writes[0]).toContain('"status":"hadir"');
+    expect(writes[0]).toContain('"revision":3');
 
     // Reopen the same student: the value must come back from the backend, not from memory.
     await page.locator('button', { hasText: 'Tutup' }).click();

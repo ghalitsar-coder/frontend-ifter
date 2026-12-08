@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -13,7 +13,7 @@ import { DisciplineRecordModal } from '@/components/kedisiplinan/DisciplineRecor
 import { DisciplineRuleCatalog } from '@/components/kedisiplinan/DisciplineRuleCatalog';
 import { DisciplineSidebar } from '@/components/kedisiplinan/DisciplineSidebar';
 import { DisciplineViolationTypesModal } from '@/components/kedisiplinan/DisciplineViolationTypesModal';
-import { filterDisciplineIncidents, mockDisciplineIncidents } from '@/data/mockDiscipline';
+import { filterDisciplineIncidents } from '@/data/mockDiscipline';
 import {
   deleteViolationRecord,
   DisciplineApiError,
@@ -118,14 +118,14 @@ function mapRecordsToIncidents(records: StudentViolationRecord[]): DisciplineInc
       time: `${r.created_at.slice(11, 16)} WIB`,
       studentName: r.student_name,
       studentNis: r.nis ?? '-',
-      studentClass: r.nama_kelas ?? '1A',
+      studentClass: r.nama_kelas ?? '-',
       studentInitials: initials || 'ST',
       studentAvatarBg: getStudentAvatarBg(totalPoints),
       categoryKey: mapCategory(r.violation_category),
       categoryLabel: `${r.violation_code} • ${r.violation_name} (+${r.poin})`,
       points: r.poin,
-      description: r.keterangan ?? 'Pencatatan ketertiban siswa.',
-      location: 'SD Islam Bakti Asih',
+      description: r.keterangan ?? '',
+      location: '-',
       immediateAction: r.tindak_lanjut ?? '',
       recorderName: 'Petugas Kesiswaan',
       recorderRole: 'Kesiswaan & BK',
@@ -153,8 +153,9 @@ export function DisciplineManager() {
   const t = useTranslations('DisciplinePage');
   const router = useRouter();
 
-  const [incidents, setIncidents] = useState<DisciplineIncident[]>(mockDisciplineIncidents);
-  const [hasLoadedBackend, setHasLoadedBackend] = useState(false);
+  const [records, setRecords] = useState<StudentViolationRecord[]>([]);
+  const [incidentsUnavailable, setIncidentsUnavailable] = useState(false);
+  const [savingIncident, setSavingIncident] = useState(false);
   const [classes, setClasses] = useState<ClassRecord[]>([]);
   const [students, setStudents] = useState<SchoolStudentRecord[]>([]);
   const [violationTypes, setViolationTypes] = useState<ViolationTypeRecord[]>([]);
@@ -172,10 +173,10 @@ export function DisciplineManager() {
   const [isInspectionModalOpen, setIsInspectionModalOpen] = useState(false);
   const [isTypesModalOpen, setIsTypesModalOpen] = useState(false);
   const [detailIncident, setDetailIncident] = useState<DisciplineIncident | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<{ text: string; error: boolean } | null>(null);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
+  const showToast = (text: string, error = false) => {
+    setToastMessage({ text, error });
     setTimeout(() => {
       setToastMessage(null);
     }, 3500);
@@ -186,16 +187,21 @@ export function DisciplineManager() {
     void refreshData(fetchSchoolStudents(), setStudents);
     void refreshData(fetchViolationTypes(true), setViolationTypes);
     void refreshData(fetchWatchlist(1), setWatchlist);
-    void refreshData(fetchStudentViolations(), (records) => {
-      setHasLoadedBackend(true);
-      setIncidents(mapRecordsToIncidents(records));
-    });
+    void fetchStudentViolations()
+      .then((items) => {
+        setRecords(items);
+        setIncidentsUnavailable(false);
+      })
+      .catch(() => {
+        setIncidentsUnavailable(true);
+      });
   };
 
   useEffect(() => {
     loadData();
   }, []);
 
+  const incidents = mapRecordsToIncidents(records);
   const filtered = filterDisciplineIncidents(incidents, filter);
 
   const counts = {
@@ -209,141 +215,63 @@ export function DisciplineManager() {
 
   const totalPoints = incidents.reduce((sum, item) => sum + item.points, 0);
 
-  const handleSaveIncident = async (formData: NewIncidentFormData) => {
-    const isEditing = editingIncident !== null;
-    const numId = editingIncident ? Number(editingIncident.id) : 0;
-
-    if (isEditing && !Number.isNaN(numId) && numId > 0) {
-      try {
-        await updateViolationRecord(numId, {
-          violation_type_id: formData.violationTypeId,
-          poin: formData.points,
-          keterangan: formData.description,
-          tindak_lanjut: formData.immediateAction,
-          tanggal: formData.date,
-        });
-        setIsRecordModalOpen(false);
-        setEditingIncident(null);
-        showToast(t('toast_incident_updated'));
-        loadData();
-        return;
-      } catch (error) {
-        if (error instanceof DisciplineApiError && error.status === 403) {
-          showToast(t('toast_forbidden'));
-          return;
-        }
-        if (error instanceof DisciplineApiError) {
-          showToast(error.message);
-          return;
-        }
-      }
+  const showWriteError = (error: unknown) => {
+    if (error instanceof DisciplineApiError) {
+      showToast(error.status === 403 ? t('toast_forbidden') : error.message, true);
+    } else {
+      showToast(t('toast_write_failed'), true);
     }
+  };
 
-    if (isEditing && editingIncident) {
-      setIncidents((prev) =>
-        prev.map((item) =>
-          item.id === editingIncident.id
-            ? {
-                ...item,
-                violationTypeId: formData.violationTypeId,
-                violationCode: formData.violationCode,
-                violationName: formData.violationName,
-                backendCategory: formData.backendCategory,
-                categoryKey: mapCategory(formData.backendCategory),
-                categoryLabel: `${formData.violationCode} • ${formData.violationName} (+${formData.points})`,
-                points: formData.points,
-                date: formData.date,
-                description: formData.description,
-                immediateAction: formData.immediateAction,
-              }
-            : item,
-        ),
+  const handleSaveIncident = async (formData: NewIncidentFormData) => {
+    const studentId = formData.studentId;
+    if (savingIncident || (!editingIncident && studentId === undefined)) {
+      return;
+    }
+    setSavingIncident(true);
+    const payload = {
+      violation_type_id: formData.violationTypeId,
+      poin: formData.points,
+      keterangan: formData.description,
+      tindak_lanjut: formData.immediateAction,
+      tanggal: formData.date,
+    };
+
+    try {
+      let saved: StudentViolationRecord;
+      if (editingIncident) {
+        saved = await updateViolationRecord(Number(editingIncident.id), payload);
+      } else if (studentId !== undefined) {
+        saved = await postRecordViolation({ ...payload, student_id: studentId });
+      } else {
+        return;
+      }
+      setRecords((current) =>
+        editingIncident
+          ? current.map((item) => (item.id === saved.id ? saved : item))
+          : [saved, ...current.filter((item) => item.id !== saved.id)],
       );
       setIsRecordModalOpen(false);
       setEditingIncident(null);
-      showToast(t('toast_incident_updated'));
-      return;
-    }
-
-    // Creating new incident
-    try {
-      await postRecordViolation({
-        student_id: formData.studentId,
-        violation_type_id: formData.violationTypeId,
-        poin: formData.points,
-        keterangan: formData.description,
-        tindak_lanjut: formData.immediateAction,
-        tanggal: formData.date || new Date().toISOString().slice(0, 10),
-      });
-      setIsRecordModalOpen(false);
-      showToast(t('toast_incident_saved'));
-      loadData();
+      showToast(editingIncident ? t('toast_incident_updated') : t('toast_incident_saved'));
+      void refreshData(fetchWatchlist(1), setWatchlist);
     } catch (error) {
-      if (error instanceof DisciplineApiError && error.status === 403) {
-        showToast(t('toast_forbidden'));
-        return;
-      }
-      if (hasLoadedBackend && error instanceof DisciplineApiError) {
-        showToast(error.message);
-        return;
-      }
-
-      // Offline demo fallback
-      const initials = formData.studentName
-        .split(' ')
-        .map((part) => part[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
-      const newRecord: DisciplineIncident = {
-        id: `inc-${Date.now()}`,
-        studentId: formData.studentId,
-        violationTypeId: formData.violationTypeId,
-        violationCode: formData.violationCode,
-        violationName: formData.violationName,
-        backendCategory: formData.backendCategory,
-        date: formData.date,
-        time: formData.time,
-        studentName: formData.studentName,
-        studentNis: formData.studentNis,
-        studentClass: formData.studentClass,
-        studentInitials: initials || 'ST',
-        studentAvatarBg: getStudentAvatarBg(formData.points),
-        categoryKey: mapCategory(formData.backendCategory),
-        categoryLabel: `${formData.violationCode} • ${formData.violationName} (+${formData.points})`,
-        points: formData.points,
-        description: formData.description,
-        location: formData.location,
-        immediateAction: formData.immediateAction,
-        recorderName: 'Ibu Rina, S.Pd.',
-        recorderRole: 'Kesiswaan & BK',
-        studentTotalPoints: formData.points,
-        studentPointStatus: getStudentPointStatus(formData.points),
-        status: formData.immediateAction ? 'tindak' : 'baru',
-      };
-      setIncidents((prev) => [newRecord, ...prev]);
-      setIsRecordModalOpen(false);
-      showToast(t('toast_incident_saved'));
+      showWriteError(error);
+    } finally {
+      setSavingIncident(false);
     }
   };
 
   const handleDeleteIncident = async (incident: DisciplineIncident) => {
-    const numId = Number(incident.id);
-    if (!Number.isNaN(numId) && numId > 0) {
-      try {
-        await deleteViolationRecord(numId);
-        showToast(t('toast_incident_deleted'));
-        loadData();
-        return;
-      } catch (error) {
-        if (error instanceof DisciplineApiError && error.status === 403) {
-          showToast(t('toast_forbidden'));
-          return;
-        }
-      }
+    try {
+      const id = Number(incident.id);
+      await deleteViolationRecord(id);
+      setRecords((current) => current.filter((item) => item.id !== id));
+      showToast(t('toast_incident_deleted'));
+      void refreshData(fetchWatchlist(1), setWatchlist);
+    } catch (error) {
+      showWriteError(error);
     }
-    setIncidents((prev) => prev.filter((item) => item.id !== incident.id));
-    showToast(t('toast_incident_deleted'));
   };
 
   const handleExportExcel = () => {
@@ -370,8 +298,12 @@ export function DisciplineManager() {
     <div className="space-y-6">
       {toastMessage && (
         <div className="fixed top-6 right-6 z-50 flex animate-in items-center gap-2 rounded-xl bg-pine-deep px-4 py-3 text-sm font-semibold text-white shadow-xl duration-200 slide-in-from-top-4">
-          <CheckCircle2 className="size-4.5 text-amber-gold" />
-          <span>{toastMessage}</span>
+          {toastMessage.error ? (
+            <AlertCircle className="size-4.5 text-amber-gold" />
+          ) : (
+            <CheckCircle2 className="size-4.5 text-amber-gold" />
+          )}
+          <span role={toastMessage.error ? 'alert' : 'status'}>{toastMessage.text}</span>
         </div>
       )}
 
@@ -388,6 +320,12 @@ export function DisciplineManager() {
           setIsTypesModalOpen(true);
         }}
       />
+
+      {incidentsUnavailable && (
+        <p role="alert" className="rounded-xl bg-error-container p-3 text-sm text-error">
+          {t('incidents_load_failed')}
+        </p>
+      )}
 
       <DisciplineMetrics
         totalIncidents={counts.all}
@@ -441,6 +379,7 @@ export function DisciplineManager() {
       {/* Record / Edit Violation Modal */}
       <DisciplineRecordModal
         isOpen={isRecordModalOpen}
+        isSubmitting={savingIncident}
         editingIncident={editingIncident}
         classes={classes}
         students={students}
@@ -468,7 +407,7 @@ export function DisciplineManager() {
       {/* Class Daily Inspection Checklist Modal */}
       <DisciplineClassInspectionModal
         isOpen={isInspectionModalOpen}
-        classes={classes.length > 0 ? classes : [{ id: 1, nama_kelas: '1A' }]}
+        classes={classes}
         violationTypes={violationTypes}
         onClose={() => {
           setIsInspectionModalOpen(false);

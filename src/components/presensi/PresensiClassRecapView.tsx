@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import {
   Pagination,
@@ -15,11 +16,11 @@ import { PresensiRecapCalendarModal } from '@/components/presensi/PresensiRecapC
 import { PresensiRecapTable } from '@/components/presensi/PresensiRecapTable';
 import { AUTH_QUERY_KEY, PresensiApiError } from '@/services/presensiApi';
 import { correctStudentDailyAttendance, listStudentDailyAttendances, listStudentRecaps, verifyStudentRecap } from '@/services/recapApi';
-import type { StudentRecap, StudentDailyAttendance, StudentDailyStatus } from '@/types/recap';
+import type { StudentAttendanceStatus, StudentDailyAttendance, StudentRecap } from '@/types/recap';
 
 const RECAP_PAGE_SIZE = 10;
 
-export function PresensiClassRecapView() {
+export function PresensiClassRecapView(props: { canVerify: boolean }) {
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [semester, setSemester] = useState<'ganjil' | 'genap'>('ganjil');
   const [selectedMonth, setSelectedMonth] = useState<number>(10);
@@ -28,14 +29,13 @@ export function PresensiClassRecapView() {
   const [activeTab, setActiveTab] = useState<'semua' | 'perhatian' | 'sempurna'>('semua');
   
   const [selectedStudent, setSelectedStudent] = useState<StudentRecap | null>(null);
-  const [dailyData, setDailyData] = useState<StudentDailyAttendance[]>([]);
-  const [loadingDaily, setLoadingDaily] = useState(false);
-  const [selectedDayRecord, setSelectedDayRecord] = useState<{ day: number; dateStr: string; status: StudentDailyStatus; keterangan: string | null } | null>(null);
-  const [editStatus, setEditStatus] = useState<StudentDailyStatus>('hadir');
+  const [selectedDayRecord, setSelectedDayRecord] = useState<StudentDailyAttendance | null>(null);
+  const [editStatus, setEditStatus] = useState<StudentAttendanceStatus>('hadir');
   const [editReason, setEditReason] = useState('Klarifikasi Wali Murid / Surat Susulan');
   const [editNotes, setEditNotes] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [savingCorrection, setSavingCorrection] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -44,119 +44,70 @@ export function PresensiClassRecapView() {
     }, 3500);
   };
 
-  const { data: rawStudents = [], isLoading, refetch } = useQuery({
+  const t = useTranslations('PresensiHistoriPage');
+  const { data: students = [], isLoading, isError, refetch } = useQuery({
     queryKey: [...AUTH_QUERY_KEY, 'student-recaps', selectedMonth, selectedYear],
-    queryFn: async () => await listStudentRecaps(selectedMonth, selectedYear),
+    queryFn: () => listStudentRecaps(selectedMonth, selectedYear),
+  });
+  const dailyQuery = useQuery({
+    enabled: selectedStudent !== null,
+    queryKey: [...AUTH_QUERY_KEY, 'recap-days', selectedStudent?.student_id, selectedStudent?.class_id, selectedMonth, selectedYear],
+    queryFn: () => selectedStudent === null
+      ? []
+      : listStudentDailyAttendances(selectedStudent.student_id, selectedMonth, selectedYear, { classId: selectedStudent.class_id }),
   });
 
-  // Rich seed generator for 40 students across VIII A with realistic variance
-  const seededStudents = rawStudents.length > 0 ? rawStudents : Array.from({ length: 38 }, (_, i) => {
-    const id = i + 1;
-    const names = [
-      'Aditya Pratama', 'Aisyah Putri', 'Budi Santoso', 'Cahaya Lestari', 'Dimas Anggara',
-      'Eka Nuraini', 'Fajar Maulana', 'Gita Gutawa', 'Hadi Purnomo', 'Indah Permata',
-      'Joko Anwar', 'Kartika Sari', 'Lukman Hakim', 'Maya Estianty', 'Naufal Hakim',
-      'Olivia Zalianty', 'Putra Siregar', 'Qory Sandioriva', 'Rian D Masiv', 'Siti Aminah',
-      'Taufik Hidayat', 'Umi Kalsum', 'Vanesha Prescilla', 'Wahyu Hidayat', 'Xaverius Tan',
-      'Yuni Shara', 'Zainal Arifin', 'Annisa Pohan', 'Bambang Trihatmodjo', 'Citra Scholastika',
-      'Doni Salmanan', 'Eri Cahyadi', 'Farel Prayoga', 'Giring Ganesha', 'Hanum Salsabila',
-      'Irfan Hakim', 'Jihan Fahira', 'Kirana Larasati'
-    ];
-    const name = names[i % names.length] + (i >= names.length ? ` ${Math.floor(i / names.length) + 1}` : '');
-    const totalHadir = 18 - (i % 5);
-    const totalSakit = i % 3 === 0 ? 1 : 0;
-    const totalIzin = i % 7 === 0 ? 1 : 0;
-    let totalAlpa = 0;
-    if (i === 6) {
-      totalAlpa = 4;
-    } else if (i === 12) {
-      totalAlpa = 3;
-    } else if (i % 4 === 0) {
-      totalAlpa = 1;
+  const handleVerify = async (student: StudentRecap) => {
+    if (!props.canVerify || student.id <= 0 || !student.source_revision) {
+      return;
     }
-    const recorded = totalHadir + totalSakit + totalIzin + totalAlpa;
-    const rate = recorded > 0 ? Math.round((totalHadir / recorded) * 100) : 100;
-    const statusKunci = i % 2 === 0 ? 'dikunci' as const : 'draft' as const;
-
-    return {
-      id,
-      student_id: 1000 + id,
-      student_name: name,
-      class_id: 8,
-      class_name: 'VIII A',
-      bulan: selectedMonth,
-      tahun: selectedYear,
-      total_hadir: totalHadir,
-      total_sakit: totalSakit,
-      total_izin: totalIzin,
-      total_alpa: totalAlpa,
-      persentase_hadir: rate,
-      status_kunci: statusKunci,
-      verified_by: statusKunci === 'dikunci' ? 1 : null,
-      created_at: new Date().toISOString(),
-    };
-  });
-
-  const students = seededStudents;
-
-  const handleOpenCalendar = async (student: StudentRecap) => {
-    setSelectedStudent(student);
-    setLoadingDaily(true);
+    setVerifying(true);
     try {
-      const dailies = await listStudentDailyAttendances(student.student_id, selectedMonth, selectedYear);
-      setDailyData(dailies);
-    } catch {
-      setDailyData([]);
-    } finally {
-      setLoadingDaily(false);
-    }
-  };
-
-  const handleVerify = async (id: number) => {
-    try {
-      await verifyStudentRecap(id);
-      showToast('Rekap presensi siswa berhasil diverifikasi / dikunci.');
+      await verifyStudentRecap(student.id, student.source_revision);
+      showToast(t('history_verified'));
+      setSelectedStudent(null);
       void refetch();
-    } catch {
-      showToast('Gagal memverifikasi rekap presensi.');
+    } catch (error) {
+      const stale = error instanceof PresensiApiError && error.code === 'recap_stale';
+      showToast(stale ? t('history_review_again') : t('history_verify_failed'));
+      if (stale) {
+        setSelectedStudent(null);
+        void refetch();
+      }
+    } finally {
+      setVerifying(false);
     }
   };
 
   const handleSaveCorrection = async () => {
-    if (!selectedDayRecord || !selectedStudent) {
+    if (!selectedDayRecord || !selectedStudent || selectedDayRecord.is_locked || selectedDayRecord.period_locked) {
       return;
     }
-
-    const month = String(selectedMonth).padStart(2, '0');
-    const day = String(selectedDayRecord.day).padStart(2, '0');
-    const tanggal = `${selectedYear}-${month}-${day}`;
     const keterangan = editNotes.trim() || editReason;
-
     setSavingCorrection(true);
     try {
       await correctStudentDailyAttendance({
-        classId: selectedStudent.class_id,
+        sessionId: selectedDayRecord.session_id,
         keterangan,
+        revision: selectedDayRecord.revision,
         status: editStatus,
         studentId: selectedStudent.student_id,
-        tanggal,
       });
-
-      const refreshed = await listStudentDailyAttendances(
-        selectedStudent.student_id,
-        selectedMonth,
-        selectedYear,
-      );
-      setDailyData(refreshed);
+      void dailyQuery.refetch();
       setSelectedDayRecord(null);
-      showToast('Koreksi berhasil disimpan.');
+      showToast(t('history_correction_saved'));
       void refetch();
     } catch (error) {
-      showToast(
-        error instanceof PresensiApiError && error.code === 'locked'
-          ? 'Rekap siswa ini sudah dikunci, koreksi ditolak.'
-          : 'Gagal menyimpan koreksi presensi.',
-      );
+      const code = error instanceof PresensiApiError ? error.code : '';
+      if (code === 'locked' || code === 'recap_locked' || code === 'attendance_conflict') {
+        void dailyQuery.refetch();
+        setSelectedDayRecord(null);
+      }
+      showToast(code === 'locked' || code === 'recap_locked'
+        ? t('history_correction_locked')
+        : code === 'attendance_conflict'
+          ? t('history_review_again')
+          : t('history_correction_failed'));
     } finally {
       setSavingCorrection(false);
     }
@@ -169,10 +120,10 @@ export function PresensiClassRecapView() {
       return false;
     }
     if (activeTab === 'perhatian') {
-      return s.total_alpa > 1 || s.persentase_hadir < 90;
+      return s.total_alpa > 1 || (s.total_dijadwalkan > 0 && s.persentase_hadir < 90);
     }
     if (activeTab === 'sempurna') {
-      return s.persentase_hadir >= 100;
+      return s.total_dijadwalkan > 0 && s.persentase_hadir >= 100;
     }
     return true;
   });
@@ -188,24 +139,27 @@ export function PresensiClassRecapView() {
       Math.abs(pageNumber - safePage) <= 1,
   );
 
-  const totalStudents = students.length;
-  const avgRate = totalStudents > 0 ? Math.round(students.reduce((acc, s) => acc + s.persentase_hadir, 0) / totalStudents) : 0;
-  const attentionCount = students.filter((s) => s.total_alpa > 1 || s.persentase_hadir < 90).length;
-  const perfectCount = students.filter((s) => s.persentase_hadir >= 100).length;
+  const scheduled = students.reduce((total, student) => total + student.total_dijadwalkan, 0);
+  const present = students.reduce((total, student) => total + student.total_hadir, 0);
+  const avgRate = scheduled > 0 ? `${Math.round((present / scheduled) * 100)}%` : '—';
+  const attentionCount = students.filter((s) => s.total_alpa > 1 || (s.total_dijadwalkan > 0 && s.persentase_hadir < 90)).length;
+  const perfectCount = students.filter((s) => s.total_dijadwalkan > 0 && s.persentase_hadir >= 100).length;
 
   let tableBody: React.ReactNode;
   if (isLoading) {
     tableBody = (
       <div className='p-8 text-center text-text-muted text-sm'>Memuat data rekap presensi siswa...</div>
     );
+  } else if (isError) {
+    tableBody = <p className='p-8 text-center text-sm text-error' role='alert'>{t('history_load_failed')}</p>;
   } else if (filteredStudents.length === 0) {
     tableBody = (
-      <div className='p-8 text-center text-text-muted text-sm'>Tidak ada data siswa yang cocok dengan filter.</div>
+      <div className='p-8 text-center text-text-muted text-sm'>{students.length === 0 ? t('empty_state') : t('history_no_match')}</div>
     );
   } else {
     tableBody = (
       <PresensiRecapTable students={pagedStudents} onOpenCalendar={(student) => {
-          void handleOpenCalendar(student);
+          setSelectedStudent(student);
         }} />
     );
   }
@@ -224,18 +178,13 @@ export function PresensiClassRecapView() {
         <nav aria-label='Breadcrumb' className='flex items-center gap-2 text-text-muted font-caption text-caption'>
           <span className='hover:text-primary transition-colors cursor-pointer'>Beranda</span>
           <span className='material-symbols-outlined text-[14px]'>chevron_right</span>
-          <span className='hover:text-primary transition-colors cursor-pointer'>Perwalian Kelas VIII A</span>
-          <span className='material-symbols-outlined text-[14px]'>chevron_right</span>
+
           <span className='text-pine-deep font-semibold'>Rekap &amp; Riwayat Presensi Siswa</span>
         </nav>
         <div className='flex flex-col lg:flex-row lg:items-end justify-between gap-6'>
           <div className='space-y-2 max-w-2xl'>
-            <div className='inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pine-light text-pine-deep font-eyebrow text-eyebrow tracking-wider uppercase font-semibold'>
-              <span className='w-2 h-2 rounded-full bg-pine-deep' />
-              Wali Kelas: Siti Wahyuni, S.Pd.
-            </div>
             <h1 className='font-headline-xl text-headline-xl text-text-primary font-bold tracking-tight'>
-              Rekapitulasi Presensi Siswa Kelas VIII A
+              {t('page_title')}
             </h1>
             <p className='font-body-md text-body-md text-text-muted leading-relaxed'>
               Ringkasan performa kehadiran, distribusi status (Hadir, Izin, Sakit, Alpa), serta rekap komprehensif periode akademik aktif.
@@ -413,12 +362,10 @@ export function PresensiClassRecapView() {
             </div>
           </div>
           <div className='flex items-baseline gap-2'>
-            <span className='font-headline-sm text-3xl font-bold text-pine-deep tracking-tight'>{avgRate}%</span>
-            <span className='text-emerald-700 bg-emerald-50 text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-0.5'>
-              <span className='material-symbols-outlined text-[12px]'>trending_up</span> +1.2%
-            </span>
+            <span className='font-headline-sm text-3xl font-bold text-pine-deep tracking-tight'>{avgRate}</span>
+
           </div>
-          <p className='font-caption text-caption text-text-muted mt-2'>Target minimal sekolah 92.0%</p>
+          <p className='font-caption text-caption text-text-muted mt-2'>{t('history_source_scope')}</p>
         </div>
 
         <div className='bg-surface-card rounded-2xl p-5 border border-border-subtle shadow-[0_4px_16px_rgba(23,63,54,0.03)] flex flex-col justify-between'>
@@ -436,7 +383,7 @@ export function PresensiClassRecapView() {
               {students.reduce((acc, s) => acc + s.total_izin, 0)} <span className='text-base font-normal text-text-muted'>Izin</span>
             </span>
           </div>
-          <p className='font-caption text-caption text-text-muted mt-2'>Seluruh surat verifikasi valid</p>
+
         </div>
 
         <div className='bg-surface-card rounded-2xl p-5 border border-border-subtle shadow-[0_4px_16px_rgba(23,63,54,0.03)] flex flex-col justify-between'>
@@ -465,7 +412,7 @@ export function PresensiClassRecapView() {
             <span className='font-headline-sm text-3xl font-bold text-error tracking-tight'>{attentionCount} <span className='text-base font-normal text-text-muted'>siswa</span></span>
             <span className='text-error bg-error-container/60 text-[11px] font-semibold px-2 py-0.5 rounded-full'>Alpa &gt; 1x</span>
           </div>
-          <p className='font-caption text-caption text-text-muted mt-2'>Tindak lanjut konseling aktif</p>
+
         </div>
       </div>
 
@@ -473,7 +420,7 @@ export function PresensiClassRecapView() {
       <div className='bg-surface-card rounded-2xl border border-border-subtle shadow-[0_8px_24px_rgba(23,63,54,0.04)] overflow-hidden'>
         <div className='px-6 py-4 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
           <div className='flex items-center gap-3'>
-            <h2 className='font-headline-sm text-lg font-bold text-text-primary tracking-tight'>Daftar Kehadiran Siswa VIII A</h2>
+            <h2 className='font-headline-sm text-lg font-bold text-text-primary tracking-tight'>{t('table_title')}</h2>
             <span className='px-2.5 py-0.5 rounded-full bg-canvas-base text-text-muted font-caption text-caption font-semibold'>{filteredStudents.length} Siswa</span>
           </div>
           <div className='flex items-center gap-2'>
@@ -550,23 +497,23 @@ export function PresensiClassRecapView() {
           student={selectedStudent}
           year={selectedYear}
           month={selectedMonth}
-          dailyData={dailyData}
-          isLoadingDaily={loadingDaily}
+          dailyData={dailyQuery.data ?? []}
+          isLoadingDaily={dailyQuery.isPending}
+          dailyError={dailyQuery.isError}
+          canVerify={props.canVerify}
+          verifying={verifying}
           editing={selectedDayRecord}
           status={editStatus}
           reason={editReason}
           notes={editNotes}
           onClose={() => {
             setSelectedStudent(null);
+            setSelectedDayRecord(null);
           }}
-          onPickDay={(day, status, keterangan) => {
-            setSelectedDayRecord({
-              day,
-              dateStr: `${day} Bulan ${selectedMonth} ${selectedYear}`,
-              status,
-              keterangan,
-            });
-            setEditStatus(status);
+          onPickDay={(record) => {
+            setSelectedDayRecord(record);
+            setEditNotes(record.keterangan ?? '');
+            setEditStatus(record.status === 'belum_tercatat' ? 'hadir' : record.status);
           }}
           onStatusChange={setEditStatus}
           onReasonChange={setEditReason}
@@ -579,8 +526,7 @@ export function PresensiClassRecapView() {
           }}
           savingCorrection={savingCorrection}
           onVerify={() => {
-            void handleVerify(selectedStudent.id);
-            setSelectedStudent(null);
+            void handleVerify(selectedStudent);
           }}
         />
       )}

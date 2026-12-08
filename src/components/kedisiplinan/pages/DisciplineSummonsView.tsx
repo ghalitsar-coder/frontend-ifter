@@ -15,7 +15,19 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { normalizeSummonsPhone } from '@/components/kedisiplinan/summonsPhone';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Link } from '@/libs/I18nNavigation';
 import {
   createParentSummons,
@@ -32,44 +44,12 @@ import type {
   SchoolStudentRecord,
 } from '@/services/disciplineApi';
 
-function sanitizePhoneForWhatsApp(phone: string | null): string {
-  const digits = (phone ?? '').replace(/\D/g, '');
-  if (!digits) {
-    return '6281200000000';
-  }
-  if (digits.startsWith('0')) {
-    return `62${digits.slice(1)}`;
-  }
-  return digits;
-}
-
 function formatMeetingDisplay(iso: string): string {
   if (!iso) {
     return '-';
   }
   const clean = iso.replace('T', ' ').slice(0, 16);
   return `${clean} WIB`;
-}
-
-function buildWhatsAppMessage(letter: ParentSummonsRecord): string {
-  return [
-    'Assalamu’alaikum Wr. Wb.',
-    '',
-    'Yth. Bapak/Ibu Wali Murid,',
-    `*${letter.nama_ortu ?? `Orang Tua / Wali ${letter.student_name}`}*`,
-    '',
-    'Dengan hormat, melalui pesan ini kami sampaikan Surat Pemanggilan Orang Tua / Wali Siswa dari *SD Islam Bakti Asih*:',
-    `• Nomor Surat: ${letter.nomor_surat}`,
-    `• Nama Siswa: ${letter.student_name} (Kelas ${letter.nama_kelas ?? '-'} / NIS: ${letter.nis ?? '-'})`,
-    `• Agenda: ${letter.alasan}`,
-    `• Jadwal Pertemuan: ${formatMeetingDisplay(letter.jadwal_pertemuan)}`,
-    `• Tempat: ${letter.ruangan}`,
-    '',
-    'Dimohon kehadiran Bapak/Ibu tepat pada waktunya untuk pendampingan pembinaan siswa bersama Kesiswaan & Wali Kelas.',
-    'Wassalamu’alaikum Wr. Wb.',
-    '',
-    '_Bagian Kesiswaan & BK — SD Islam Bakti Asih_',
-  ].join('\n');
 }
 
 /**
@@ -79,6 +59,7 @@ function buildWhatsAppMessage(letter: ParentSummonsRecord): string {
  * @returns Rendered parent summons page.
  */
 export function DisciplineSummonsView() {
+  const t = useTranslations('DisciplinePage');
   const [letters, setLetters] = useState<ParentSummonsRecord[]>([]);
   const [students, setStudents] = useState<SchoolStudentRecord[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | ParentSummonsStatus>('all');
@@ -86,9 +67,12 @@ export function DisciplineSummonsView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLetter, setEditingLetter] = useState<ParentSummonsRecord | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [whatsappRecipient, setWhatsAppRecipient] = useState<{ letter: ParentSummonsRecord; phone: string } | null>(null);
+  const [draftOpened, setDraftOpened] = useState(false);
+  const [savingLetter, setSavingLetter] = useState(false);
 
   // Form state
-  const [selectedStudentId, setSelectedStudentId] = useState<number>(1);
+  const [selectedStudentId, setSelectedStudentId] = useState<number>(0);
   const [nomorSurat, setNomorSurat] = useState('');
   const [tanggalSurat, setTanggalSurat] = useState(() => new Date().toISOString().slice(0, 10));
   const [jadwalPertemuan, setJadwalPertemuan] = useState('');
@@ -135,13 +119,13 @@ export function DisciplineSummonsView() {
     const today = new Date().toISOString().slice(0, 10);
 
     setEditingLetter(null);
-    setSelectedStudentId(first?.id ?? 1);
+    setSelectedStudentId(first?.id ?? 0);
     setNomorSurat(`${seq}/SD-BA/KESISWAAN/XI/2026`);
     setTanggalSurat(today);
     setJadwalPertemuan(`${today}T09:00`);
     setRuangan('Ruang Bimbingan Konseling (BK) SD Islam Bakti Asih');
     setNamaOrtu(first ? `Orang Tua / Wali ${first.nama}` : '');
-    setNoHpOrtu(first?.no_hp_ortu ?? '6281200000000');
+    setNoHpOrtu(normalizeSummonsPhone(first?.no_hp_ortu ?? null) ?? '');
     setAlasan('');
     setCatatanHasil('');
     setIsModalOpen(true);
@@ -155,7 +139,7 @@ export function DisciplineSummonsView() {
     setJadwalPertemuan(letter.jadwal_pertemuan.slice(0, 16));
     setRuangan(letter.ruangan);
     setNamaOrtu(letter.nama_ortu ?? '');
-    setNoHpOrtu(letter.no_hp_ortu ?? '');
+    setNoHpOrtu(normalizeSummonsPhone(letter.no_hp_ortu) ?? '');
     setAlasan(letter.alasan);
     setCatatanHasil(letter.catatan_hasil ?? '');
     setIsModalOpen(true);
@@ -163,69 +147,79 @@ export function DisciplineSummonsView() {
 
   const handleStudentSelect = (id: number) => {
     setSelectedStudentId(id);
-    const s = students.find((item) => item.id === id);
-    if (s) {
-      setNamaOrtu(`Orang Tua / Wali ${s.nama}`);
-      setNoHpOrtu(s.no_hp_ortu ?? '6281200000000');
-    }
+    const student = students.find((item) => item.id === id);
+    setNamaOrtu(student ? `Orang Tua / Wali ${student.nama}` : '');
+    setNoHpOrtu(normalizeSummonsPhone(student?.no_hp_ortu ?? null) ?? '');
   };
 
   const handleSave = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (savingLetter || (!editingLetter && !students.some((item) => item.id === selectedStudentId))) {
+      return;
+    }
     if (!nomorSurat.trim() || !alasan.trim() || !jadwalPertemuan) {
       showToast('Nomor surat, jadwal pertemuan, dan alasan wajib diisi.');
       return;
     }
+    const phone = normalizeSummonsPhone(noHpOrtu);
+    if (noHpOrtu.trim() && !phone) {
+      showToast(t('summons_invalid_phone'));
+      return;
+    }
+    const payload = {
+      nomor_surat: nomorSurat.trim(),
+      tanggal_surat: tanggalSurat,
+      jadwal_pertemuan: jadwalPertemuan,
+      ruangan: ruangan.trim(),
+      alasan: alasan.trim(),
+      nama_ortu: namaOrtu.trim() || undefined,
+      no_hp_ortu: phone ?? undefined,
+    };
+    setSavingLetter(true);
     try {
-      if (editingLetter) {
-        await updateParentSummons(editingLetter.id, {
-          nomor_surat: nomorSurat.trim(),
-          tanggal_surat: tanggalSurat,
-          jadwal_pertemuan: jadwalPertemuan,
-          ruangan: ruangan.trim(),
-          alasan: alasan.trim(),
-          nama_ortu: namaOrtu.trim() || undefined,
-          no_hp_ortu: noHpOrtu.trim() || undefined,
-          catatan_hasil: catatanHasil.trim() || undefined,
-        });
-        showToast(`Surat ${nomorSurat} berhasil diperbarui.`);
-      } else {
-        await createParentSummons({
-          student_id: selectedStudentId,
-          nomor_surat: nomorSurat.trim(),
-          tanggal_surat: tanggalSurat,
-          jadwal_pertemuan: jadwalPertemuan,
-          ruangan: ruangan.trim(),
-          alasan: alasan.trim(),
-          nama_ortu: namaOrtu.trim() || undefined,
-          no_hp_ortu: noHpOrtu.trim() || undefined,
-          status: 'draft',
-        });
-        showToast(`Surat panggilan ${nomorSurat} berhasil dibuat.`);
-      }
+      const saved = editingLetter
+        ? await updateParentSummons(editingLetter.id, {
+            ...payload,
+            catatan_hasil: catatanHasil.trim() || undefined,
+          })
+        : await createParentSummons({ ...payload, student_id: selectedStudentId, status: 'draft' });
+      setLetters((current) =>
+        editingLetter
+          ? current.map((item) => item.id === saved.id ? saved : item)
+          : [saved, ...current.filter((item) => item.id !== saved.id)],
+      );
       setIsModalOpen(false);
       setEditingLetter(null);
-      await loadData();
+      showToast(t('summons_saved', { number: saved.nomor_surat }));
     } catch (error) {
-      if (error instanceof DisciplineApiError) {
-        showToast(error.message);
-      }
+      showToast(error instanceof DisciplineApiError ? error.message : t('toast_write_failed'));
+    } finally {
+      setSavingLetter(false);
     }
   };
 
-  const handleSendWhatsApp = async (letter: ParentSummonsRecord) => {
-    const phone = sanitizePhoneForWhatsApp(letter.no_hp_ortu);
-    const text = encodeURIComponent(buildWhatsAppMessage(letter));
-    window.open(`https://wa.me/${phone}?text=${text}`, '_blank', 'noopener,noreferrer');
+  const confirmRecipient = (letter: ParentSummonsRecord) => {
+    const phone = normalizeSummonsPhone(letter.no_hp_ortu);
+    if (!phone) {
+      showToast(t('summons_invalid_phone'));
+      return;
+    }
+    setDraftOpened(false);
+    setWhatsAppRecipient({ letter, phone });
+  };
 
+  const markWhatsAppSent = async (letter: ParentSummonsRecord) => {
+    setSavingLetter(true);
     try {
-      await updateParentSummonsStatus(letter.id, 'sent');
-      showToast(`Surat ${letter.nomor_surat} dibuka di WhatsApp & ditandai Terkirim.`);
-      await loadData();
+      const saved = await updateParentSummonsStatus(letter.id, 'sent');
+      setLetters((current) => current.map((item) => item.id === saved.id ? saved : item));
+      setPreviewLetter((current) => current?.id === saved.id ? saved : current);
+      setWhatsAppRecipient(null);
+      showToast(t('summons_sent_recorded'));
     } catch (error) {
-      if (error instanceof DisciplineApiError) {
-        showToast(error.message);
-      }
+      showToast(error instanceof DisciplineApiError ? error.message : t('toast_write_failed'));
+    } finally {
+      setSavingLetter(false);
     }
   };
 
@@ -234,14 +228,12 @@ export function DisciplineSummonsView() {
       await updateParentSummonsStatus(
         letter.id,
         'completed',
-        letter.catatan_hasil ?? 'Orang tua/wali hadir dan menandatangani komitmen pembinaan.',
+        letter.catatan_hasil ?? undefined,
       );
       showToast(`Pertemuan untuk ${letter.student_name} ditandai selesai.`);
       await loadData();
     } catch (error) {
-      if (error instanceof DisciplineApiError) {
-        showToast(error.message);
-      }
+      showToast(error instanceof DisciplineApiError ? error.message : t('toast_write_failed'));
     }
   };
 
@@ -251,9 +243,7 @@ export function DisciplineSummonsView() {
       showToast(`Surat ${letter.nomor_surat} berhasil dihapus.`);
       setLetters((prev) => prev.filter((item) => item.id !== letter.id));
     } catch (error) {
-      if (error instanceof DisciplineApiError) {
-        showToast(error.message);
-      }
+      showToast(error instanceof DisciplineApiError ? error.message : t('toast_write_failed'));
     }
   };
 
@@ -425,13 +415,13 @@ export function DisciplineSummonsView() {
                       <button
                         type="button"
                         onClick={() => {
-                          void handleSendWhatsApp(letter);
+                          confirmRecipient(letter);
                         }}
                         className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-700 px-2.5 text-[11px] font-bold text-white transition-colors hover:bg-emerald-800"
-                        title="Kirim Surat via WhatsApp"
+                        title={t('summons_whatsapp_button')}
                       >
                         <MessageCircle className="size-3.5" />
-                        <span>Kirim WA</span>
+                        <span>{t('summons_whatsapp_button')}</span>
                       </button>
 
                       {letter.status !== 'completed' && (
@@ -487,6 +477,53 @@ export function DisciplineSummonsView() {
         </div>
       </div>
 
+      <AlertDialog
+        open={whatsappRecipient !== null}
+        onOpenChange={(open) => {
+          if (!open && !savingLetter) {
+            setWhatsAppRecipient(null);
+          }
+        }}
+      >
+        {whatsappRecipient && (
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('summons_confirm_recipient')}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t('summons_recipient_details', {
+                  name: whatsappRecipient.letter.nama_ortu || t('summons_guardian'),
+                  phone: whatsappRecipient.phone,
+                })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={savingLetter}>{t('btn_cancel')}</AlertDialogCancel>
+              <a
+                className="inline-flex min-h-9 items-center justify-center rounded-lg bg-pine-deep px-3 text-sm font-semibold text-white"
+                href={`https://wa.me/${whatsappRecipient.phone}?text=${encodeURIComponent(t('summons_whatsapp_message'))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  setDraftOpened(true);
+                }}
+              >
+                {t('summons_open_whatsapp')}
+              </a>
+              {draftOpened && whatsappRecipient.letter.status === 'draft' && (
+                <AlertDialogAction
+                  disabled={savingLetter}
+                  onClick={() => {
+                    void markWhatsAppSent(whatsappRecipient.letter);
+                  }}
+                >
+                  {t('summons_mark_sent')}
+                </AlertDialogAction>
+              )}
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        )}
+      </AlertDialog>
+
       {/* Official SD Islam Bakti Asih Letter Preview Modal */}
       {previewLetter && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs print:static print:bg-white print:p-0">
@@ -510,12 +547,12 @@ export function DisciplineSummonsView() {
                 <button
                   type="button"
                   onClick={() => {
-                    void handleSendWhatsApp(previewLetter);
+                    confirmRecipient(previewLetter);
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
                 >
                   <MessageCircle className="size-3.5" />
-                  <span>Kirim WA</span>
+                  <span>{t('summons_whatsapp_button')}</span>
                 </button>
                 <button
                   type="button"
@@ -751,7 +788,6 @@ export function DisciplineSummonsView() {
                     onChange={(e) => {
                       setNoHpOrtu(e.target.value);
                     }}
-                    placeholder="62812..."
                     className="w-full rounded-xl border border-border bg-surface-container-low p-2"
                   />
                 </div>
@@ -796,6 +832,7 @@ export function DisciplineSummonsView() {
                 </button>
                 <button
                   type="submit"
+                  disabled={savingLetter || (!editingLetter && selectedStudentId <= 0)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 font-bold text-white hover:bg-pine-hover"
                 >
                   <Calendar className="size-3.5 text-amber-gold" />

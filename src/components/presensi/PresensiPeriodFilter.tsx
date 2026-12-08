@@ -100,6 +100,8 @@ export function PresensiPeriodFilter(props: {
   const t = useTranslations('PresensiPage');
   const year = semesterCalendarYear(props.academicYear, props.semester);
   const monthDays = daysInMonth(year, props.month);
+  const today = new Date();
+  const currentAcademicYear = today.getFullYear() - (today.getMonth() < 6 ? 1 : 0);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -113,8 +115,11 @@ export function PresensiPeriodFilter(props: {
           }}
           value={props.academicYear}
         >
-          <option value={2026}>TA 2026/2027</option>
-          <option value={2025}>TA 2025/2026</option>
+          {[currentAcademicYear, currentAcademicYear - 1].map((academicYear) => (
+            <option key={academicYear} value={academicYear}>
+              TA {academicYear}/{academicYear + 1}
+            </option>
+          ))}
         </select>
       </label>
 

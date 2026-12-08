@@ -14,6 +14,7 @@ import {
   createStaffQrSession,
   getActiveStaffQrSession,
   getStaffQrCode,
+  getStaffQrTimeZone,
   PresensiApiError,
 } from '@/services/presensiApi';
 
@@ -32,6 +33,11 @@ export function StaffQrWorkspace() {
   const t = useTranslations('StaffQrPage');
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState('');
+  const schoolClock = useQuery({
+    queryKey: ['staff-qr-time-zone'],
+    queryFn: getStaffQrTimeZone,
+    gcTime: 0,
+  });
   const activeSession = useQuery({
     queryKey: ACTIVE_SESSION_QUERY_KEY,
     queryFn: getActiveStaffQrSession,
@@ -98,16 +104,17 @@ export function StaffQrWorkspace() {
       setNotice(t('closed'));
     },
   });
-  if (activeSession.isPending) {
+  if (activeSession.isPending || schoolClock.isPending) {
     return <PresensiNotice state="loading" text={t('loading_session')} />;
   }
-  if (activeSession.isError) {
+  if (activeSession.isError || schoolClock.isError) {
     return (
       <section className="mx-auto max-w-6xl space-y-4">
         <PresensiNotice state="error" text={t('error_session_load')} />
         <Button
           onClick={() => {
             void activeSession.refetch();
+            void schoolClock.refetch();
           }}
           variant="outline"
         >
@@ -135,6 +142,7 @@ export function StaffQrWorkspace() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(360px,1.1fr)]">
         <StaffQrSessionForm
           session={session}
+          timeZone={schoolClock.data}
           pending={create.isPending}
           notice={notice}
           onCreate={(input) => {
@@ -144,6 +152,7 @@ export function StaffQrWorkspace() {
         />
         <StaffQrCodePanel
           session={session}
+          timeZone={schoolClock.data}
           code={validCode}
           error={code.isError || code.failureCount > 0 ? codeErrorMessage : null}
           closing={close.isPending}
