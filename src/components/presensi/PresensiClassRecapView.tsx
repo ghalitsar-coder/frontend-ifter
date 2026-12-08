@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
+import { periodSelectionForDate } from '@/components/presensi/PresensiPeriodFilter';
 import { PresensiRecapCalendarModal } from '@/components/presensi/PresensiRecapCalendarModal';
 import { PresensiRecapTable } from '@/components/presensi/PresensiRecapTable';
 import {
@@ -87,9 +88,13 @@ export function needsAttention(student: StudentRecap) {
 export function PresensiClassRecapView() {
   const t = useTranslations('PresensiHistoriPage');
   const queryClient = useQueryClient();
-  const [selectedYear, setSelectedYear] = useState<number>(ACADEMIC_YEARS[0]);
-  const [semester, setSemester] = useState<(typeof SEMESTERS)[number]>('ganjil');
-  const [selectedMonth, setSelectedMonth] = useState<number>(10);
+  const [selectedYear, setSelectedYear] = useState<number>(
+    () => periodSelectionForDate().academicYear,
+  );
+  const [semester, setSemester] = useState<(typeof SEMESTERS)[number]>(
+    () => periodSelectionForDate().semester,
+  );
+  const [selectedMonth, setSelectedMonth] = useState<number>(() => Number(format(new Date(), 'M')));
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState<'semua' | 'perhatian' | 'sempurna'>('semua');
