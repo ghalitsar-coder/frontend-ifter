@@ -23,8 +23,9 @@ export function PresensiClassHero(props: {
   day: number;
   onAcademicYearChange: (year: number) => void;
   onSemesterChange: (semester: PresensiSemester) => void;
-  onMonthChange: (month: number) => void;
-  onDayChange: (day: number) => void;
+  onDateSelect: (date: Date) => void;
+  onResetToToday: () => void;
+  isToday: boolean;
   onMarkRemainingPresent: () => void;
 }) {
   const t = useTranslations('PresensiPage');
@@ -50,10 +51,11 @@ export function PresensiClassHero(props: {
           <PresensiPeriodFilter
             academicYear={props.academicYear}
             day={props.day}
+            isToday={props.isToday}
             month={props.month}
             onAcademicYearChange={props.onAcademicYearChange}
-            onDayChange={props.onDayChange}
-            onMonthChange={props.onMonthChange}
+            onDateSelect={props.onDateSelect}
+            onResetToToday={props.onResetToToday}
             onSemesterChange={props.onSemesterChange}
             semester={props.semester}
           />

@@ -9,7 +9,8 @@ type NoteTitleKey =
   | 'note_add'
   | 'note_alpa_unconfirmed'
   | 'note_document_verified'
-  | 'note_doctor_letter';
+  | 'note_doctor_letter'
+  | 'note_permission_letter';
 
 type NoteAction = {
   icon: string;
@@ -29,7 +30,7 @@ const DEFAULT_NOTE_ACTION: NoteAction = {
  * @param student - Roster row to inspect.
  * @returns Icon, tooltip key, and surface classes.
  */
-function resolveNoteAction(student: PresensiStudent): NoteAction {
+export function resolveNoteAction(student: PresensiStudent): NoteAction {
   if (student.status === 'alpa') {
     return {
       icon: 'assignment_late',
@@ -38,12 +39,18 @@ function resolveNoteAction(student: PresensiStudent): NoteAction {
     };
   }
 
-  if (student.status === 'izin' && student.hasDocument) {
-    return {
-      icon: 'description',
-      titleKey: 'note_document_verified',
-      buttonClass: 'bg-blue-50 text-blue-800 hover:bg-blue-100 transition-colors',
-    };
+  if (student.status === 'izin') {
+    return student.hasDocument
+      ? {
+          icon: 'description',
+          titleKey: 'note_document_verified',
+          buttonClass: 'bg-blue-50 text-blue-800 hover:bg-blue-100 transition-colors',
+        }
+      : {
+          icon: 'military_tech',
+          titleKey: 'note_permission_letter',
+          buttonClass: 'bg-blue-50 text-blue-800 hover:bg-blue-100 transition-colors',
+        };
   }
 
   if (student.status === 'sakit') {

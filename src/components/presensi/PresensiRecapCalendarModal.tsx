@@ -1,23 +1,41 @@
 'use client';
 
-import type { StudentDailyAttendance, StudentRecap, StudentDailyStatus } from '@/types/recap';
+import { useTranslations } from 'next-intl';
+import type { StudentDailyAttendance, StudentDailyStatus, StudentRecap } from '@/types/recap';
 
 const ALL_STATUSES = ['hadir', 'sakit', 'izin', 'alpa'] as const;
 
+/** Translation key of every status, shared by the calendar cells and the picker. */
+const STATUS_KEY = {
+  alpa: 'status_alpa',
+  hadir: 'status_hadir',
+  izin: 'status_izin',
+  sakit: 'status_sakit',
+} as const satisfies Record<StudentDailyStatus, string>;
+
+/** Translation key suffix of every correction reason offered in the picker. */
 const CORRECTION_REASONS = [
-  'Klarifikasi Wali Murid / Surat Susulan',
-  'Koreksi Manual Wali Kelas',
-  'Dispensasi Kegiatan Sekolah / Lomba',
-  'Kendala Mesin Presensi / Kartu RFID Rusak',
-];
+  'reason_guardian',
+  'reason_manual',
+  'reason_school_event',
+  'reason_device',
+] as const;
 
-const DAY_LABELS = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU (LIBUR)', 'MINGGU (LIBUR)'];
+const WEEKDAY_KEYS = [
+  'weekday_mon',
+  'weekday_tue',
+  'weekday_wed',
+  'weekday_thu',
+  'weekday_fri',
+  'weekday_sat',
+  'weekday_sun',
+] as const;
 
-const STATUS_DOT: Record<(typeof ALL_STATUSES)[number], string> = {
-  hadir: 'bg-emerald-500',
-  sakit: 'bg-yellow-300',
-  izin: 'bg-sky-500',
+const STATUS_DOT: Record<StudentDailyStatus, string> = {
   alpa: 'bg-rose-500',
+  hadir: 'bg-emerald-500',
+  izin: 'bg-sky-500',
+  sakit: 'bg-yellow-300',
 };
 
 /**
@@ -25,41 +43,45 @@ const STATUS_DOT: Record<(typeof ALL_STATUSES)[number], string> = {
  *
  * @param isWeekend - Whether the date falls on Saturday or Sunday.
  * @param status - Attendance status shown in the cell.
- * @returns Class names for the day cell and its badge.
+ * @returns Class names for the day cell, its badge, and the label key.
  */
-function dayTone(isWeekend: boolean, status: string) {
+function dayTone(isWeekend: boolean, status: StudentDailyStatus) {
   if (isWeekend) {
     return {
-      cell: 'bg-slate-100 border-slate-200/80 opacity-60 cursor-not-allowed',
       badge: 'bg-slate-200/70 text-slate-500',
-      label: 'Libur Pekan',
+      cell: 'bg-slate-100 border-slate-200/80 opacity-60 cursor-not-allowed',
+      labelKey: 'label_weekend',
     };
   }
+
   if (status === 'alpa') {
     return {
-      cell: 'bg-rose-50 border-rose-300 hover:border-rose-500 shadow-xs cursor-pointer',
       badge: 'bg-rose-100 text-rose-800',
-      label: 'Alpa',
+      cell: 'bg-rose-50 border-rose-300 hover:border-rose-500 shadow-xs cursor-pointer',
+      labelKey: STATUS_KEY.alpa,
     };
   }
+
   if (status === 'sakit') {
     return {
-      cell: 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-sm cursor-pointer',
       badge: 'bg-yellow-100 text-yellow-800',
-      label: 'Sakit',
+      cell: 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-sm cursor-pointer',
+      labelKey: STATUS_KEY.sakit,
     };
   }
+
   if (status === 'izin') {
     return {
-      cell: 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-sm cursor-pointer',
       badge: 'bg-sky-100 text-sky-800',
-      label: 'Izin',
+      cell: 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-sm cursor-pointer',
+      labelKey: STATUS_KEY.izin,
     };
   }
+
   return {
-    cell: 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-sm cursor-pointer',
     badge: 'bg-emerald-100 text-emerald-800',
-    label: 'Hadir',
+    cell: 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-sm cursor-pointer',
+    labelKey: STATUS_KEY.hadir,
   };
 }
 
@@ -74,19 +96,37 @@ function dayNumberTone(isWeekend: boolean, status: StudentDailyStatus) {
   if (isWeekend) {
     return 'text-slate-400';
   }
+
   return status === 'alpa' ? 'text-rose-600 font-bold' : 'text-slate-700';
+}
+
+/**
+ * First two initials of a name, used by the avatar bubble.
+ *
+ * @param name - Student name.
+ * @returns Up to two uppercase initials.
+ */
+function initialsOf(name: string) {
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 /**
  * Build the leading blank cells plus every day of the selected month.
  *
- * @param props - Year, month, recorded attendance and the weekday picker.
+ * @param props - Year, month, recorded attendance, the weekday picker, and a status label reader.
  * @returns Calendar cells in Monday-first order.
  */
 function buildMonthCells(props: {
   year: number;
   month: number;
   dailyData: StudentDailyAttendance[];
+  statusLabel: (status: StudentDailyStatus) => string;
+  weekendLabel: string;
   onPickDay: (day: number, status: StudentDailyStatus, keterangan: string | null) => void;
 }) {
   const firstWeekday = new Date(props.year, props.month - 1, 1).getDay();
@@ -97,8 +137,8 @@ function buildMonthCells(props: {
   for (let blank = 0; blank < leadingBlanks; blank += 1) {
     cells.push(
       <div
+        className="min-h-[74px] rounded-xl border border-slate-200/40 bg-slate-50/50 p-2 opacity-30"
         key={`blank-${blank}`}
-        className='bg-slate-50/50 border border-slate-200/40 rounded-xl p-2 min-h-[74px] opacity-30'
       />,
     );
   }
@@ -109,21 +149,25 @@ function buildMonthCells(props: {
     const record = props.dailyData.find((entry) => new Date(entry.tanggal).getDate() === day);
     const status: StudentDailyStatus = record?.status ?? 'hadir';
     const tone = dayTone(isWeekend, status);
+    const label =
+      tone.labelKey === 'label_weekend' ? props.weekendLabel : props.statusLabel(status);
 
     cells.push(
       <button
-        key={day}
-        type='button'
+        aria-label={label}
+        className={`flex min-h-[74px] flex-col justify-between rounded-xl border p-2 text-left transition ${tone.cell}`}
         disabled={isWeekend}
-        aria-label={`Tanggal ${day}, ${tone.label}`}
+        key={day}
         onClick={() => {
           props.onPickDay(day, status, record?.keterangan ?? null);
         }}
-        className={`border rounded-xl p-2 min-h-[74px] transition flex flex-col justify-between text-left ${tone.cell}`}
+        type="button"
       >
         <span className={`text-xs font-semibold ${dayNumberTone(isWeekend, status)}`}>{day}</span>
-        <span className={`text-[10px] font-medium py-1 px-1 rounded text-center w-full ${tone.badge}`}>
-          {tone.label}
+        <span
+          className={`w-full rounded px-1 py-1 text-center text-[10px] font-medium ${tone.badge}`}
+        >
+          {label}
         </span>
       </button>,
     );
@@ -152,122 +196,126 @@ function CorrectionPopover(props: {
   onSave: () => void;
   saving: boolean;
 }) {
+  const t = useTranslations('PresensiHistoriPage');
+
   return (
-    <div className='absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[390px] sm:w-[430px] bg-white rounded-2xl shadow-2xl border border-slate-300/90 text-left z-50 p-4'>
-      <div className='flex items-start justify-between border-b border-slate-100 pb-3 mb-3 relative z-10'>
+    <div className="absolute top-1/2 left-1/2 z-50 w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-slate-300/90 bg-white p-4 text-left shadow-2xl sm:w-[430px]">
+      <div className="relative z-10 mb-3 flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
-          <div className='flex items-center gap-2'>
-            <span className='w-2 h-2 rounded-full bg-amber-500 animate-pulse' />
-            <h3 className='text-sm font-bold text-slate-900 tracking-tight'>
-              Koreksi Presensi — {props.dateLabel}
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              {t('correction_title', { date: props.dateLabel })}
             </h3>
           </div>
-          <p className='text-[11px] text-slate-500 mt-0.5 font-medium'>
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500">
             {props.student.student_name} • ID: {props.student.student_id}
           </p>
         </div>
         <button
+          aria-label={t('correction_close')}
+          className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
           onClick={props.onCancel}
-          type='button'
-          className='text-slate-400 hover:text-slate-700 p-1 rounded-md hover:bg-slate-100 transition-colors'
-          aria-label='Tutup Popover'
+          type="button"
         >
-          <span className='material-symbols-outlined text-[16px]'>close</span>
+          <span className="material-symbols-outlined text-[16px]">close</span>
         </button>
       </div>
 
-      <div className='mb-3.5'>
-        <div className='flex items-center justify-between mb-1.5'>
-          <span className='text-[11px] font-bold text-slate-700 uppercase tracking-wider'>
-            Pilih Status Baru
+      <div className="mb-3.5">
+        <div className="mb-1.5 flex items-center justify-between">
+          <span className="text-[11px] font-bold tracking-wider text-slate-700 uppercase">
+            {t('correction_pick_status')}
           </span>
-          <span className='text-[10px] text-slate-500'>
-            Status asal:{' '}
-            <strong className='text-rose-600 font-semibold uppercase'>{props.originStatus}</strong>
+          <span className="text-[10px] text-slate-500">
+            {t('correction_origin', { status: t(STATUS_KEY[props.originStatus]) })}
           </span>
         </div>
-        <div className='grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200'>
+        <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1">
           {ALL_STATUSES.map((option) => {
             const isChosen = props.status === option;
+
             return (
               <button
+                className={`flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-[10px] font-semibold transition-all ${
+                  isChosen
+                    ? 'bg-[#173F36] font-bold text-white shadow-sm ring-1 ring-[#173F36]'
+                    : 'text-slate-600 hover:bg-white/80'
+                }`}
                 key={option}
-                type='button'
                 onClick={() => {
                   props.onStatusChange(option);
                 }}
-                className={`py-1.5 px-1 rounded-lg text-[10px] font-semibold transition-all flex flex-col items-center gap-1 ${
-                  isChosen
-                    ? 'bg-[#173F36] text-white shadow-sm ring-1 ring-[#173F36] font-bold'
-                    : 'text-slate-600 hover:bg-white/80'
-                }`}
+                type="button"
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[option]}`} />
-                {option.charAt(0).toUpperCase() + option.slice(1)}
+                <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[option]}`} />
+                {t(STATUS_KEY[option])}
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className='mb-3'>
+      <div className="mb-3">
         <label
-          htmlFor='correction-reason'
-          className='block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1'
+          className="mb-1 block text-[11px] font-bold tracking-wider text-slate-700 uppercase"
+          htmlFor="correction-reason"
         >
-          Alasan Koreksi Presensi
+          {t('correction_reason')}
         </label>
         <select
-          id='correction-reason'
-          value={props.reason}
+          className="w-full cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-[#173F36]/40 focus:outline-none"
+          id="correction-reason"
           onChange={(event) => {
             props.onReasonChange(event.target.value);
           }}
-          className='w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#173F36]/40 cursor-pointer'
+          value={props.reason}
         >
-          {CORRECTION_REASONS.map((reason) => (
-            <option key={reason}>{reason}</option>
+          {CORRECTION_REASONS.map((reasonKey) => (
+            <option key={reasonKey} value={t(reasonKey)}>
+              {t(reasonKey)}
+            </option>
           ))}
         </select>
       </div>
 
-      <div className='mb-3'>
-        <div className='flex items-center justify-between mb-1'>
+      <div className="mb-3">
+        <div className="mb-1 flex items-center justify-between">
           <label
-            htmlFor='correction-notes'
-            className='text-[11px] font-bold text-slate-700 uppercase tracking-wider'
+            className="text-[11px] font-bold tracking-wider text-slate-700 uppercase"
+            htmlFor="correction-notes"
           >
-            Catatan / Keterangan
+            {t('correction_notes')}
           </label>
-          <span className='text-[10px] text-slate-400'>Opsional</span>
+          <span className="text-[10px] text-slate-400">{t('correction_notes_optional')}</span>
         </div>
         <textarea
-          id='correction-notes'
-          rows={2}
-          value={props.notes}
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2 text-xs leading-relaxed font-normal text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#173F36]/40 focus:outline-none"
+          id="correction-notes"
           onChange={(event) => {
             props.onNotesChange(event.target.value);
           }}
-          className='w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#173F36]/40 leading-relaxed font-normal'
-          placeholder='Tambahkan keterangan koreksi...'
+          placeholder={t('correction_notes_placeholder')}
+          rows={2}
+          value={props.notes}
         />
       </div>
 
-      <div className='flex items-center justify-end gap-2 pt-2 border-t border-slate-100'>
+      <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
         <button
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-xs transition hover:bg-slate-50 hover:text-slate-800"
           onClick={props.onCancel}
-          type='button'
-          className='px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-xs'
+          type="button"
         >
-          Batal
+          {t('correction_cancel')}
         </button>
         <button
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#173F36] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#12322b] disabled:cursor-not-allowed disabled:opacity-60"
           disabled={props.saving}
           onClick={props.onSave}
-          type='button'
-          className='px-3.5 py-1.5 text-xs font-semibold text-white bg-[#173F36] hover:bg-[#12322b] rounded-lg shadow-sm transition inline-flex items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-60'
+          type="button"
         >
-          {props.saving ? 'Menyimpan...' : 'Simpan Koreksi'}
+          {props.saving ? t('correction_saving') : t('correction_save')}
         </button>
       </div>
     </div>
@@ -300,99 +348,102 @@ export function PresensiRecapCalendarModal(props: {
   savingCorrection: boolean;
   onVerify: () => void;
 }) {
+  const t = useTranslations('PresensiHistoriPage');
   const { student } = props;
-  const initials = student.student_name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = initialsOf(student.student_name);
+  const monthLabel = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(
+    new Date(props.year, props.month - 1, 1),
+  );
+  const needsAttention = student.total_alpa > 1;
 
   return (
-    <div className='fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto'>
-      <div className='w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-8 relative'>
-        <header className='bg-[#173F36] text-white px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4'>
-          <div className='flex items-center gap-3.5'>
-            <div className='w-12 h-12 rounded-full bg-[#E57373] text-white flex items-center justify-center font-bold text-lg shadow-inner flex-shrink-0'>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs">
+      <div className="relative my-8 flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+        <header className="flex flex-col justify-between gap-4 bg-[#173F36] px-6 py-4 text-white md:flex-row md:items-center">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E57373] text-lg font-bold text-white shadow-inner">
               {initials}
             </div>
             <div>
-              <div className='flex items-center gap-2.5 flex-wrap'>
-                <h2 className='text-xl font-bold tracking-tight text-white leading-tight'>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-xl leading-tight font-bold tracking-tight text-white">
                   {student.student_name}
                 </h2>
-                <span className='inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-400 text-amber-950'>
-                  {student.total_alpa > 1 ? 'Perlu Perhatian' : 'Normal'}
+                <span className="inline-flex items-center rounded bg-amber-400 px-2 py-0.5 text-xs font-semibold text-amber-950">
+                  {needsAttention ? t('badge_attention') : t('badge_normal')}
                 </span>
               </div>
-              <p className='text-xs text-slate-300 mt-1 flex items-center gap-2'>
+              <p className="mt-1 flex items-center gap-2 text-xs text-slate-300">
                 <span>
-                  ID Siswa: <strong className='text-white font-medium'>{student.student_id}</strong>
+                  {t('modal_student_id')}:{' '}
+                  <strong className="font-medium text-white">{student.student_id}</strong>
                 </span>
                 <span>•</span>
-                <span>Kelas {student.class_name}</span>
+                <span>{t('modal_class', { name: student.class_name })}</span>
                 <span>•</span>
-                <span className='bg-[#245248] text-white px-2 py-0.5 rounded text-[11px] font-medium'>
-                  Bulan {props.month} • {props.year}
+                <span className="rounded bg-[#245248] px-2 py-0.5 text-[11px] font-medium text-white">
+                  {t('modal_period', { month: monthLabel, year: props.year })}
                 </span>
               </p>
             </div>
           </div>
-          <div className='flex items-center gap-2 flex-wrap sm:flex-nowrap'>
-            <div className='flex items-center gap-1.5 bg-[#102d27] p-1.5 rounded-lg border border-[#23584c]'>
-              <span className='px-2 py-1 bg-white text-slate-800 text-xs font-semibold rounded shadow-sm'>
-                Hadir: {student.total_hadir}
+          <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+            <div className="flex items-center gap-1.5 rounded-lg border border-[#23584c] bg-[#102d27] p-1.5">
+              <span className="rounded bg-white px-2 py-1 text-xs font-semibold text-slate-800 shadow-sm">
+                {t('legend_hadir')}: {student.total_hadir}
               </span>
-              <span className='px-2 py-1 bg-sky-200 text-sky-900 text-xs font-semibold rounded shadow-sm'>
-                Izin: {student.total_izin}
+              <span className="rounded bg-sky-200 px-2 py-1 text-xs font-semibold text-sky-900 shadow-sm">
+                {t('legend_izin')}: {student.total_izin}
               </span>
-              <span className='px-2 py-1 bg-yellow-200 text-yellow-900 text-xs font-semibold rounded shadow-sm'>
-                Sakit: {student.total_sakit}
+              <span className="rounded bg-yellow-200 px-2 py-1 text-xs font-semibold text-yellow-900 shadow-sm">
+                {t('legend_sakit')}: {student.total_sakit}
               </span>
-              <span className='px-2 py-1 bg-rose-300 text-rose-950 text-xs font-semibold rounded shadow-sm'>
-                Alpa: {student.total_alpa}
+              <span className="rounded bg-rose-300 px-2 py-1 text-xs font-semibold text-rose-950 shadow-sm">
+                {t('legend_alpa')}: {student.total_alpa}
               </span>
             </div>
             <button
+              aria-label={t('modal_close')}
+              className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg bg-[#245248] text-slate-200 transition-colors hover:bg-[#2c6357] hover:text-white"
               onClick={props.onClose}
-              aria-label='Tutup Dialog'
-              className='w-9 h-9 rounded-lg bg-[#245248] hover:bg-[#2c6357] text-slate-200 hover:text-white flex items-center justify-center transition-colors ml-1'
-              type='button'
+              type="button"
             >
-              <span className='material-symbols-outlined text-[20px]'>close</span>
+              <span className="material-symbols-outlined text-[20px]">close</span>
             </button>
           </div>
         </header>
 
-        <main className='p-6 bg-slate-50/50 max-h-[60vh] overflow-y-auto relative'>
+        <main className="relative max-h-[60vh] overflow-y-auto bg-slate-50/50 p-6">
           {props.isLoadingDaily ? (
-            <div className='py-12 text-center text-slate-500 text-sm'>
-              Memuat kalender harian siswa...
-            </div>
+            <div className="py-12 text-center text-sm text-slate-500">{t('modal_loading')}</div>
           ) : (
             <div>
-              <div className='mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs text-emerald-900'>
-                <span>
-                  Klik tanggal manapun di kalender di bawah untuk membuka popup koreksi presensi
-                  harian (Sabtu &amp; Minggu otomatis libur).
+              <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                <span>{t('modal_hint')}</span>
+                <span className="font-semibold">
+                  {t('modal_recorded_days', { count: props.dailyData.length })}
                 </span>
-                <span className='font-semibold'>{props.dailyData.length} catatan hari aktif</span>
               </div>
 
-              <div className='grid grid-cols-7 gap-2 mb-2 text-center'>
-                {DAY_LABELS.map((label) => (
-                  <div key={label} className='text-[11px] font-bold text-slate-600 uppercase py-1'>
-                    {label}
+              <div className="mb-2 grid grid-cols-7 gap-2 text-center">
+                {WEEKDAY_KEYS.map((labelKey) => (
+                  <div
+                    className="py-1 text-[11px] font-bold text-slate-600 uppercase"
+                    key={labelKey}
+                  >
+                    {t(labelKey)}
                   </div>
                 ))}
               </div>
 
-              <div className='grid grid-cols-7 gap-2.5'>
+              <div className="grid grid-cols-7 gap-2.5">
                 {buildMonthCells({
-                  year: props.year,
-                  month: props.month,
                   dailyData: props.dailyData,
+                  month: props.month,
                   onPickDay: props.onPickDay,
+                  statusLabel: (status) => t(STATUS_KEY[status]),
+                  weekendLabel: t('label_weekend'),
+                  year: props.year,
                 })}
               </div>
             </div>
@@ -401,44 +452,46 @@ export function PresensiRecapCalendarModal(props: {
           {props.editing !== null && (
             <CorrectionPopover
               dateLabel={props.editing.dateStr}
-              student={student}
-              originStatus={props.editing.status}
-              status={props.status}
-              reason={props.reason}
               notes={props.notes}
-              onStatusChange={props.onStatusChange}
-              onReasonChange={props.onReasonChange}
-              onNotesChange={props.onNotesChange}
               onCancel={props.onCancelCorrection}
+              onNotesChange={props.onNotesChange}
+              onReasonChange={props.onReasonChange}
               onSave={props.onSaveCorrection}
+              onStatusChange={props.onStatusChange}
+              originStatus={props.editing.status}
+              reason={props.reason}
               saving={props.savingCorrection}
+              status={props.status}
+              student={student}
             />
           )}
         </main>
 
-        <footer className='px-6 py-4 bg-white border-t border-slate-200 flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-3 text-xs text-slate-600'>
-            <span className='font-semibold text-slate-800'>Status Rekap:</span>
-            <span className='px-2 py-1 bg-slate-100 rounded-md font-mono font-medium'>
-              {student.status_kunci}
+        <footer className="flex items-center justify-between gap-4 border-t border-slate-200 bg-white px-6 py-4">
+          <div className="flex items-center gap-3 text-xs text-slate-600">
+            <span className="font-semibold text-slate-800">{t('modal_recap_status')}:</span>
+            <span className="rounded-md bg-slate-100 px-2 py-1 font-mono font-medium">
+              {student.status_kunci === 'dikunci'
+                ? t('detail_status_locked')
+                : t('detail_status_draft')}
             </span>
           </div>
-          <div className='flex items-center gap-2'>
+          <div className="flex items-center gap-2">
             {student.status_kunci !== 'dikunci' && (
               <button
+                className="rounded-lg bg-[#173F36] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#12322b]"
                 onClick={props.onVerify}
-                className='px-4 py-2 text-xs font-semibold text-white bg-[#173F36] hover:bg-[#12322b] rounded-lg transition shadow-sm'
-                type='button'
+                type="button"
               >
-                Verifikasi &amp; Kunci Rekap
+                {t('modal_verify')}
               </button>
             )}
             <button
+              className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-200"
               onClick={props.onClose}
-              className='px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition shadow-sm'
-              type='button'
+              type="button"
             >
-              Tutup
+              {t('modal_close_action')}
             </button>
           </div>
         </footer>
