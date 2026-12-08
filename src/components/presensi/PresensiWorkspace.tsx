@@ -11,10 +11,8 @@ import { isUnauthorized, presensiErrorKey } from '@/components/presensi/presensi
 import { PresensiMetricGrid } from '@/components/presensi/PresensiMetricGrid';
 import { PresensiNotice } from '@/components/presensi/PresensiNotice';
 import {
-  daysInMonth,
   periodDateValue,
   periodSelectionForDate,
-  semesterCalendarYear,
   semesterMonths,
 } from '@/components/presensi/PresensiPeriodFilter';
 import type { PresensiSemester } from '@/components/presensi/PresensiPeriodFilter';
@@ -185,7 +183,6 @@ export function PresensiWorkspace() {
   const [month, setMonth] = useState(() => Number(format(new Date(), 'M')));
   const [day, setDay] = useState(() => Number(format(new Date(), 'd')));
   const tanggal = periodDateValue(academicYear, semester, month, day);
-  const periodYear = semesterCalendarYear(academicYear, semester);
   const [overrides, setOverrides] = useState<Record<string, Exclude<PresensiStatus, 'none'>>>({});
   const [activeFilter, setActiveFilter] = useState<PresensiFilter>('all');
   const [sortOption, setSortOption] = useState<PresensiSortOption>('nomor');
@@ -355,20 +352,14 @@ export function PresensiWorkspace() {
     resetSessionSelection();
   };
 
-  const handleMonthChange = (nextMonth: number) => {
-    setMonth(nextMonth);
-    // Clamp the day so switching to a shorter month never points past its end.
-    setDay((current) => Math.min(current, daysInMonth(periodYear, nextMonth)));
+  const handleDateSelect = (date: Date) => {
+    setMonth(date.getMonth() + 1);
+    setDay(date.getDate());
     resetSessionSelection();
   };
 
   const handleAcademicYearChange = (nextYear: number) => {
     setAcademicYear(nextYear);
-    resetSessionSelection();
-  };
-
-  const handleDayChange = (nextDay: number) => {
-    setDay(nextDay);
     resetSessionSelection();
   };
 
@@ -514,9 +505,8 @@ export function PresensiWorkspace() {
           month={month}
           isToday={isToday}
           onAcademicYearChange={handleAcademicYearChange}
-          onDayChange={handleDayChange}
+          onDateSelect={handleDateSelect}
           onMarkRemainingPresent={handleMarkRemainingPresent}
-          onMonthChange={handleMonthChange}
           onResetToToday={handleResetToToday}
           onSemesterChange={handleSemesterChange}
           progressPercent={progressPercent}

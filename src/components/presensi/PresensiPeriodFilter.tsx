@@ -1,21 +1,10 @@
 'use client';
 
+import { format } from 'date-fns';
+import { id as idLocale } from 'date-fns/locale';
 import { useTranslations } from 'next-intl';
-
-const MONTHS = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-] as const;
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const GANJIL_MONTHS = [7, 8, 9, 10, 11, 12] as const;
 const GENAP_MONTHS = [1, 2, 3, 4, 5, 6] as const;
@@ -114,6 +103,18 @@ export function periodSelectionForDate(today: Date = new Date()): PresensiPeriod
 }
 
 /**
+ * Build a matcher that greys out the days outside the chosen semester.
+ *
+ * @param semester - Semester whose months stay selectable.
+ * @returns Predicate returning true for days that must be disabled.
+ */
+export function isOutsideSemester(semester: PresensiSemester) {
+  const allowed = semesterMonths(semester);
+
+  return (date: Date) => !allowed.includes(date.getMonth() + 1);
+}
+
+/**
  * Period picker: academic year, semester, month, and day, replacing the raw date input.
  *
  * @param props - Current selection and the change handlers.
@@ -128,13 +129,11 @@ export function PresensiPeriodFilter(props: {
   isToday?: boolean;
   onAcademicYearChange: (year: number) => void;
   onSemesterChange: (semester: PresensiSemester) => void;
-  onMonthChange: (month: number) => void;
-  onDayChange: (day: number) => void;
+  onDateSelect: (date: Date) => void;
   onResetToToday: () => void;
 }) {
   const t = useTranslations('PresensiPage');
   const year = semesterCalendarYear(props.academicYear, props.semester);
-  const monthDays = daysInMonth(year, props.month);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -182,57 +181,54 @@ export function PresensiPeriodFilter(props: {
         </button>
       </div>
 
-      <label className="inline-flex items-center gap-1.5">
-        <span className="sr-only">{t('filter_month_label')}</span>
-        <select
-          className="rounded-lg border border-border-control bg-surface px-2 py-1 font-label-md text-label-md text-on-surface focus:border-pine-deep focus:ring-1 focus:ring-pine-deep focus:outline-none"
-          onChange={(event) => {
-            props.onMonthChange(Number(event.target.value));
-          }}
-          value={props.month}
+      <Popover>
+        <PopoverTrigger
+          className="inline-flex items-center gap-2 rounded-lg border border-border-control bg-surface px-3 py-1.5 font-label-md text-label-md text-on-surface transition-colors hover:border-pine-deep hover:bg-surface-container data-[popup-open]:border-pine-deep data-[popup-open]:ring-1 data-[popup-open]:ring-pine-deep"
+          aria-label={t('filter_date_picker_label')}
         >
-          {semesterMonths(props.semester).map((month) => (
-            <option key={month} value={month}>
-              {MONTHS[month - 1]}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="inline-flex items-center gap-1.5">
-        <span className="sr-only">{t('filter_day_label')}</span>
-        <span className="material-symbols-outlined text-[18px] text-text-muted">
-          calendar_today
-        </span>
-        <select
-          className="rounded-lg border border-border-control bg-surface px-2 py-1 font-label-md text-label-md text-on-surface focus:border-pine-deep focus:ring-1 focus:ring-pine-deep focus:outline-none"
-          onChange={(event) => {
-            props.onDayChange(Number(event.target.value));
-          }}
-          value={props.day}
-        >
-          {Array.from({ length: monthDays }, (_, index) => index + 1).map((day) => (
-            <option key={day} value={day}>
-              {day}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <button
-        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 font-label-md text-label-md transition-colors ${
-          props.isToday === true
-            ? 'border-border-control bg-canvas-base text-text-muted'
-            : 'border-pine-deep bg-surface text-pine-deep hover:bg-surface-container'
-        }`}
-        disabled={props.isToday === true}
-        onClick={props.onResetToToday}
-        title={t('filter_reset_today_hint')}
-        type="button"
-      >
-        <span className="material-symbols-outlined text-[16px]">today</span>
-        <span>{t('filter_reset_today')}</span>
-      </button>
+          <span className="material-symbols-outlined text-[18px] text-pine-deep">
+            calendar_month
+          </span>
+          <span className="font-semibold">
+            {format(new Date(year, props.month - 1, props.day), 'd MMM yyyy', {
+              locale: idLocale,
+            })}
+          </span>
+          <span className="material-symbols-outlined text-[18px] text-text-muted">expand_more</span>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto p-0">
+          <Calendar
+            mode="single"
+            required
+            selected={new Date(year, props.month - 1, props.day)}
+            defaultMonth={new Date(year, props.month - 1, 1)}
+            locale={idLocale}
+            weekStartsOn={1}
+            disabled={isOutsideSemester(props.semester)}
+            onSelect={(date) => {
+              props.onDateSelect(date);
+            }}
+            className="[--cell-size:--spacing(9)]"
+          />
+          <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-3 py-2">
+            <span className="font-caption text-caption text-text-muted">
+              {t('filter_date_hint', {
+                semester: t(
+                  props.semester === 'ganjil' ? 'filter_semester_ganjil' : 'filter_semester_genap',
+                ),
+              })}
+            </span>
+            <button
+              className="rounded-md px-2 py-1 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-surface-container disabled:pointer-events-none disabled:opacity-40"
+              disabled={props.isToday === true}
+              onClick={props.onResetToToday}
+              type="button"
+            >
+              {t('filter_reset_today')}
+            </button>
+          </div>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }
