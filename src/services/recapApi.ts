@@ -11,6 +11,8 @@ import type {
   StudentDailyAttendance,
   StudentDailyStatus,
   StudentRecap,
+  SyncStudentRecapsResult,
+  TeacherAttendanceSession,
 } from '@/types/recap';
 
 /**
@@ -80,6 +82,43 @@ export async function generateStudentRecaps(bulan: number, tahun: number): Promi
     body: JSON.stringify({ bulan, tahun }),
     method: 'POST',
   });
+
+  return envelope.data ?? [];
+}
+
+/**
+ * Synchronize all periods that have teacher-recorded student attendance into TU recaps.
+ * Calls POST /v1/recaps/students/sync.
+ *
+ * @returns Sync summary containing synced row count and available periods.
+ * @throws {PresensiApiError} When the backend call fails.
+ */
+export async function syncStudentRecaps(): Promise<SyncStudentRecapsResult> {
+  const envelope = await recapRequest<SyncStudentRecapsResult>('v1/recaps/students/sync', {
+    method: 'POST',
+  });
+
+  return requireData(envelope);
+}
+
+/**
+ * Fetch teacher-recorded attendance sessions for TU monitoring and recap navigation.
+ * Calls GET /v1/recaps/students/sources.
+ *
+ * @param bulan - Optional month filter (1-12).
+ * @param tahun - Optional 4-digit year filter.
+ * @returns Attendance sessions recorded by teachers.
+ * @throws {PresensiApiError} When the backend call fails.
+ */
+export async function listTeacherAttendanceSessions(
+  bulan?: number,
+  tahun?: number,
+): Promise<TeacherAttendanceSession[]> {
+  const query =
+    bulan !== undefined && tahun !== undefined ? `?bulan=${bulan}&tahun=${tahun}` : '';
+  const envelope = await recapRequest<TeacherAttendanceSession[]>(
+    `v1/recaps/students/sources${query}`,
+  );
 
   return envelope.data ?? [];
 }

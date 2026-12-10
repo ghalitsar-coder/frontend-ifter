@@ -61,3 +61,32 @@ export type ClassRecapSummary = {
   total_alpa: number;
   persentase_hadir: number;
 };
+
+type SyncedRecapPeriod = {
+  bulan: number;
+  tahun: number;
+  student_count: number;
+};
+
+export type SyncStudentRecapsResult = {
+  total_synced: number;
+  synced_periods: SyncedRecapPeriod[];
+};
+
+export type TeacherAttendanceSession = {
+  session_id: number;
+  tanggal: string;
+  bulan: number;
+  tahun: number;
+  class_id: number;
+  class_name: string;
+  teacher_id: number;
+  teacher_name: string;
+  subject_name: string;
+  total_recorded: number;
+  total_hadir: number;
+  total_sakit: number;
+  total_izin: number;
+  total_alpa: number;
+  is_locked: boolean;
+};

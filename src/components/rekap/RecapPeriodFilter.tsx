@@ -1,3 +1,5 @@
+import { MaterialIcon } from '@/components/landing/MaterialIcon';
+
 const MONTHS = [
   { value: 1, label: 'Januari' },
   { value: 2, label: 'Februari' },
@@ -27,14 +29,18 @@ type RecapPeriodFilterProps = {
   filterYearLabel: string;
   filterSearchLabel: string;
   btnGenerateLabel: string;
+  btnSyncLabel?: string;
   generateDisabled?: boolean;
   showGenerate?: boolean;
   generatingLabel: string;
+  syncing?: boolean;
+  syncingLabel?: string;
   onBulanChange: (bulan: number) => void;
   onTahunChange: (tahun: number) => void;
   onClassChange: (classId: number | 'all') => void;
   onClassSearchChange: (search: string) => void;
   onGenerate: () => void;
+  onSync?: () => void;
 };
 
 /**
@@ -122,9 +128,20 @@ export function RecapPeriodFilter(props: RecapPeriodFilterProps) {
 
       {(props.showGenerate ?? true) && (
         <div className="flex flex-wrap items-center gap-2 print:hidden">
+          {props.onSync && props.btnSyncLabel ? (
+            <button
+              type="button"
+              disabled={props.syncing || props.generating || props.generateDisabled}
+              className="inline-flex items-center gap-2 rounded-xl bg-pine-deep px-4 py-2.5 text-sm font-semibold text-amber-gold shadow-sm transition hover:bg-pine-hover disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={props.onSync}
+            >
+              <MaterialIcon className="text-[18px]" name="sync" />
+              {props.syncing ? (props.syncingLabel ?? props.btnSyncLabel) : props.btnSyncLabel}
+            </button>
+          ) : null}
           <button
             type="button"
-            disabled={props.generating || props.generateDisabled}
+            disabled={props.generating || props.syncing || props.generateDisabled}
             className="rounded-xl bg-amber-gold px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-sm transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
             onClick={props.onGenerate}
           >

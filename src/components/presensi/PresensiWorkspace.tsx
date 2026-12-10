@@ -255,6 +255,8 @@ export function PresensiWorkspace() {
     onSuccess: () => {
       setOverrides({});
       void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ['recaps'] });
+      void queryClient.invalidateQueries({ queryKey: [...AUTH_QUERY_KEY, 'student-recaps'] });
       presentToast(t('toast_draft_title'), t('toast_draft_description'));
     },
   });
