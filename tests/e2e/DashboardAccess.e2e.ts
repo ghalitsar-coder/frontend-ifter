@@ -79,6 +79,11 @@ test('keeps TU out of daily attendance and retains recap write controls', async 
     route.fulfill({ json: { data: [] } }),
   );
   await page.goto('/dashboard');
+  const sidebar = page.locator('#app-sidebar');
+  await expect(sidebar.getByRole('link', { name: 'Rekap Absensi Siswa' })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: /Master Siswa|Master Guru/u })).toHaveCount(0);
+  await expect(sidebar.getByRole('link', { name: 'Cetak Buku Induk Siswa' })).toHaveCount(0);
+  await expect(sidebar.locator('a[href*="/dashboard/surat"]')).toBeVisible();
   await expect(page.locator('#app-sidebar a[href*="/dashboard/presensi"]')).toHaveCount(0);
   await page.goto('/dashboard/presensi?role=guru');
   await expect(page).toHaveURL(/\/dashboard$/u);

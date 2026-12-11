@@ -262,8 +262,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
       {
         title: 'Master & Dapodik',
         items: [
-          { icon: 'badge', label: 'Master Siswa & NISN', arrow: true },
-          { icon: 'badge', label: 'Master Guru & Pegawai' },
           {
             icon: 'upload_file',
             label: 'Import Excel Massal',
@@ -274,7 +272,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
       {
         title: 'Dokumen & Arsip Cetak',
         items: [
-          { icon: 'print', label: 'Cetak Buku Induk Siswa' },
           { icon: 'description', label: '', labelKey: 'nav_letter_submission', href: '/dashboard/surat' },
         ],
       },
