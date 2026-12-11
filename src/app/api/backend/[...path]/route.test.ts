@@ -98,4 +98,34 @@ describe('Backend proxy', () => {
     expect(response.status).toBe(429);
     expect(response.headers.get('Retry-After')).toBe('22');
   });
+
+  it('forwards the admin master data overview through the authenticated proxy', async () => {
+    vi.mocked(readBackendToken).mockResolvedValue('test-session');
+    const fetchBackend = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ data: { classes: [] } }));
+    vi.stubGlobal('fetch', fetchBackend);
+    const response = await call('GET', ['v1', 'master-data']);
+    expect(response.status).toBe(200);
+    expect(String(fetchBackend.mock.calls[0]?.[0])).toBe(
+      [Env.API_BASE_URL, 'v1/master-data'].join('/'),
+    );
+  });
+
+  it('permits only POST on a numeric staff password reset route', async () => {
+    vi.mocked(readBackendToken).mockResolvedValue('test-session');
+    const fetchBackend = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ data: { id: 18, auth_version: 5 } }));
+    vi.stubGlobal('fetch', fetchBackend);
+    const path = ['v1', 'master-data', 'staff', '18', 'password-reset'];
+    const denied = await call('GET', path);
+    expect(denied.status).toBe(405);
+    const malformed = await call('POST', ['v1', 'master-data', 'staff', '18x', 'password-reset']);
+    expect(malformed.status).toBe(404);
+    expect(fetchBackend).not.toHaveBeenCalled();
+    const accepted = await call('POST', path);
+    expect(accepted.status).toBe(200);
+    expect(fetchBackend).toHaveBeenCalledOnce();
+  });
 });

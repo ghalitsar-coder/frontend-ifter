@@ -60,7 +60,7 @@ test.describe('Mobile login over the local network', () => {
       name: 'administrator',
       tab: 'Admin / Staf Sekolah',
       roles: ['admin'],
-      destination: '/dashboard/presensi',
+      destination: '/dashboard/master-data',
       queryRole: null,
       sidebarLink: 'Dashboard Utama',
     },

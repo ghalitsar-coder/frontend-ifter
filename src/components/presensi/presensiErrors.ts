@@ -5,6 +5,7 @@ const ERROR_KEYS = {
   attendance_conflict: 'error_attendance_conflict',
   date_outside_period: 'error_date_outside_period',
   empty_attendances: 'error_empty_attendances',
+  empty_attendance_roster: 'error_empty_roster',
   forbidden: 'error_forbidden',
   incomplete_attendance: 'error_incomplete_attendance',
   internal_error: 'error_generic',

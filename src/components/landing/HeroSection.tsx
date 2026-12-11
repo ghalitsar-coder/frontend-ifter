@@ -47,7 +47,11 @@ const dailyStats = [
   { label: 'Poin Tercatat', value: '2 Kasus', valueClassName: 'text-error' },
 ];
 
-export const HeroSection = () => (
+export const HeroSection = (props: {
+  schoolName: string;
+  signInLabel: string;
+  featuresLabel: string;
+}) => (
   <section className="relative w-full overflow-hidden bg-surface px-margin pt-space-xl pb-space-3xl">
     <div className="pointer-events-none absolute -top-24 left-1/2 h-[360px] w-[720px] -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
     <div className="pointer-events-none absolute top-1/3 -right-24 h-[420px] w-[420px] rounded-full bg-secondary-container/20 blur-3xl" />
@@ -56,7 +60,7 @@ export const HeroSection = () => (
       <div className="mb-space-lg inline-flex items-center gap-space-xs rounded-full bg-pine-light px-space-md py-1.5 text-primary shadow-sm">
         <MaterialIcon name="bolt" className="fill-1 text-[16px] text-amber-gold" />
         <span className="font-eyebrow text-eyebrow tracking-widest text-primary uppercase">
-          ATTENDLY UNTUK SEKOLAH MODERN • EKOSISTEM PRESENSI TERINTEGRASI
+          {props.schoolName}
         </span>
       </div>
 
@@ -75,26 +79,18 @@ export const HeroSection = () => (
       <div className="mt-space-xl flex w-full flex-col items-center gap-space-md sm:w-auto sm:flex-row">
         <Link
           className="inline-flex h-12 w-full items-center justify-center gap-space-sm rounded-xl bg-pine-deep px-space-xl font-label-md text-label-md text-on-primary shadow-lg transition-all hover:bg-pine-hover hover:shadow-xl focus-visible:ring-2 focus-visible:ring-pine-deep focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] sm:w-auto"
-          href="/pendaftaran"
+          href="/sign-in"
         >
-          <span>Mulai Uji Coba Gratis 30 Hari</span>
+          <span>{props.signInLabel}</span>
           <MaterialIcon name="arrow_forward" className="text-[18px]" />
         </Link>
         <a
           className="inline-flex h-12 w-full items-center justify-center gap-space-xs rounded-xl bg-surface-card px-space-lg font-label-md text-label-md text-text-primary shadow-sm transition-all hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-pine-deep focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] sm:w-auto"
-          href="#demo"
+          href="#fitur"
         >
-          <MaterialIcon name="play_circle" className="text-[18px] text-primary" />
-          <span>Jadwalkan Demo Langsung</span>
+          <MaterialIcon name="list_alt" className="text-[18px] text-primary" />
+          <span>{props.featuresLabel}</span>
         </a>
-      </div>
-
-      <div className="mt-space-sm flex items-center gap-space-sm text-text-muted">
-        <MaterialIcon name="check" className="text-[15px] text-primary" />
-        <span className="font-caption text-caption">Tanpa kartu kredit</span>
-        <span className="text-outline-variant">•</span>
-        <MaterialIcon name="speed" className="text-[15px] text-primary" />
-        <span className="font-caption text-caption">Siap aktif dalam 5 menit</span>
       </div>
 
       <div className="relative mt-space-2xl w-full overflow-hidden rounded-3xl border-4 border-surface-card shadow-2xl">

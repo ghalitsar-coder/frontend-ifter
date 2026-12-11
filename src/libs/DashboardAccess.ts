@@ -8,7 +8,12 @@ const RECAP_MANAGERS = ['admin', 'tu'];
 const RESTRICTED_PAGES = new Map<string, readonly string[]>([
   ['absen', ['admin', 'guru', 'kesiswaan']],
   ['kedisiplinan', ['kesiswaan']],
-  ['presensi', ['admin', 'guru', 'tu']],
+  ['surat', ['tu','guru']],
+  ['status-staf', ['tu']],
+  ['riwayat-presensi', ['guru']],
+  ['audit-log', ['admin']],
+  ['master-data', ['admin']],
+  ['presensi', ['guru']],
   ['qr', ['tu']],
   ['rekap', [...RECAP_MANAGERS, 'kepala_sekolah', 'kepsek']],
 ]);
@@ -16,6 +21,8 @@ const RESTRICTED_PAGES = new Map<string, readonly string[]>([
 type DecodedToken = {
   expired: boolean;
   roles: string[];
+  schoolId?: number;
+  accountId?: string;
 };
 
 /**
@@ -41,12 +48,18 @@ export function decodeBackendToken(token?: string): DecodedToken | null {
       return null;
     }
 
+    const schoolId = 'school_id' in claims ? claims.school_id : undefined;
     return {
+      ...('sub' in claims && typeof claims.sub === 'string' ? { accountId: claims.sub } : {}),
       expired: 'exp' in claims && typeof claims.exp === 'number' && claims.exp * 1000 <= Date.now(),
       roles:
         'roles' in claims && Array.isArray(claims.roles)
           ? claims.roles.filter((r): r is string => typeof r === 'string')
           : [],
+      schoolId:
+        typeof schoolId === 'number' && Number.isSafeInteger(schoolId) && schoolId > 0
+          ? schoolId
+          : undefined,
     };
   } catch {
     return null;
@@ -103,7 +116,7 @@ export function dashboardRoleForRoles(roles: string[]) {
 export function dashboardHrefForRoles(roles: string[]): string {
   const role = dashboardRoleForRoles(roles);
   const destinations = {
-    admin: '/dashboard/presensi',
+    admin: '/dashboard/master-data',
     guru: '/dashboard/presensi?role=guru',
     kepsek: '/dashboard?role=kepsek',
     kesiswaan: '/dashboard/kedisiplinan?role=kesiswaan',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canManageRecaps, decodeBackendToken, isAllowedPage } from './DashboardAccess';
+import { canManageRecaps, dashboardHrefForRoles, decodeBackendToken, isAllowedPage } from './DashboardAccess';
 
 function encodeSegment(value: unknown): string {
   return btoa(JSON.stringify(value)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -12,10 +12,22 @@ function makeToken(claims: Record<string, unknown>): string {
 const HOUR_MS = 3_600_000;
 
 describe(decodeBackendToken, () => {
-  it('reads roles and liveness from the JWT payload', () => {
-    const token = makeToken({ exp: Math.floor((Date.now() + HOUR_MS) / 1000), roles: ['guru'] });
+  it('reads school, roles and liveness from the JWT payload', () => {
+    const token = makeToken({
+      exp: Math.floor((Date.now() + HOUR_MS) / 1000),
+      roles: ['guru'],
+      school_id: 23,
+    });
 
-    expect(decodeBackendToken(token)).toStrictEqual({ expired: false, roles: ['guru'] });
+    expect(decodeBackendToken(token)).toStrictEqual({
+      expired: false,
+      roles: ['guru'],
+      schoolId: 23,
+    });
+  });
+
+  it.each([null, '23', 0, 1.5, -1])('ignores invalid school IDs (%s)', (schoolId) => {
+    expect(decodeBackendToken(makeToken({ school_id: schoolId }))?.schoolId).toBeUndefined();
   });
 
   it('marks a past exp as expired', () => {
@@ -65,8 +77,9 @@ describe(isAllowedPage, () => {
     expect(isAllowedPage(['kesiswaan'], 'kedisiplinan')).toBeTruthy();
   });
 
-  it('admits TU to daily attendance', () => {
-    expect(isAllowedPage(['tu'], 'presensi')).toBeTruthy();
+  it.each(['admin', 'tu'])('reserves daily attendance for teachers and keeps recaps open for %s', (role) => {
+    expect(isAllowedPage([role], 'presensi')).toBeFalsy();
+    expect(isAllowedPage([role], 'rekap')).toBeTruthy();
   });
 
   it.each(['guru', 'admin', 'school_admin', 'kepsek', 'tu'])(
@@ -77,8 +90,8 @@ describe(isAllowedPage, () => {
   );
 
   it('matches the backend administrator role exactly', () => {
-    expect(isAllowedPage(['admin'], 'presensi')).toBeTruthy();
-    expect(isAllowedPage(['school_admin'], 'presensi')).toBeFalsy();
+    expect(isAllowedPage(['admin'], 'master-data')).toBeTruthy();
+    expect(isAllowedPage(['school_admin'], 'master-data')).toBeFalsy();
   });
 
   it('allows QR management only for accounts with the TU role', () => {
@@ -98,6 +111,12 @@ describe(isAllowedPage, () => {
   it('allows every signed-in role on unrestricted dashboard pages', () => {
     expect(isAllowedPage(['tu'], '')).toBeTruthy();
     expect(isAllowedPage(['kepsek'], 'segera')).toBeTruthy();
+  });
+});
+
+describe(dashboardHrefForRoles, () => {
+  it('starts administrators in Master Data', () => {
+    expect(dashboardHrefForRoles(['admin'])).toBe('/dashboard/master-data');
   });
 });
 

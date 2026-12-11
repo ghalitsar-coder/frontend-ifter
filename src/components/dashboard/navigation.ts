@@ -13,7 +13,16 @@ export type NavBadgeTone =
 export type NavItem = {
   icon: string;
   label: string;
-  labelKey?: 'nav_teacher_attendance' | 'nav_staff_attendance' | 'nav_student_daily_attendance';
+  labelKey?:
+    | 'nav_teacher_attendance'
+    | 'nav_staff_attendance'
+    | 'nav_student_daily_attendance'
+    | 'nav_master_data'
+    | 'nav_master_students'
+    | 'nav_master_staff'
+    | 'nav_letter_submission'
+    | 'nav_letter_review'
+    | 'nav_master_subjects';
   href?: string;
 
   badge?: { label: string; tone: NavBadgeTone; box?: boolean };
@@ -65,23 +74,43 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
           },
           {
             icon: 'pending_actions',
-            label: 'Koreksi & Audit Log',
-            badge: { label: '4 Pending', tone: 'sick' },
+            label: 'Audit Log',
+            href: '/dashboard/audit-log',
           },
         ],
       },
       {
         title: 'Master Data & Rombel',
         items: [
-          { icon: 'groups', label: 'Data Siswa & Rombel', arrow: true },
-          { icon: 'badge', label: 'Data Guru & PTK' },
-          { icon: 'assignment_ind', label: 'Jadwal Piket & Wali' },
+          {
+            icon: 'database',
+            label: '',
+            labelKey: 'nav_master_data',
+            href: '/dashboard/master-data',
+          },
+          {
+            icon: 'groups',
+            label: '',
+            labelKey: 'nav_master_students',
+            href: '/dashboard/master-data#classes',
+          },
+          {
+            icon: 'badge',
+            label: '',
+            labelKey: 'nav_master_staff',
+            href: '/dashboard/master-data#staff',
+          },
+          {
+            icon: 'assignment_ind',
+            label: '',
+            labelKey: 'nav_master_subjects',
+            href: '/dashboard/master-data#subjects',
+          },
         ],
       },
       {
         title: 'Presensi & Regulasi',
         items: [
-          { icon: 'fact_check', label: 'Presensi Harian & Rekap', href: '/dashboard/presensi' },
           { icon: 'summarize', label: 'Rekap Bulanan & Verifikasi', href: '/dashboard/rekap' },
           { icon: 'qr_code_scanner', label: 'Scan QR Kehadiran', href: '/dashboard/scan-qr' },
           {
@@ -104,23 +133,24 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
     workspace: 'Wali Kelas Portal',
     activeClassName: 'bg-amber-gold font-semibold text-pine-deep shadow-sm',
     activeIconClassName: '',
-    headerRole: 'Wali Kelas VIII A',
+    headerRole: 'Guru kelas',
     user: {
       initials: 'SW',
       name: 'Siti Wahyuni, S.Pd.',
-      meta: 'Wali Kelas VIII A • NIP 198205...',
+      meta: 'Guru kelas • NIP 198205...',
       avatarClassName: 'bg-status-present text-pine-deep',
     },
     sections: [
       {
         title: 'Aktivitas Mengajar',
         items: [
+          { icon: 'approval', label: '', labelKey: 'nav_letter_review', href: '/dashboard/surat' },
+          { icon: 'history', label: 'Riwayat Presensi Saya', href: '/dashboard/riwayat-presensi' },
           { icon: 'co_present', label: 'Dashboard Guru', href: '/dashboard?role=guru' },
           {
             icon: 'checklist_rtl',
             label: 'Presensi Kelas Binaan',
             href: '/dashboard/presensi',
-            badge: { label: '2 Belum', tone: 'pine' },
           },
           {
             icon: 'history',
@@ -135,7 +165,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
           {
             icon: 'group',
             label: 'Data Siswa Kelas Saya',
-            badge: { label: '32', tone: 'muted' },
           },
           { icon: 'summarize', label: 'Laporan Rapor & Absen' },
         ],
@@ -155,7 +184,7 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
     callout: {
       kind: 'mandate',
       title: 'Lingkup Mandat',
-      text: 'Hanya dapat mengubah absensi siswa kelas VIII A maksimal 2x24 jam sejak jam masuk.',
+      text: 'Guru dapat mencatat presensi siswa pada kelas yang ditugaskan oleh admin.',
     },
   },
   kepsek: {
@@ -223,16 +252,11 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
       {
         title: 'Layanan Administrasi',
         items: [
+          { icon: 'edit_calendar', label: 'Status Staf Manual', href: '/dashboard/status-staf' },
           { icon: 'receipt_long', label: 'Dashboard Layanan TU', href: '/dashboard?role=tu' },
           { icon: 'summarize', label: 'Rekap Absensi Siswa', href: '/dashboard/rekap' },
           { icon: 'qr_code_2', label: 'Presensi Guru dengan QR', href: '/dashboard/qr' },
           { icon: 'qr_code_scanner', label: 'Scan QR Kehadiran', href: '/dashboard/scan-qr' },
-          {
-            icon: 'fact_check',
-            label: '',
-            labelKey: 'nav_student_daily_attendance',
-            href: '/dashboard/presensi',
-          },
         ],
       },
       {
@@ -251,7 +275,7 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
         title: 'Dokumen & Arsip Cetak',
         items: [
           { icon: 'print', label: 'Cetak Buku Induk Siswa' },
-          { icon: 'description', label: 'Legalisir Surat Sakit' },
+          { icon: 'description', label: '', labelKey: 'nav_letter_submission', href: '/dashboard/surat' },
         ],
       },
     ],

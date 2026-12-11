@@ -9,7 +9,6 @@ const NAV_ITEMS = [
   { href: '/dashboard', labelKey: 'nav_dashboard' },
   { href: '/dashboard/presensi', labelKey: 'nav_classes' },
   { href: '/dashboard/segera?item=Rekap%20Kehadiran', labelKey: 'nav_recap' },
-  { href: '/pendaftaran', labelKey: 'nav_register' },
 ] as const;
 
 /**

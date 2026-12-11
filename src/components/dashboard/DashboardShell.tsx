@@ -32,10 +32,17 @@ const NavItemRow = (props: {
   onNavigate?: () => void;
 }) => {
   const t = useTranslations('StaffQrScanPage');
+  const letters = useTranslations('SchoolLettersPage');
   const labels = {
     nav_teacher_attendance: t('nav_teacher_attendance'),
     nav_staff_attendance: t('nav_staff_attendance'),
     nav_student_daily_attendance: t('nav_student_daily_attendance'),
+    nav_master_data: t('nav_master_data'),
+    nav_master_students: t('nav_master_students'),
+    nav_master_staff: t('nav_master_staff'),
+    nav_master_subjects: t('nav_master_subjects'),
+    nav_letter_submission: letters('nav_submission'),
+    nav_letter_review: letters('nav_review'),
   };
   const label = props.item.labelKey === undefined ? props.item.label : labels[props.item.labelKey];
   const rowClassName = `flex items-center rounded-xl py-2 font-label-md text-label-md transition-colors active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-amber-gold/60 focus-visible:outline-none ${
@@ -241,7 +248,7 @@ export const DashboardShell = (props: { children: React.ReactNode; role: Dashboa
                         collapsed={effectiveCollapsed}
                         href={navHref(item)}
                         item={item}
-                        key={item.label}
+                        key={item.labelKey ?? item.label}
                         onNavigate={() => {
                           setDrawerOpen(false);
                         }}

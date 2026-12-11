@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
+import { buildHistoriCsv } from '@/components/presensi/presensiHistori';
 import {
   Pagination,
   PaginationContent,
@@ -17,13 +18,14 @@ import { PresensiRecapTable } from '@/components/presensi/PresensiRecapTable';
 import { AUTH_QUERY_KEY, PresensiApiError } from '@/services/presensiApi';
 import { correctStudentDailyAttendance, listStudentDailyAttendances, listStudentRecaps, verifyStudentRecap } from '@/services/recapApi';
 import type { StudentAttendanceStatus, StudentDailyAttendance, StudentRecap } from '@/types/recap';
+import { downloadCsv } from '@/utils/csv';
 
 const RECAP_PAGE_SIZE = 10;
 
 export function PresensiClassRecapView(props: { canVerify: boolean }) {
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
-  const [semester, setSemester] = useState<'ganjil' | 'genap'>('ganjil');
-  const [selectedMonth, setSelectedMonth] = useState<number>(10);
+  const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
+  const [semester, setSemester] = useState<'ganjil' | 'genap'>(() => new Date().getMonth() >= 6 ? 'ganjil' : 'genap');
+  const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth() + 1);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState<'semua' | 'perhatian' | 'sempurna'>('semua');
@@ -45,7 +47,8 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
   };
 
   const t = useTranslations('PresensiHistoriPage');
-  const { data: students = [], isLoading, isError, refetch } = useQuery({
+  const { data: students = [], isLoading, isError, isSuccess, isFetching, refetch } = useQuery({
+    gcTime: 0,
     queryKey: [...AUTH_QUERY_KEY, 'student-recaps', selectedMonth, selectedYear],
     queryFn: () => listStudentRecaps(selectedMonth, selectedYear),
   });
@@ -154,7 +157,7 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
     tableBody = <p className='p-8 text-center text-sm text-error' role='alert'>{t('history_load_failed')}</p>;
   } else if (filteredStudents.length === 0) {
     tableBody = (
-      <div className='p-8 text-center text-text-muted text-sm'>{students.length === 0 ? t('empty_state') : t('history_no_match')}</div>
+      <div className='p-8 text-center text-text-muted text-sm'>{students.length === 0 ? t('empty_hint') : t('history_no_match')}</div>
     );
   } else {
     tableBody = (
@@ -190,38 +193,20 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
               Ringkasan performa kehadiran, distribusi status (Hadir, Izin, Sakit, Alpa), serta rekap komprehensif periode akademik aktif.
             </p>
           </div>
-          <div className='flex flex-wrap items-center gap-3'>
-            <button
-              onClick={() => {
-                showToast('Mengekspor file Excel (.xlsx)...');
-              }}
-              className='px-4 py-2.5 rounded-xl bg-surface-card text-pine-deep font-label-md text-label-md font-semibold hover:bg-canvas-base shadow-sm transition-all flex items-center gap-2'
-              type='button'
-            >
-              <span className='material-symbols-outlined text-[18px]'>table_chart</span>
-              Ekspor Excel (.xlsx)
-            </button>
-            <button
-              onClick={() => {
-                showToast('Mencetak Lembar Presensi (PDF)...');
-              }}
-              className='px-4 py-2.5 rounded-xl bg-surface-card text-pine-deep font-label-md text-label-md font-semibold hover:bg-canvas-base shadow-sm transition-all flex items-center gap-2'
-              type='button'
-            >
-              <span className='material-symbols-outlined text-[18px]'>picture_as_pdf</span>
-              Cetak Lembar Presensi (PDF)
-            </button>
-            <button
-              onClick={() => {
-                showToast('Mengirim Rekap WhatsApp ke Wali Murid...');
-              }}
-              className='px-4 py-2.5 rounded-xl bg-pine-deep text-amber-gold hover:bg-pine-hover font-label-md text-label-md font-semibold shadow-md transition-all flex items-center gap-2'
-              type='button'
-            >
-              <span className='material-symbols-outlined text-[18px] text-amber-gold'>share</span>
-              Kirim Rekap WA ke Wali Murid
-            </button>
-          </div>
+          <button
+            className="flex items-center justify-center gap-2 self-start rounded-xl border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-pine-deep hover:bg-canvas-base disabled:opacity-50"
+            disabled={!isSuccess || isFetching || filteredStudents.length === 0}
+            onClick={() => {
+              downloadCsv(
+                buildHistoriCsv(filteredStudents),
+                `riwayat-presensi-${selectedYear}-${String(selectedMonth).padStart(2, '0')}.csv`,
+              );
+            }}
+            type="button"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">download</span>
+            {t('btn_export_csv')}
+          </button>
         </div>
       </div>
 
@@ -231,18 +216,9 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
           {/* Tahun Akademik Selector */}
           <div className='relative min-w-[130px]'>
             <label className='sr-only' htmlFor='tahun-select'>Tahun</label>
-            <select
-              value={selectedYear}
-              onChange={(e) => {
-                setSelectedYear(Number(e.target.value));
-                setPage(1);
-              }}
-              className='w-full h-11 pl-3.5 pr-9 bg-canvas-base rounded-xl font-label-md text-label-md text-text-primary font-medium focus:outline-none focus:ring-2 focus:ring-pine-deep/25 transition-all appearance-none cursor-pointer'
-              id='tahun-select'
-            >
-              <option value={2026}>TA 2026/2027</option>
-              <option value={2025}>TA 2025/2026</option>
-            </select>
+            <input id="tahun-select" aria-label="Tahun kalender" type="number" min={1900} max={9999}
+              value={selectedYear} onChange={(e) => { setSelectedYear(Number(e.target.value)); setPage(1); }}
+              className="h-11 w-32 rounded-xl bg-canvas-base px-3" />
             <span className='material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-[18px] pointer-events-none'>expand_more</span>
           </div>
 

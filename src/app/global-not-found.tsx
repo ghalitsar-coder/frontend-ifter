@@ -31,7 +31,6 @@ export default async function GlobalNotFound() {
   const quickLinks = [
     { href: '/dashboard/presensi', icon: 'fact_check', label: t('quick_presensi') },
     { href: '/dashboard/kedisiplinan', icon: 'gavel', label: t('quick_kedisiplinan') },
-    { href: '/pendaftaran', icon: 'account_balance', label: t('quick_pendaftaran') },
   ] as const;
 
   return (

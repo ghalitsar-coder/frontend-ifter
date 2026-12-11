@@ -38,9 +38,6 @@ export async function AttendlyHeader(props: { signedIn?: boolean }) {
             <Link className={navLinkClassName} href="/dashboard/segera?item=Rekap%20Kehadiran">
               {t('nav_recap')}
             </Link>
-            <Link className={navLinkClassName} href="/pendaftaran">
-              {t('nav_register')}
-            </Link>
           </nav>
         </div>
 

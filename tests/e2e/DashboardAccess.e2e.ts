@@ -65,7 +65,7 @@ test('opens school recaps read-only for the principal despite a role query param
   await expect(page.getByRole('tab', { name: 'Pegawai' })).toHaveAttribute('aria-selected', 'true');
 });
 
-test('allows TU to reach daily attendance and retain recap write controls', async ({
+test('keeps TU out of daily attendance and retains recap write controls', async ({
   baseURL,
   context,
   page,
@@ -75,15 +75,57 @@ test('allows TU to reach daily attendance and retain recap write controls', asyn
   await page.route('**/api/auth/session', (route) =>
     route.fulfill({ json: { authenticated: true } }),
   );
-  await page.route('**/api/backend/v1/classes', (route) => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/backend/v1/classes{,?scope=assigned}', (route) =>
+    route.fulfill({ json: { data: [] } }),
+  );
   await page.goto('/dashboard');
-  await page.getByRole('link', { name: 'Presensi Harian Siswa' }).click();
-  await expect(page).toHaveURL(/\/dashboard\/presensi\?role=tu$/u);
+  await expect(page.locator('#app-sidebar a[href*="/dashboard/presensi"]')).toHaveCount(0);
+  await page.goto('/dashboard/presensi?role=guru');
+  await expect(page).toHaveURL(/\/dashboard$/u);
+  await page.goto('/dashboard/presensi/histori');
+  await expect(page).toHaveURL(/\/dashboard$/u);
 
   await page.goto('/dashboard/rekap?role=kepsek');
   await expect(page.getByRole('row', { name: /Siswa Uji/u })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Generate Rekap' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Verifikasi', exact: true })).toBeEnabled();
+});
+
+test('gives a teacher setup guidance without opening a synthetic class', async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await setSession({ context, url: baseURL ?? 'http://localhost:3008', role: 'guru' });
+  await page.route('**/api/auth/session', async (route) => {
+    await route.fulfill({ json: { authenticated: true } });
+  });
+  await page.route('**/api/backend/v1/classes?scope=assigned', async (route) => {
+    await route.fulfill({ json: { data: [] } });
+  });
+  await page.goto('/dashboard/presensi');
+  await expect(page.getByText(/Belum ada kelas aktif yang ditugaskan kepada Anda/u)).toBeVisible();
+  await expect(page.getByText(/Hubungi admin agar/u)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Simpan/u })).toHaveCount(0);
+});
+
+test('requires a finalized student source while keeping staff generation available', async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await setSession({ context, url: baseURL ?? 'http://localhost:3008', role: 'tu' });
+  await page.route(/\/api\/backend\/v1\/recaps\/students\?/u, async (route) => {
+    await route.fulfill({ json: { data: [] } });
+  });
+  await page.route(/\/api\/backend\/v1\/recaps\/staff\?/u, async (route) => {
+    await route.fulfill({ json: { data: [] } });
+  });
+  await page.goto('/dashboard/rekap');
+  await expect(page.getByText(/Belum ada presensi siswa yang difinalisasi/u)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Generate Rekap' })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Pegawai' }).click();
+  await expect(page.getByRole('button', { name: 'Generate Rekap' })).toBeEnabled();
 });
 
 test('keeps the QR management page restricted to TU', async ({ baseURL, context, page }) => {
@@ -93,4 +135,45 @@ test('keeps the QR management page restricted to TU', async ({ baseURL, context,
   );
   await page.goto('/dashboard/qr?role=tu');
   await expect(page).toHaveURL(/\/dashboard$/u);
+});
+
+test('admin reloads audit events and recovers from an unavailable API', async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await setSession({ context, url: baseURL ?? 'http://localhost:3008', role: 'admin' });
+  let available = true;
+  await page.route('**/api/backend/v1/audit-log?before=0', (route) =>
+    available
+      ? route.fulfill({
+          json: {
+            data: [
+              {
+                id: 14,
+                actor_id: 3,
+                action: 'PUT /v1/test/:id',
+                resource_id: 1,
+                status: 200,
+                created_at: '2026-12-11T08:00:00Z',
+              },
+            ],
+          },
+        })
+      : route.fulfill({ status: 503, json: { error: { code: 'audit_unavailable' } } }),
+  );
+  await page.goto('/dashboard/audit-log');
+  await expect(page.getByText('PUT /v1/test/:id')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('PUT /v1/test/:id')).toBeVisible();
+  available = false;
+  await page.getByRole('button', { name: 'Muat ulang' }).click();
+  await expect(page.getByText('Gagal memuat audit log.')).toBeVisible();
+  available = true;
+  await page.getByRole('button', { name: 'Muat ulang' }).click();
+  await expect(page.getByText('PUT /v1/test/:id')).toBeVisible();
+  await setSession({ context, url: baseURL ?? 'http://localhost:3008', role: 'guru' });
+  await page.goto('/dashboard/audit-log');
+  await expect(page).not.toHaveURL(/\/dashboard\/audit-log$/u);
+  await expect(page.getByRole('heading', { name: 'Audit Log' })).toHaveCount(0);
 });

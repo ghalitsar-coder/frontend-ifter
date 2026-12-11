@@ -1,4 +1,5 @@
 import type { ClassRecapSummary, StudentRecap } from '@/types/recap';
+import { buildCsv } from '@/utils/csv';
 
 export type HistoriAttentionFilter = 'all' | 'alpa' | 'low_rate';
 
@@ -75,16 +76,6 @@ export function filterHistoriStudents(
 }
 
 /**
- * Escape a CSV field value by wrapping in double quotes.
- *
- * @param value - String or number to escape.
- * @returns Quoted CSV field.
- */
-function escapeCsvField(value: string | number): string {
-  return `"${String(value).replaceAll('"', '""')}"`;
-}
-
-/**
  * Serialize filtered student recap rows as CSV for client-side download.
  *
  * @param rows - Filtered student recap rows.
@@ -104,25 +95,21 @@ export function buildHistoriCsv(rows: StudentRecap[]): string {
     '% Hadir',
     'Status',
   ];
-  const lines = rows.map((row, index) =>
-    [
-      index + 1,
-      row.student_name,
-      row.class_name,
-      row.total_hadir,
-      row.total_sakit,
-      row.total_izin,
-      row.total_alpa,
-      row.total_dijadwalkan,
-      row.total_belum_tercatat,
-      `${row.persentase_hadir}%`,
-      row.status_kunci,
-    ]
-      .map(escapeCsvField)
-      .join(','),
-  );
+  const lines = rows.map((row, index) => [
+    index + 1,
+    row.student_name,
+    row.class_name,
+    row.total_hadir,
+    row.total_sakit,
+    row.total_izin,
+    row.total_alpa,
+    row.total_dijadwalkan,
+    row.total_belum_tercatat,
+    row.total_dijadwalkan > 0 ? `${row.persentase_hadir}%` : '',
+    row.status_kunci,
+  ]);
 
-  return [header.join(','), ...lines].join('\n');
+  return buildCsv([header, ...lines]);
 }
 
 /**

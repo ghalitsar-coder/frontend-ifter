@@ -9,7 +9,24 @@ type BackendPassthroughProps = {
 // Only these browser-facing resources receive the session credential. Each pattern
 // matches a whole path; all IDs are positive decimal integers.
 const resources = [
+  { path: /^v1\/letters$/u, methods: ['GET','POST'] },
+  { path: /^v1\/letters\/students$/u, methods: ['GET'] },
+  { path: /^v1\/letters\/[1-9]\d*\/document$/u, methods: ['GET'] },
+  { path: /^v1\/letters\/[1-9]\d*\/decision$/u, methods: ['PUT'] },
+  { path: /^v1\/staff\/attendance\/(daily|me)$/u, methods: ['GET'] },
+  { path: /^v1\/staff\/attendance\/daily\/[1-9]\d*$/u, methods: ['PUT'] },
+  { path: /^v1\/audit-log$/u, methods: ['GET'] },
   { path: /^v1\/classes$/u, methods: ['GET'] },
+  { path: /^v1\/master-data$/u, methods: ['GET'] },
+  {
+    path: /^v1\/master-data\/(academic-years|classes|students|staff|subjects|holidays)$/u,
+    methods: ['POST'],
+  },
+  { path: /^v1\/master-data\/academic-years\/[1-9]\d*\/active$/u, methods: ['PUT'] },
+  { path: /^v1\/master-data\/classes\/[1-9]\d*\/homeroom$/u, methods: ['PUT'] },
+  { path: /^v1\/master-data\/classes\/[1-9]\d*\/subjects\/[1-9]\d*$/u, methods: ['PUT'] },
+  { path: /^v1\/master-data\/students\/[1-9]\d*\/enrollment$/u, methods: ['PUT'] },
+  { path: /^v1\/master-data\/staff\/[1-9]\d*\/password-reset$/u, methods: ['POST'] },
   { path: /^v1\/attendance-sessions$/u, methods: ['POST'] },
   { path: /^v1\/attendance-sessions\/[1-9]\d*$/u, methods: ['GET'] },
   { path: /^v1\/attendance-sessions\/[1-9]\d*\/attendances$/u, methods: ['PUT'] },

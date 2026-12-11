@@ -3,7 +3,6 @@ import { MaterialIcon } from './MaterialIcon';
 const complianceBadges = [
   { icon: 'check_circle', label: 'Siap Dapodik', className: 'bg-status-present' },
   { icon: 'lock', label: 'Enkripsi 256-bit', className: 'bg-status-permission' },
-  { icon: 'school', label: '1.400+ Sekolah', className: 'bg-status-sick' },
 ];
 
 const footerColumns = [
@@ -30,7 +29,6 @@ const footerColumns = [
   {
     title: 'Kelembagaan',
     links: [
-      { label: 'Pendaftaran Uji Coba Gratis', href: '/pendaftaran' },
       { label: 'Portal Presensi Guru', href: '/dashboard/presensi' },
       { label: 'Suasana di Sekolah', href: '#galeri-penerapan' },
       { label: 'Tanya Jawab Seputar Layanan', href: '#faq' },

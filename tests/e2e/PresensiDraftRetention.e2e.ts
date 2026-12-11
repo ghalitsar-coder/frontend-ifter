@@ -40,7 +40,7 @@ test('preserves a class and date draft and saves only the changed revision', asy
   await page.route('**/api/auth/session', async (route) => {
     await route.fulfill({ json: { authenticated: true } });
   });
-  await page.route('**/api/backend/v1/classes', async (route) => {
+  await page.route('**/api/backend/v1/classes{,?scope=assigned}', async (route) => {
     await route.fulfill({
       json: {
         data: [

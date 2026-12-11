@@ -8,7 +8,7 @@ import type { PresensiErrorKey } from '@/components/presensi/presensiErrors';
 import { LOGIN_ROLE_FIELDS } from '@/components/presensi/presensiLoginRoles';
 import type { PresensiLoginRole } from '@/components/presensi/presensiLoginRoles';
 import { dashboardHrefForRoles } from '@/libs/DashboardAccess';
-import { Link, useRouter } from '@/libs/I18nNavigation';
+import { useRouter } from '@/libs/I18nNavigation';
 import { AUTH_QUERY_KEY, signIn } from '@/services/presensiApi';
 
 const TAB_CLASSES = {
@@ -146,14 +146,10 @@ export function PresensiLoginForm(props: { onRfidTap: () => void }) {
               >
                 {t('login_password_label')}
               </label>
-              {/* shortcut: reset-password has no route yet, so the control is honestly disabled */}
-              <button
-                className="cursor-not-allowed rounded font-caption text-caption font-medium text-text-muted"
-                disabled
-                type="button"
-              >
-                {t('login_forgot_password')}
-              </button>
+              <details className="max-w-xs text-sm text-text-muted">
+                <summary className="cursor-pointer">{t('login_forgot_password')}</summary>
+                <p>{t('login_recovery_hint')}</p>
+              </details>
             </div>
             <div className="relative flex items-center">
               <span className="material-symbols-outlined pointer-events-none absolute left-space-md text-[20px] text-text-muted">
@@ -311,19 +307,10 @@ export function PresensiLoginForm(props: { onRfidTap: () => void }) {
         </div>
       </div>
 
-      <div className="mt-space-md flex flex-col items-center justify-between gap-space-sm rounded-xl bg-surface-container-low p-space-md pt-space-lg sm:flex-row">
+      <div className="mt-space-md flex rounded-xl bg-surface-container-low p-space-md">
         <span className="flex items-center gap-space-xs font-caption text-caption text-text-muted">
           <span className="material-symbols-outlined text-[16px] text-pine-deep">lock</span>
           {t('login_secure_note')}
-        </span>
-        <span className="font-label-md text-label-md">
-          <span className="text-text-muted">{t('login_no_account')}</span>
-          <Link
-            className="ml-1 rounded font-semibold text-pine-deep underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-pine-deep/40 focus-visible:outline-none"
-            href="/pendaftaran"
-          >
-            {t('login_register_cta')}
-          </Link>
         </span>
       </div>
     </div>

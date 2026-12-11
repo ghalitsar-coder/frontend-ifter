@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { MaterialIcon } from '@/components/landing/MaterialIcon';
 import { isUnauthorized } from '@/components/presensi/presensiErrors';
+import { buildHistoriCsv } from '@/components/presensi/presensiHistori';
 import { RecapMetricCards } from '@/components/rekap/RecapMetricCards';
 import type { RecapMetric } from '@/components/rekap/RecapMetricCards';
 import { RecapPeriodFilter } from '@/components/rekap/RecapPeriodFilter';
@@ -31,6 +32,8 @@ import {
   verifyStudentRecap,
 } from '@/services/recapApi';
 import type { ClassRecapSummary, StaffRecap, StudentRecap } from '@/types/recap';
+import { downloadCsv } from '@/utils/csv';
+import { buildClassRecapCsv, buildStaffRecapCsv } from './recapCsv';
 
 const PAGE_SIZE = 10;
 
@@ -585,6 +588,37 @@ function RecapResults(props: {
   return props.children;
 }
 
+function RecapExportButton(props: {
+  mode: RecapMode;
+  month: number;
+  year: number;
+  count: number;
+  isSuccess: boolean;
+  isFetching: boolean;
+  rows: { students: StudentRecap[]; classes: ClassRecapSummary[]; staff: StaffRecap[] };
+}) {
+  const t = useTranslations('RecapPage');
+  return (
+    <button
+      className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-sm transition hover:bg-stone-50 disabled:opacity-50"
+      disabled={props.count === 0 || !props.isSuccess || props.isFetching}
+      onClick={() => {
+        const serialize = {
+          classes: () => buildClassRecapCsv(props.rows.classes),
+          staff: () => buildStaffRecapCsv(props.rows.staff),
+          students: () => buildHistoriCsv(props.rows.students),
+        }[props.mode];
+        const period = `${props.year}-${String(props.month).padStart(2, '0')}`;
+        downloadCsv(serialize(), `rekap-${props.mode}-${period}.csv`);
+      }}
+      type="button"
+    >
+      <MaterialIcon className="text-[18px]" name="download" />
+      {t('btn_export_csv')}
+    </button>
+  );
+}
+
 export function RecapDashboard(props: { readOnly?: boolean }) {
   const t = useTranslations('RecapPage');
   const queryClient = useQueryClient();
@@ -629,11 +663,13 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
   const staffQueryKey = ['recaps', 'staff', bulan, tahun] as const;
 
   const studentsQuery = useQuery({
+    gcTime: 0,
     queryFn: async () => await guard(listStudentRecaps(bulan, tahun)),
     queryKey: studentQueryKey,
   });
   const staffQuery = useQuery({
     enabled: mode === 'staff',
+    gcTime: 0,
     queryFn: async () => await guard(listStaffRecaps(bulan, tahun)),
     queryKey: staffQueryKey,
   });
@@ -691,6 +727,9 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
   });
 
   const studentRows = studentsQuery.data ?? [];
+  const hasStudentAttendance = studentRows.some(
+    (row) => row.total_hadir + row.total_sakit + row.total_izin + row.total_alpa > 0,
+  );
   const staffRows = staffQuery.data ?? [];
   const classSummaries = toClassSummaries(studentRows);
   const classOptions = classSummaries.map((summary) => ({
@@ -788,6 +827,15 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <RecapExportButton
+            mode={mode}
+            month={bulan}
+            year={tahun}
+            count={activeCount}
+            isSuccess={activeQuery.isSuccess}
+            isFetching={activeQuery.isFetching}
+            rows={{ students: filteredStudents, classes: filteredClasses, staff: filteredStaff }}
+          />
           <button
             className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-sm transition hover:bg-stone-50"
             onClick={() => {
@@ -843,6 +891,9 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
         </button>
       </div>
 
+      {mode === 'students' && studentsQuery.isSuccess && !hasStudentAttendance && (
+        <p className="text-sm text-text-muted">{t('student_source_empty')}</p>
+      )}
       <RecapPeriodFilter
         bulan={bulan}
         btnGenerateLabel={t('btn_generate')}
@@ -857,8 +908,8 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
         filterYearLabel={t('filter_year')}
         generating={generating}
         generatingLabel={t('generating')}
-        generateDisabled={activeQuery.isPending || verify.isPending}
-        showGenerate={!props.readOnly}
+        generateDisabled={activeQuery.isPending || activeQuery.isError || verify.isPending}
+        showGenerate={!props.readOnly && (mode === 'staff' || hasStudentAttendance)}
         onBulanChange={(value) => {
           setBulan(value);
           setPage(1);
@@ -948,7 +999,7 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
           error={activeQuery.error}
           isEmpty={activeCount === 0}
           isUnfiltered={isUnfiltered}
-          canShowGenerateHint={isUnfiltered && !props.readOnly}
+          canShowGenerateHint={mode === 'staff' && isUnfiltered && !props.readOnly}
           onRetry={async () => {
             await activeQuery.refetch();
           }}

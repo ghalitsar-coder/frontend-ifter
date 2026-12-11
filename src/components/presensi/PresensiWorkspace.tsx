@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { MaterialIcon } from '@/components/landing/MaterialIcon';
 import { PresensiClassHero } from '@/components/presensi/PresensiClassHero';
-import { PresensiDispensationModal } from '@/components/presensi/PresensiDispensationModal';
 import { isUnauthorized, presensiErrorKey } from '@/components/presensi/presensiErrors';
 import { PresensiMetricGrid } from '@/components/presensi/PresensiMetricGrid';
 import { PresensiNotice } from '@/components/presensi/PresensiNotice';
@@ -262,27 +261,13 @@ function attendanceActions(state: {
  * @param props - Open note request, visible roster and edit callbacks.
  * @returns The note form for the selected student.
  */
-function PresensiSessionNote(props: {
-  request: NoteRequest | null;
-  students: PresensiStudent[];
-  onClose: () => void;
-  onStatusChange: (id: string, status: AttendanceInput['status']) => void;
-}) {
-  if (props.request === null) {
-    return null;
-  }
-  const { ordinal, student } = props.request;
-  const displayed = props.students.find((item) => item.id === student.id) ?? student;
-  return (
-    <PresensiDispensationModal
-      onCategoryChange={(category) => {
-        props.onStatusChange(displayed.id, category);
-      }}
-      onClose={props.onClose}
-      ordinal={ordinal}
-      student={displayed}
-    />
-  );
+function PresensiSessionNote(props: { request: NoteRequest | null; onClose: () => void }) {
+  if (!props.request) return null;
+  return <AlertDialog open onOpenChange={open => { if (!open) props.onClose(); }}>
+    <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Surat siswa</AlertDialogTitle>
+    <AlertDialogDescription>TU merekam surat izin atau sakit. Wali kelas memeriksa surat melalui menu Persetujuan Surat Siswa.</AlertDialogDescription></AlertDialogHeader>
+    <AlertDialogFooter><AlertDialogCancel>Tutup</AlertDialogCancel></AlertDialogFooter></AlertDialogContent>
+  </AlertDialog>;
 }
 
 /**
@@ -390,7 +375,7 @@ export function PresensiWorkspace() {
   };
 
   const classes = useQuery({
-    queryFn: async () => await guard(getClasses()),
+    queryFn: async () => await guard(getClasses(true)),
     queryKey: CLASSES_QUERY_KEY,
   });
   const selectedClassId = classId === 0 ? (classes.data?.[0]?.id ?? 0) : classId;
@@ -760,9 +745,7 @@ export function PresensiWorkspace() {
         onClose={() => {
           setNoteRequest(null);
         }}
-        onStatusChange={handleStatusChange}
         request={noteRequest}
-        students={students}
       />
     </div>
   );

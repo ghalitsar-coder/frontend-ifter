@@ -92,19 +92,6 @@ export type LoginResult = AuthSession & {
   expires_at: string;
 };
 
-/**
- * Payload of POST /v1/auth/register, sent through the Next registration route.
- */
-export type RegisterSchoolInput = {
-  adminName: string;
-  email: string;
-  level: string;
-  name: string;
-  npsn: string;
-  password: string;
-  phone: string;
-};
-
 /** Staff QR attendance session created by the TU operator. */
 export type StaffQrSession = {
   id: number;
@@ -168,6 +155,60 @@ export class PresensiApiError extends Error {
   }
 }
 
+export type StaffAttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit' | 'alpa';
+
+export type StaffAttendanceRecord = {
+  tanggal: string;
+  status: StaffAttendanceStatus;
+  metode: 'qr' | 'manual';
+  keterangan: string | null;
+  jam_masuk: string | null;
+  jam_pulang: string | null;
+};
+
+export type DailyStaffAttendance = {
+  staff_id: number;
+  nama: string;
+  revision: number;
+  period_locked: boolean;
+  attendance: StaffAttendanceRecord | null;
+};
+
+export type StaffAttendanceDay = {
+  tanggal: string;
+  today: string;
+  time_zone: string;
+  staff: DailyStaffAttendance[];
+};
+
+type PersonalStaffHistory = {
+  bulan: number;
+  tahun: number;
+  time_zone: string;
+  records: StaffAttendanceRecord[];
+};
+
+export async function getStaffAttendanceDay(date: string): Promise<StaffAttendanceDay> {
+  const query = date ? `?${new URLSearchParams({ tanggal: date })}` : '';
+  return requireData(await requestEnvelope<StaffAttendanceDay>(`v1/staff/attendance/daily${query}`));
+}
+
+export async function saveStaffAttendance(
+  staffID: number,
+  input: { tanggal: string; status: string; keterangan: string; revision: number },
+): Promise<DailyStaffAttendance> {
+  return requireData(await requestEnvelope<DailyStaffAttendance>(`v1/staff/attendance/daily/${staffID}`, {
+    body: JSON.stringify(input),
+    method: 'PUT',
+  }));
+}
+
+export async function getPersonalStaffAttendance(period: string): Promise<PersonalStaffHistory> {
+  const [year = '', month = ''] = period.split('-');
+  const query = period ? `?${new URLSearchParams({ bulan: month, tahun: year })}` : '';
+  return requireData(await requestEnvelope<PersonalStaffHistory>(`v1/staff/attendance/me${query}`));
+}
+
 /**
  * Call the Go backend through the /api/backend passthrough.
  *
@@ -227,8 +268,8 @@ function requireData<T>(envelope: Envelope<T>): T {
  * @returns Every active class, ordered by tingkat then nama_kelas.
  * @throws {PresensiApiError} When the backend call fails.
  */
-export async function getClasses(): Promise<ClassRecord[]> {
-  const envelope = await requestEnvelope<ClassRecord[]>('v1/classes');
+export async function getClasses(assignedOnly = false): Promise<ClassRecord[]> {
+  const envelope = await requestEnvelope<ClassRecord[]>(assignedOnly ? 'v1/classes?scope=assigned' : 'v1/classes');
 
   // Go drops the `data` key for an empty list, which means no classes.
   return envelope.data ?? [];
@@ -418,53 +459,6 @@ export async function signIn(credentials: {
     throw new PresensiApiError({
       code: payload.code ?? 'internal_error',
       message: payload.message ?? 'login failed',
-      status: response.status,
-    });
-  }
-
-  return payload;
-}
-
-/**
- * Register a school and its first admin through the Next registration route, which stores the
- * returned JWT in the httpOnly cookie.
- *
- * @param input - School profile, admin account and password from the wizard.
- * @returns The signed-in admin.
- * @throws {PresensiApiError} When the backend rejects the registration or is unreachable.
- */
-export async function registerSchool(input: RegisterSchoolInput): Promise<AuthSession> {
-  const response = await fetch('/api/auth/register', {
-    body: JSON.stringify(input),
-    headers: { 'Content-Type': 'application/json' },
-    method: 'POST',
-    signal: AbortSignal.timeout(10_000),
-  }).catch(() => null);
-
-  if (response === null) {
-    throw new PresensiApiError({
-      code: 'unreachable',
-      message: 'backend is not reachable',
-      status: 502,
-    });
-  }
-
-  const payload: (AuthSession & { code?: string; message?: string }) | null = await response
-    .json()
-    .catch(() => null);
-
-  if (payload === null) {
-    throw new PresensiApiError({
-      code: 'internal_error',
-      message: 'registration failed',
-      status: response.status,
-    });
-  }
-
-  if (!response.ok) {
-    throw new PresensiApiError({
-      code: payload.code ?? 'internal_error',
-      message: payload.message ?? 'registration failed',
       status: response.status,
     });
   }
