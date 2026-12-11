@@ -177,3 +177,34 @@ test('admin reloads audit events and recovers from an unavailable API', async ({
   await expect(page).not.toHaveURL(/\/dashboard\/audit-log$/u);
   await expect(page.getByRole('heading', { name: 'Audit Log' })).toHaveCount(0);
 });
+
+test('TU retries the finalized source list and a principal cannot open it', async ({ baseURL, context, page }) => {
+  const url = baseURL ?? 'http://localhost:3008';
+  await setSession({ context, url, role: 'tu' });
+  await mockRecapLists(page);
+  let reads = 0;
+  let available = false;
+  await page.route('**/recaps/students/sources?**', async (route) => {
+    reads += 1;
+    const query = new URL(route.request().url()).searchParams;
+    expect(Number(query.get('bulan'))).toBeGreaterThan(0);
+    expect(Number(query.get('tahun'))).toBeGreaterThan(2000);
+    if (!available) {
+      await route.fulfill({ status: 503, json: { error: { code: 'unavailable' } } });
+      return;
+    }
+    await route.fulfill({ json: { data: [{ session_id: 13, tanggal: '2026-12-01', class_name: '2A', teacher_name: 'Wali Uji', total_recorded: 9 }] } });
+  });
+  await page.goto('/dashboard/rekap');
+  await page.getByText('Sesi presensi sumber rekap sekolah').click();
+  const retry = page.getByRole('button', { name: 'Coba lagi' });
+  await expect(retry).toBeVisible();
+  available = true;
+  await retry.click();
+  await expect(page.getByText(/Wali Uji.*9 siswa tercatat/u)).toBeVisible();
+  const initialReads = reads;
+  await setSession({ context, url, role: 'kepala_sekolah' });
+  await page.reload();
+  await expect(page.getByText('Sesi presensi sumber rekap sekolah')).toHaveCount(0);
+  expect(reads).toBe(initialReads);
+});

@@ -1,21 +1,11 @@
 'use client';
 
+import { format } from 'date-fns';
+import { id as idLocale } from 'date-fns/locale';
 import { useTranslations } from 'next-intl';
-
-const MONTHS = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-] as const;
+import { useState } from 'react';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const GANJIL_MONTHS = [7, 8, 9, 10, 11, 12] as const;
 const GENAP_MONTHS = [1, 2, 3, 4, 5, 6] as const;
@@ -82,6 +72,50 @@ export function daysInMonth(year: number, month: number): number {
 }
 
 /**
+ * Period selection restored when the teacher asks to jump back to today.
+ */
+export type PresensiPeriodSelection = {
+  academicYear: number;
+  semester: PresensiSemester;
+  month: number;
+  day: number;
+};
+
+/**
+ * Map a real date onto the academic year, semester, month, and day the toolbar understands.
+ *
+ * The academic year starts in July, so any date from July onwards belongs to that calendar year's
+ * ganjil semester while January to June belongs to the genap semester of the previous year, for
+ * example 2027-02-10 is TA 2026/2027 genap.
+ *
+ * @param today - Date to resolve, defaults to the current date.
+ * @returns Selection whose `periodDateValue` equals the input date.
+ */
+export function periodSelectionForDate(today: Date = new Date()): PresensiPeriodSelection {
+  const month = today.getMonth() + 1;
+  const isGanjil = month >= GANJIL_MONTHS[0];
+
+  return {
+    academicYear: isGanjil ? today.getFullYear() : today.getFullYear() - 1,
+    semester: isGanjil ? 'ganjil' : 'genap',
+    month,
+    day: today.getDate(),
+  };
+}
+
+/**
+ * Build a matcher that greys out the days outside the chosen semester.
+ *
+ * @param semester - Semester whose months stay selectable.
+ * @returns Predicate returning true for days that must be disabled.
+ */
+export function isOutsideSemester(semester: PresensiSemester) {
+  const allowed = semesterMonths(semester);
+
+  return (date: Date) => !allowed.includes(date.getMonth() + 1);
+}
+
+/**
  * Period picker: academic year, semester, month, and day, replacing the raw date input.
  *
  * @param props - Current selection and the change handlers.
@@ -92,16 +126,17 @@ export function PresensiPeriodFilter(props: {
   semester: PresensiSemester;
   month: number;
   day: number;
+  /** True when the current selection already points at today. */
+  isToday?: boolean;
   onAcademicYearChange: (year: number) => void;
   onSemesterChange: (semester: PresensiSemester) => void;
-  onMonthChange: (month: number) => void;
-  onDayChange: (day: number) => void;
+  onDateSelect: (date: Date) => void;
+  onResetToToday: () => void;
 }) {
   const t = useTranslations('PresensiPage');
+  const [open, setOpen] = useState(false);
   const year = semesterCalendarYear(props.academicYear, props.semester);
-  const monthDays = daysInMonth(year, props.month);
-  const today = new Date();
-  const currentAcademicYear = today.getFullYear() - (today.getMonth() < 6 ? 1 : 0);
+  const currentAcademicYear = periodSelectionForDate().academicYear;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -152,42 +187,60 @@ export function PresensiPeriodFilter(props: {
         </button>
       </div>
 
-      <label className="inline-flex items-center gap-1.5">
-        <span className="sr-only">{t('filter_month_label')}</span>
-        <select
-          className="rounded-lg border border-border-control bg-surface px-2 py-1 font-label-md text-label-md text-on-surface focus:border-pine-deep focus:ring-1 focus:ring-pine-deep focus:outline-none"
-          onChange={(event) => {
-            props.onMonthChange(Number(event.target.value));
-          }}
-          value={props.month}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          className="inline-flex items-center gap-2 rounded-lg border border-border-control bg-surface px-3 py-1.5 font-label-md text-label-md text-on-surface transition-colors hover:border-pine-deep hover:bg-surface-container data-[popup-open]:border-pine-deep data-[popup-open]:ring-1 data-[popup-open]:ring-pine-deep"
+          aria-label={t('filter_date_picker_label')}
         >
-          {semesterMonths(props.semester).map((month) => (
-            <option key={month} value={month}>
-              {MONTHS[month - 1]}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="inline-flex items-center gap-1.5">
-        <span className="sr-only">{t('filter_day_label')}</span>
-        <span className="material-symbols-outlined text-[18px] text-text-muted">
-          calendar_today
-        </span>
-        <select
-          className="rounded-lg border border-border-control bg-surface px-2 py-1 font-label-md text-label-md text-on-surface focus:border-pine-deep focus:ring-1 focus:ring-pine-deep focus:outline-none"
-          onChange={(event) => {
-            props.onDayChange(Number(event.target.value));
-          }}
-          value={props.day}
-        >
-          {Array.from({ length: monthDays }, (_, index) => index + 1).map((day) => (
-            <option key={day} value={day}>
-              {day}
-            </option>
-          ))}
-        </select>
-      </label>
+          <span className="material-symbols-outlined text-[18px] text-pine-deep">
+            calendar_month
+          </span>
+          <span className="font-semibold">
+            {format(new Date(year, props.month - 1, props.day), 'd MMM yyyy', {
+              locale: idLocale,
+            })}
+          </span>
+          <span className="material-symbols-outlined text-[18px] text-text-muted">expand_more</span>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto p-0">
+          <Calendar
+            mode="single"
+            required
+            selected={new Date(year, props.month - 1, props.day)}
+            startMonth={new Date(year, props.semester === 'ganjil' ? 6 : 0, 1)}
+            endMonth={new Date(year, props.semester === 'ganjil' ? 11 : 5, 1)}
+            defaultMonth={new Date(year, props.month - 1, 1)}
+            locale={idLocale}
+            weekStartsOn={1}
+            disabled={isOutsideSemester(props.semester)}
+            onSelect={(date) => {
+              props.onDateSelect(date);
+              setOpen(false);
+            }}
+            className="[--cell-size:--spacing(9)]"
+          />
+          <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-3 py-2">
+            <span className="font-caption text-caption text-text-muted">
+              {t('filter_date_hint', {
+                semester: t(
+                  props.semester === 'ganjil' ? 'filter_semester_ganjil' : 'filter_semester_genap',
+                ),
+              })}
+            </span>
+            <button
+              className="rounded-md px-2 py-1 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-surface-container disabled:pointer-events-none disabled:opacity-40"
+              disabled={props.isToday === true}
+              onClick={() => {
+                props.onResetToToday();
+                setOpen(false);
+              }}
+              type="button"
+            >
+              {t('filter_reset_today')}
+            </button>
+          </div>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

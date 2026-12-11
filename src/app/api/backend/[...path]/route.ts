@@ -45,6 +45,7 @@ const resources = [
   { path: /^v1\/discipline\/classes\/[1-9]\d*\/students$/u, methods: ['GET'] },
   { path: /^v1\/discipline\/students\/[1-9]\d*\/summary$/u, methods: ['GET'] },
   { path: /^v1\/recaps\/(students|staff)$/u, methods: ['GET', 'POST'] },
+  { path: /^v1\/recaps\/students\/sources$/u, methods: ['GET'] },
   { path: /^v1\/recaps\/students\/[1-9]\d*\/daily$/u, methods: ['GET'] },
   { path: /^v1\/recaps\/(students|staff)\/[1-9]\d*\/verify$/u, methods: ['POST'] },
   { path: /^v1\/staff\/qr-sessions$/u, methods: ['POST'] },

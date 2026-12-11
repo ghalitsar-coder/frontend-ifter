@@ -66,7 +66,7 @@ function requireData<T>(envelope: Envelope<T>): T {
  * Generate (or refresh) student attendance recaps for a given month and year.
  * Calls POST /v1/recaps/students.
  *
- * @param bulan - Month number (1–12).
+ * @param bulan - Month number (1â€“12).
  * @param tahun - 4-digit year.
  * @returns Array of StudentRecap rows created or updated.
  * @throws {PresensiApiError} When the backend call fails.
@@ -84,7 +84,7 @@ export async function generateStudentRecaps(bulan: number, tahun: number): Promi
  * Fetch the existing student recaps for a given period.
  * Calls GET /v1/recaps/students?bulan=&tahun=.
  *
- * @param bulan - Month number (1–12).
+ * @param bulan - Month number (1â€“12).
  * @param tahun - 4-digit year.
  * @returns Array of StudentRecap rows; empty array when none exist yet.
  * @throws {PresensiApiError} When the backend call fails.
@@ -101,7 +101,7 @@ export async function listStudentRecaps(bulan: number, tahun: number): Promise<S
  * Fetch per-day attendance logs for one student in a month.
  *
  * @param studentId - Student ID.
- * @param bulan - Month number (1–12).
+ * @param bulan - Month number (1â€“12).
  * @param tahun - 4-digit year.
  * @param scope - Class or subject whose dated sessions should be shown.
  * @returns Daily attendance records ordered by date.
@@ -151,7 +151,7 @@ export async function verifyStudentRecap(
  * Generate (or refresh) staff attendance recaps for a given month and year.
  * Calls POST /v1/recaps/staff.
  *
- * @param bulan - Month number (1–12).
+ * @param bulan - Month number (1â€“12).
  * @param tahun - 4-digit year.
  * @returns Array of StaffRecap rows created or updated.
  * @throws {PresensiApiError} When the backend call fails.
@@ -169,7 +169,7 @@ export async function generateStaffRecaps(bulan: number, tahun: number): Promise
  * Fetch the existing staff recaps for a given period.
  * Calls GET /v1/recaps/staff?bulan=&tahun=.
  *
- * @param bulan - Month number (1–12).
+ * @param bulan - Month number (1â€“12).
  * @param tahun - 4-digit year.
  * @returns Array of StaffRecap rows; empty array when none exist yet.
  * @throws {PresensiApiError} When the backend call fails.
@@ -280,4 +280,25 @@ export async function correctStudentDailyAttendance(
   ]);
 
   return input.sessionId;
+}
+
+type RecapSource = {
+  session_id: number;
+  tanggal: string;
+  class_name: string;
+  teacher_name: string;
+  total_recorded: number;
+};
+
+/**
+ * Read finalized daily attendance sessions for a school recap period.
+ * @param month - Selected calendar month.
+ * @param year - Selected calendar year.
+ * @returns Session summaries visible to the signed-in recap manager.
+ */
+export async function listRecapSources(month: number, year: number): Promise<RecapSource[]> {
+  const result = await recapRequest<RecapSource[]>(
+    `v1/recaps/students/sources?bulan=${month}&tahun=${year}`,
+  );
+  return requireData(result);
 }

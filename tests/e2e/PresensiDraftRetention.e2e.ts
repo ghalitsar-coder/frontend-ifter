@@ -88,11 +88,13 @@ test('preserves a class and date draft and saves only the changed revision', asy
   await classPicker.selectOption('1');
   await expect(draftNotice).toBeVisible();
 
-  const datePicker = page.getByRole('combobox', { name: 'Tanggal' });
-  await datePicker.selectOption('6');
+  const datePicker = page.getByRole('button', { name: 'Pilih tanggal presensi' });
+  await datePicker.click();
+  await page.locator('td[data-day="2026-10-06"] button').click();
   await expect(roster.getByText('Aisyah Uji')).toBeVisible();
   await expect(draftNotice).toHaveCount(0);
-  await datePicker.selectOption('5');
+  await datePicker.click();
+  await page.locator('td[data-day="2026-10-05"] button').click();
   await expect(draftNotice).toBeVisible();
 
   const saved = page.waitForRequest(

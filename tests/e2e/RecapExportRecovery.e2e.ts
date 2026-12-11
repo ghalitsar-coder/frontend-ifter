@@ -64,6 +64,17 @@ test('downloads every filtered student row and disallows export after a failed r
   await page.getByPlaceholder('Cari nama siswa atau kelas').fill('Kelas uji');
   await expect(page.getByRole('row', { name: /[=]2\+2/u })).toHaveCount(0);
 
+  for (const [label, extension, magic] of [
+    ['Ekspor Excel (.xlsx)', '.xlsx', 'PK'],
+    ['Ekspor PDF', '.pdf', '%PDF-'],
+  ] as const) {
+    const ready = page.waitForEvent('download');
+    await page.getByRole('button', { name: label, exact: true }).click();
+    const file = await ready;
+    expect(file.suggestedFilename().endsWith(extension)).toBe(true);
+    const content = await readFile(await file.path());
+    expect(content.subarray(0, magic.length).toString()).toBe(magic);
+  }
   const students = await downloadRecap(page);
   expect(students.filename).toMatch(/^rekap-students-\d{4}-\d{2}\.csv$/u);
   expect(students.text.split('\r\n')).toHaveLength(13);

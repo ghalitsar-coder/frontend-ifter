@@ -9,6 +9,7 @@ import { buildHistoriCsv } from '@/components/presensi/presensiHistori';
 import { RecapMetricCards } from '@/components/rekap/RecapMetricCards';
 import type { RecapMetric } from '@/components/rekap/RecapMetricCards';
 import { RecapPeriodFilter } from '@/components/rekap/RecapPeriodFilter';
+import { RecapSources } from '@/components/rekap/RecapSources';
 import { RecapStatusBadge } from '@/components/rekap/RecapStatusBadge';
 import {
   AlertDialog,
@@ -33,6 +34,7 @@ import {
 } from '@/services/recapApi';
 import type { ClassRecapSummary, StaffRecap, StudentRecap } from '@/types/recap';
 import { downloadCsv } from '@/utils/csv';
+import { buildRecapExportTable, exportRecapToExcel, exportRecapToPdf } from './recapExport';
 import { buildClassRecapCsv, buildStaffRecapCsv } from './recapCsv';
 
 const PAGE_SIZE = 10;
@@ -595,28 +597,48 @@ function RecapExportButton(props: {
   count: number;
   isSuccess: boolean;
   isFetching: boolean;
+  filterLabel: string;
+  onError: () => void;
   rows: { students: StudentRecap[]; classes: ClassRecapSummary[]; staff: StaffRecap[] };
 }) {
   const t = useTranslations('RecapPage');
-  return (
-    <button
-      className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-sm transition hover:bg-stone-50 disabled:opacity-50"
-      disabled={props.count === 0 || !props.isSuccess || props.isFetching}
-      onClick={() => {
+  const [exporting, setExporting] = useState(false);
+  async function download(format: 'csv' | 'excel' | 'pdf') {
+    const period = `${props.year}-${String(props.month).padStart(2, '0')}`;
+    setExporting(true);
+    try {
+      if (format === 'csv') {
         const serialize = {
           classes: () => buildClassRecapCsv(props.rows.classes),
           staff: () => buildStaffRecapCsv(props.rows.staff),
           students: () => buildHistoriCsv(props.rows.students),
         }[props.mode];
-        const period = `${props.year}-${String(props.month).padStart(2, '0')}`;
         downloadCsv(serialize(), `rekap-${props.mode}-${period}.csv`);
-      }}
+        return;
+      }
+      const data = props.mode === 'classes' ? { mode: props.mode, rows: props.rows.classes }
+        : props.mode === 'staff' ? { mode: props.mode, rows: props.rows.staff }
+        : { mode: props.mode, rows: props.rows.students };
+      const table = buildRecapExportTable({ ...data, period, filterLabel: props.filterLabel });
+      await (format === 'excel' ? exportRecapToExcel(table) : exportRecapToPdf(table));
+    } catch {
+      props.onError();
+    } finally {
+      setExporting(false);
+    }
+  }
+  return (['csv', 'excel', 'pdf'] as const).map((format) => (
+    <button
+      key={format}
+      className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-sm transition hover:bg-stone-50 disabled:opacity-50"
+      disabled={props.count === 0 || !props.isSuccess || props.isFetching || exporting}
+      onClick={() => void download(format)}
       type="button"
     >
       <MaterialIcon className="text-[18px]" name="download" />
-      {t('btn_export_csv')}
+      {t(`btn_export_${format}`)}
     </button>
-  );
+  ));
 }
 
 export function RecapDashboard(props: { readOnly?: boolean }) {
@@ -834,6 +856,8 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
             count={activeCount}
             isSuccess={activeQuery.isSuccess}
             isFetching={activeQuery.isFetching}
+            filterLabel={[mode === 'staff' ? t('tab_staff') : classOptions.find((option) => option.id === classFilter)?.name ?? t('filter_all_classes'), search.trim()].filter(Boolean).join(' | ')}
+            onError={() => setNotice({ kind: 'error', text: t('error_export') })}
             rows={{ students: filteredStudents, classes: filteredClasses, staff: filteredStaff }}
           />
           <button
@@ -894,6 +918,7 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
       {mode === 'students' && studentsQuery.isSuccess && !hasStudentAttendance && (
         <p className="text-sm text-text-muted">{t('student_source_empty')}</p>
       )}
+      {!props.readOnly && mode !== 'staff' && <RecapSources month={bulan} year={tahun} />}
       <RecapPeriodFilter
         bulan={bulan}
         btnGenerateLabel={t('btn_generate')}

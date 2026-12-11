@@ -111,15 +111,15 @@ export function PresensiRecapTable(props: {
     <table className='w-full text-left border-collapse'>
       <thead>
         <tr className='bg-canvas-base/70 border-b border-border-subtle text-text-muted font-eyebrow text-eyebrow uppercase tracking-wider'>
-          <th className='py-3 px-6 font-semibold'>Siswa</th>
-          <th className='py-3 px-4 font-semibold text-center'>Hadir</th>
-          <th className='py-3 px-4 font-semibold text-center'>Sakit</th>
-          <th className='py-3 px-4 font-semibold text-center'>Izin</th>
-          <th className='py-3 px-4 font-semibold text-center'>Alpa</th>
+          <th className='py-3 px-6 font-semibold'>{t('col_name')}</th>
+          <th className='py-3 px-4 font-semibold text-center'>{t('legend_hadir')}</th>
+          <th className='py-3 px-4 font-semibold text-center'>{t('legend_sakit')}</th>
+          <th className='py-3 px-4 font-semibold text-center'>{t('legend_izin')}</th>
+          <th className='py-3 px-4 font-semibold text-center'>{t('legend_alpa')}</th>
           <th className='py-3 px-4 font-semibold text-center'>{t('legend_missing')}</th>
-          <th className='py-3 px-4 font-semibold text-center'>Persentase</th>
-          <th className='py-3 px-4 font-semibold text-center'>Status Kunci</th>
-          <th className='py-3 px-6 font-semibold text-right'>Aksi Kalender</th>
+          <th className='py-3 px-4 font-semibold text-center'>{t('col_rate')}</th>
+          <th className='py-3 px-4 font-semibold text-center'>{t('col_lock')}</th>
+          <th className='py-3 px-6 font-semibold text-right'>{t('col_action')}</th>
         </tr>
       </thead>
       <tbody className='divide-y divide-border-subtle font-body-md text-body-md'>

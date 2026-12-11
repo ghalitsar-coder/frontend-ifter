@@ -22,6 +22,42 @@ import { downloadCsv } from '@/utils/csv';
 
 const RECAP_PAGE_SIZE = 10;
 
+/**
+ * Group recap rows per class so the header can show which class the list belongs to.
+ *
+ * @param students - Recap rows of the active period.
+ * @returns One entry per class with its student count, sorted by class name.
+ */
+export function summarizeClasses(students: StudentRecap[]) {
+  const byClass = new Map<number, { class_name: string; studentCount: number }>();
+
+  for (const student of students) {
+    const current = byClass.get(student.class_id);
+
+    byClass.set(student.class_id, {
+      class_name: student.class_name,
+      studentCount: (current?.studentCount ?? 0) + 1,
+    });
+  }
+
+  return [...byClass.values()].sort((left, right) =>
+    left.class_name.localeCompare(right.class_name),
+  );
+}
+
+/**
+ * Whether a student needs follow up, meaning more than one absence or a low attendance rate.
+ *
+ * @param student - Recap row of the student.
+ * @returns True when the student belongs to the "needs attention" tab.
+ */
+export function needsAttention(student: StudentRecap) {
+  return (
+    student.total_alpa > 1 ||
+    (student.total_dijadwalkan > 0 && student.persentase_hadir < 90)
+  );
+}
+
 export function PresensiClassRecapView(props: { canVerify: boolean }) {
   const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
   const [semester, setSemester] = useState<'ganjil' | 'genap'>(() => new Date().getMonth() >= 6 ? 'ganjil' : 'genap');
@@ -123,7 +159,7 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
       return false;
     }
     if (activeTab === 'perhatian') {
-      return s.total_alpa > 1 || (s.total_dijadwalkan > 0 && s.persentase_hadir < 90);
+      return needsAttention(s);
     }
     if (activeTab === 'sempurna') {
       return s.total_dijadwalkan > 0 && s.persentase_hadir >= 100;
@@ -142,10 +178,11 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
       Math.abs(pageNumber - safePage) <= 1,
   );
 
+  const classLabel = summarizeClasses(students).map((entry) => entry.class_name).join(', ');
   const scheduled = students.reduce((total, student) => total + student.total_dijadwalkan, 0);
   const present = students.reduce((total, student) => total + student.total_hadir, 0);
   const avgRate = scheduled > 0 ? `${Math.round((present / scheduled) * 100)}%` : '—';
-  const attentionCount = students.filter((s) => s.total_alpa > 1 || (s.total_dijadwalkan > 0 && s.persentase_hadir < 90)).length;
+  const attentionCount = students.filter(needsAttention).length;
   const perfectCount = students.filter((s) => s.total_dijadwalkan > 0 && s.persentase_hadir >= 100).length;
 
   let tableBody: React.ReactNode;
@@ -186,6 +223,7 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
         </nav>
         <div className='flex flex-col lg:flex-row lg:items-end justify-between gap-6'>
           <div className='space-y-2 max-w-2xl'>
+            {classLabel && <p className='text-sm font-semibold text-pine-deep'>{classLabel}</p>}
             <h1 className='font-headline-xl text-headline-xl text-text-primary font-bold tracking-tight'>
               {t('page_title')}
             </h1>

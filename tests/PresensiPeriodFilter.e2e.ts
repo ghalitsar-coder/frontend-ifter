@@ -24,7 +24,21 @@ function sessionToken(roles: string[]) {
 test.describe('Presensi period filter', () => {
   test.describe.configure({ timeout: 90_000 });
 
-  test.beforeEach(async ({ context }) => {
+  test.beforeEach(async ({ context, page }) => {
+    await page.clock.setFixedTime(new Date('2026-07-01T09:00:00+07:00'));
+    await page.route('**/api/auth/session', (route) => route.fulfill({ json: { authenticated: true } }));
+    await page.route('**/api/backend/v1/classes{,?scope=assigned}', (route) =>
+      route.fulfill({ json: { data: [{ id: 1, nama_kelas: '1A', tingkat: 1, wali_kelas: null }] } }),
+    );
+    await page.route('**/api/backend/v1/attendance-sessions', async (route) => {
+      const { tanggal } = route.request().postDataJSON();
+      await route.fulfill({ json: { data: { id: 1, class_id: 1, tanggal, is_locked: false } } });
+    });
+    await page.route('**/api/backend/v1/attendance-sessions/1', (route) => route.fulfill({
+      json: { data: { session: { id: 1, class_id: 1, is_locked: false }, attendances: [
+        { student_id: 17, nama: 'Siswa Kalender', nis: '17', revision: 1, status: 'hadir', keterangan: null },
+      ] } },
+    }));
     await context.addCookies([
       {
         httpOnly: true,
@@ -39,45 +53,37 @@ test.describe('Presensi period filter', () => {
   test('picks the session through year, semester, month, and day', async ({ page }) => {
     await page.goto(PRESENSI_URL);
 
-    // The old raw date input must be gone, replaced by the four period controls.
     await expect(page.locator('input[type="date"]')).toHaveCount(0);
-    await expect(page.locator('select')).toHaveCount(3);
+    await expect(page.getByRole('button', { name: 'Pilih tanggal presensi' })).toBeVisible();
 
-    // The seeded roster renders far more than the three pupils of the base demo.
-    const rows = page.locator('#presensi-roster tbody tr');
-    await expect(rows.first()).toBeVisible();
-    expect(await rows.count()).toBeGreaterThan(5);
+    await expect(page.locator('#presensi-roster').getByText('Siswa Kalender')).toBeVisible();
   });
 
   test('limits the month choices to the selected semester', async ({ page }) => {
     await page.goto(PRESENSI_URL);
 
-    const monthSelect = page.locator('select').nth(1);
-
-    // Ganjil covers July to December.
-    await expect(monthSelect.locator('option')).toHaveCount(6);
-    await expect(monthSelect.locator('option').first()).toHaveText('Juli');
+    await page.getByRole('button', { name: 'Ganjil', exact: true }).click();
+    const datePicker = page.getByRole('button', { name: 'Pilih tanggal presensi' });
+    await datePicker.click();
+    await expect(page.getByRole('grid')).toHaveAccessibleName(/Juli/iu);
+    await expect(page.locator('button.rdp-button_previous')).toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Genap', exact: true }).click();
-
-    // Genap covers January to June.
-    await expect(monthSelect.locator('option')).toHaveCount(6);
-    await expect(monthSelect.locator('option').first()).toHaveText('Januari');
+    await datePicker.click();
+    await expect(page.getByRole('grid')).toHaveAccessibleName(/Januari/iu);
+    await expect(page.locator('button.rdp-button_previous')).toHaveAttribute('aria-disabled', 'true');
   });
 
   test('keeps February inside its real length', async ({ page }) => {
     await page.goto(PRESENSI_URL);
-
     await page.getByRole('button', { name: 'Genap', exact: true }).click();
-    const monthSelect = page.locator('select').nth(1);
-    const daySelect = page.locator('select').nth(2);
-
-    // February 2027 is not a leap year, so it ends on the 28th.
-    await monthSelect.selectOption('2');
-    await expect(daySelect.locator('option')).toHaveCount(28);
-
-    // TA 2025/2026 genap is 2026, also not a leap year.
-    await page.locator('select').first().selectOption('2025');
-    await expect(daySelect.locator('option')).toHaveCount(28);
+    await page.getByRole('button', { name: 'Pilih tanggal presensi' }).click();
+    await page.locator('button.rdp-button_next').click();
+    const grid = page.getByRole('grid');
+    await expect(grid).toHaveAccessibleName(/Februari/iu);
+    const calendarYear = Number((await grid.getAttribute('aria-label'))?.match(/\d{4}/u)?.[0]);
+    const lastDay = new Date(calendarYear, 2, 0).getDate();
+    await expect(grid.locator('td[data-day]:not([data-outside])')).toHaveCount(lastDay);
   });
 });

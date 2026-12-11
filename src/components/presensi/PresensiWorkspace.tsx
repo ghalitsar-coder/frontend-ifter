@@ -11,6 +11,7 @@ import { PresensiNotice } from '@/components/presensi/PresensiNotice';
 import {
   daysInMonth,
   periodDateValue,
+  periodSelectionForDate,
   PresensiPeriodFilter,
   semesterCalendarYear,
   semesterMonths,
@@ -295,7 +296,7 @@ export function PresensiWorkspace() {
   const [month, setMonth] = useState(openedMonth);
   const [day, setDay] = useState(() => openedOn.getDate());
   const tanggal = periodDateValue(academicYear, semester, month, day);
-  const periodYear = semesterCalendarYear(academicYear, semester);
+  const today = periodSelectionForDate(openedOn);
   const [drafts, setDrafts] = useState<Record<string, AttendanceDraft>>({});
   const [finalizeOpen, setFinalizeOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<PresensiFilter>('all');
@@ -345,9 +346,9 @@ export function PresensiWorkspace() {
     resetSessionSelection();
   };
 
-  const handleMonthChange = (nextMonth: number) => {
-    setMonth(nextMonth);
-    setDay((current) => Math.min(current, daysInMonth(periodYear, nextMonth)));
+  const handleDateSelect = (date: Date) => {
+    setMonth(date.getMonth() + 1);
+    setDay(date.getDate());
     resetSessionSelection();
   };
 
@@ -358,8 +359,12 @@ export function PresensiWorkspace() {
     resetSessionSelection();
   };
 
-  const handleDayChange = (nextDay: number) => {
-    setDay(nextDay);
+  const handleResetToToday = () => {
+    const now = periodSelectionForDate();
+    setAcademicYear(now.academicYear);
+    setSemester(now.semester);
+    setMonth(now.month);
+    setDay(now.day);
     resetSessionSelection();
   };
 
@@ -368,8 +373,9 @@ export function PresensiWorkspace() {
     day,
     month,
     onAcademicYearChange: handleAcademicYearChange,
-    onDayChange: handleDayChange,
-    onMonthChange: handleMonthChange,
+    isToday: academicYear === today.academicYear && semester === today.semester && month === today.month && day === today.day,
+    onDateSelect: handleDateSelect,
+    onResetToToday: handleResetToToday,
     onSemesterChange: handleSemesterChange,
     semester,
   };
@@ -659,6 +665,8 @@ export function PresensiWorkspace() {
           <PresensiNotice state="locked" text={t('locked_notice')} />
         ) : (
           <PresensiSessionBanner
+            saved={roster.some((row) => toPresensiStudent(row).status !== 'none')}
+            savedAt={currentSession.created_at}
             onFocusUnrecorded={handleFocusUnrecorded}
             onMarkRemainingPresent={handleMarkRemainingPresent}
             progressPercent={progressPercent}

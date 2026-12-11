@@ -9,8 +9,8 @@ type NoteTitleKey =
   | 'note_add'
   | 'note_alpa_unconfirmed'
   | 'note_document_verified'
-  | 'note_permission_letter'
-  | 'note_doctor_letter';
+  | 'note_doctor_letter'
+  | 'note_permission_letter';
 
 type NoteAction = {
   icon: string;
@@ -39,20 +39,18 @@ export function resolveNoteAction(student: PresensiStudent): NoteAction {
     };
   }
 
-  if (student.status === 'izin' && student.hasDocument) {
-    return {
-      icon: 'description',
-      titleKey: 'note_document_verified',
-      buttonClass: 'bg-blue-50 text-blue-800 hover:bg-blue-100 transition-colors',
-    };
-  }
-
   if (student.status === 'izin') {
-    return {
-      icon: 'military_tech',
-      titleKey: 'note_permission_letter',
-      buttonClass: 'bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors',
-    };
+    return student.hasDocument
+      ? {
+          icon: 'description',
+          titleKey: 'note_document_verified',
+          buttonClass: 'bg-blue-50 text-blue-800 hover:bg-blue-100 transition-colors',
+        }
+      : {
+          icon: 'military_tech',
+          titleKey: 'note_permission_letter',
+          buttonClass: 'bg-blue-50 text-blue-800 hover:bg-blue-100 transition-colors',
+        };
   }
 
   if (student.status === 'sakit') {
