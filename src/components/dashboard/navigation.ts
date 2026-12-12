@@ -167,7 +167,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             label: 'Data Siswa Kelas Saya',
             href: '/dashboard/siswa-kelas',
           },
-          { icon: 'summarize', label: 'Laporan Rapor & Absen' },
         ],
       },
       {
