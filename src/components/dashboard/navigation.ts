@@ -37,7 +37,6 @@ type NavSection = {
 
 export type RoleCallout =
   | { kind: 'mandate'; title: string; text: string }
-  | { kind: 'approval'; title: string; period: string; text: string; action: string }
   | { kind: 'sync'; label: string; value: string };
 
 export type RoleConfig = {
@@ -191,11 +190,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
         title: 'Ikhtisar Institusi',
         items: [
           { icon: 'insights', label: 'Dashboard Eksekutif', href: '/dashboard?role=kepsek' },
-          {
-            icon: 'draw',
-            label: 'Pengesahan & TTD Resmi',
-            badge: { label: '3 Perlu TTD', tone: 'amber' },
-          },
         ],
       },
       {
@@ -209,21 +203,7 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
           },
         ],
       },
-      {
-        title: 'Laporan Eksternal Dinas',
-        items: [
-          { icon: 'query_stats', label: 'Rekap & Analitik Dinas' },
-          { icon: 'account_balance', label: 'Profil & Akreditasi Sekolah' },
-        ],
-      },
     ],
-    callout: {
-      kind: 'approval',
-      title: 'Dokumen Siap TTD',
-      period: 'Bulan Okt 2026',
-      text: 'Rekap Matriks Presensi 840 Siswa & 52 Guru telah diverifikasi TU.',
-      action: 'Buka Meja TTD',
-    },
   },
   tu: {
     workspace: 'Logistik & TU',

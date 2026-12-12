@@ -126,24 +126,6 @@ const Callout = (props: { callout: RoleCallout }) => {
     );
   }
 
-  if (props.callout.kind === 'approval') {
-    return (
-      <div className="flex flex-col gap-2 rounded-xl bg-amber-surface p-3 text-amber-dark">
-        <div className="flex items-center justify-between">
-          <span className="font-label-md text-xs font-bold">{props.callout.title}</span>
-          <span className="font-caption text-[10px]">{props.callout.period}</span>
-        </div>
-        <p className="font-caption text-[11px] leading-tight">{props.callout.text}</p>
-        <button
-          className="w-full rounded-lg bg-pine-deep py-1.5 font-label-md text-[11px] font-semibold text-on-primary transition-colors hover:bg-pine-hover"
-          type="button"
-        >
-          {props.callout.action}
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div className="flex items-center justify-between rounded-xl bg-tertiary-container/60 p-3 text-on-primary">
       <div className="flex items-center gap-2">
