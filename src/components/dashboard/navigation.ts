@@ -260,16 +260,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
         ],
       },
       {
-        title: 'Master & Dapodik',
-        items: [
-          {
-            icon: 'upload_file',
-            label: 'Import Excel Massal',
-            badge: { label: '6 Gagal', tone: 'error' },
-          },
-        ],
-      },
-      {
         title: 'Dokumen & Arsip Cetak',
         items: [
           { icon: 'description', label: '', labelKey: 'nav_letter_submission', href: '/dashboard/surat' },
