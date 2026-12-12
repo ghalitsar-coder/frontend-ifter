@@ -118,7 +118,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
       {
         title: 'Governance & Root',
         items: [
-          { icon: 'manage_accounts', label: 'Manajemen Akun / RBAC' },
           { icon: 'settings', label: 'Pengaturan Sistem' },
         ],
       },
