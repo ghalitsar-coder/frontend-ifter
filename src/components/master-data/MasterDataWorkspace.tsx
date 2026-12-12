@@ -10,6 +10,7 @@ import {
 import { activeTeachers } from '@/components/master-data/masterDataOptions';
 import { MasterStaffAccounts, MasterStudents } from '@/components/master-data/MasterPeopleSetup';
 import { MasterSubjects } from '@/components/master-data/MasterSubjects';
+import { MasterTransfer } from '@/components/master-data/MasterTransfer';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/libs/I18nNavigation';
 import { loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
@@ -183,6 +184,7 @@ export function MasterDataWorkspace(props: { schoolId?: number }) {
       {data ? (
         <>
           <MasterProgress data={data} />
+          <MasterTransfer schoolId={data.school.id} />
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <MasterAcademicYears data={data} />
             <MasterClasses data={data} />

@@ -113,11 +113,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
         items: [
           { icon: 'summarize', label: 'Rekap Bulanan & Verifikasi', href: '/dashboard/rekap' },
           { icon: 'qr_code_scanner', label: 'Scan QR Kehadiran', href: '/dashboard/scan-qr' },
-          {
-            icon: 'table_view',
-            label: 'Import / Export Excel',
-            badge: { label: 'XLSX', tone: 'surface', box: true },
-          },
         ],
       },
       {
