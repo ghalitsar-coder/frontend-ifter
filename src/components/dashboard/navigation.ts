@@ -115,12 +115,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
           { icon: 'qr_code_scanner', label: 'Scan QR Kehadiran', href: '/dashboard/scan-qr' },
         ],
       },
-      {
-        title: 'Governance & Root',
-        items: [
-          { icon: 'settings', label: 'Pengaturan Sistem' },
-        ],
-      },
     ],
   },
   guru: {
