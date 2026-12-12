@@ -543,3 +543,9 @@ export function toPresensiStudent(attendance: SessionAttendance): PresensiStuden
     status: attendance.status ?? 'none',
   };
 }
+
+type HomeroomStudent = { id: number; nama: string; nis: string | null; nisn: string | null; class_id: number; nama_kelas: string };
+
+export async function getHomeroomStudents() {
+  return requireData(await requestEnvelope<HomeroomStudent[]>('v1/homeroom/students'));
+}

@@ -13,6 +13,7 @@ const RESTRICTED_PAGES = new Map<string, readonly string[]>([
   ['riwayat-presensi', ['guru']],
   ['audit-log', ['admin']],
   ['master-data', ['admin']],
+  ['siswa-kelas', ['guru']],
   ['presensi', ['guru']],
   ['qr', ['tu']],
   ['rekap', [...RECAP_MANAGERS, 'kepala_sekolah', 'kepsek']],

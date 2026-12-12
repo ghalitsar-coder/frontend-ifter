@@ -16,6 +16,7 @@ const resources = [
   { path: /^v1\/staff\/attendance\/(daily|me)$/u, methods: ['GET'] },
   { path: /^v1\/staff\/attendance\/daily\/[1-9]\d*$/u, methods: ['PUT'] },
   { path: /^v1\/audit-log$/u, methods: ['GET'] },
+  { path: /^v1\/homeroom\/students$/u, methods: ['GET'] },
   { path: /^v1\/classes$/u, methods: ['GET'] },
   { path: /^v1\/master-data$/u, methods: ['GET'] },
   {
