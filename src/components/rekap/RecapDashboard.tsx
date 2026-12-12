@@ -52,6 +52,7 @@ type VerifyRecapInput = RecapReview & {
 
 function hasReviewRevision(row: StudentRecap | StaffRecap): boolean {
   const scheduled = 'total_dijadwalkan' in row ? row.total_dijadwalkan : row.total_hari_kerja;
+  if ('total_hari_kerja' in row && row.total_belum_tercatat !== 0) return false;
   return row.id > 0 && Boolean(row.source_revision) && scheduled > 0;
 }
 
@@ -212,6 +213,7 @@ function RecapTable(props: {
     verify: string;
     verifying: string;
     verifyUnavailable: string;
+    incompleteStaff: string;
     workdays: string;
   };
 }) {
@@ -382,6 +384,9 @@ function RecapTable(props: {
                         });
                       }}
                     />
+                    {row.status_kunci === 'draft' && row.total_belum_tercatat > 0 && (
+                      <p className="mt-1 text-xs">{props.labels.incompleteStaff}</p>
+                    )}
                   </td>
                 ) : null}
               </tr>
@@ -1051,6 +1056,7 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
               verify: t('btn_verify'),
               verifying: t('verifying'),
               verifyUnavailable: t('verify_unavailable'),
+              incompleteStaff: t('incomplete_staff'),
               workdays: t('col_workdays'),
             }}
             mode={mode}

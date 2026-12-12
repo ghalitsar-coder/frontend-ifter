@@ -184,6 +184,22 @@ export async function createStaff(body: StaffInput) {
   return await write<MasterStaff>({ path: '/staff', body, method: 'POST' });
 }
 
+export async function updateStaffAccess(
+  staff: MasterStaff,
+  change: { roles: SchoolStaffRole[] } | { deactivate: true },
+) {
+  const result = await write<MasterStaff>({
+    path: `/staff/${staff.id}/access`,
+    body: { expected_auth_version: staff.auth_version, ...change },
+    method: 'PUT',
+  });
+  if (result.id !== staff.id || !Number.isSafeInteger(result.auth_version) ||
+      result.auth_version < staff.auth_version || result.is_active !== ('roles' in change)) {
+    throw invalidResponse();
+  }
+  return result;
+}
+
 export async function resetStaffPassword(options: {
   staffId: number;
   expectedAuthVersion: number;

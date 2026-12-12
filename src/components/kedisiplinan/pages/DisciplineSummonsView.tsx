@@ -44,20 +44,18 @@ import type {
   SchoolStudentRecord,
 } from '@/services/disciplineApi';
 
-function formatMeetingDisplay(iso: string): string {
-  if (!iso) {
-    return '-';
+function formatMeetingDisplay(letter: ParentSummonsRecord): string {
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'long',
+      timeStyle: 'long',
+      timeZone: letter.school_timezone || 'Asia/Jakarta',
+    }).format(new Date(letter.jadwal_pertemuan));
+  } catch {
+    return letter.jadwal_pertemuan;
   }
-  const clean = iso.replace('T', ' ').slice(0, 16);
-  return `${clean} WIB`;
 }
 
-/**
- * Full-CRUD Parent Summons view with official SD Islam Bakti Asih letter preview,
- * PDF print, and WhatsApp notification integration.
- *
- * @returns Rendered parent summons page.
- */
 export function DisciplineSummonsView() {
   const t = useTranslations('DisciplinePage');
   const [letters, setLetters] = useState<ParentSummonsRecord[]>([]);
@@ -73,10 +71,10 @@ export function DisciplineSummonsView() {
 
   // Form state
   const [selectedStudentId, setSelectedStudentId] = useState<number>(0);
-  const [nomorSurat, setNomorSurat] = useState('');
+  const [requestKey, setRequestKey] = useState('');
   const [tanggalSurat, setTanggalSurat] = useState(() => new Date().toISOString().slice(0, 10));
   const [jadwalPertemuan, setJadwalPertemuan] = useState('');
-  const [ruangan, setRuangan] = useState('Ruang Bimbingan Konseling (BK) SD Islam Bakti Asih');
+  const [ruangan, setRuangan] = useState('Ruang Bimbingan Konseling (BK)');
   const [namaOrtu, setNamaOrtu] = useState('');
   const [noHpOrtu, setNoHpOrtu] = useState('');
   const [alasan, setAlasan] = useState('');
@@ -106,6 +104,7 @@ export function DisciplineSummonsView() {
     void loadData();
   }, []);
 
+  const canPrint = Boolean(previewLetter?.school_name?.trim() && previewLetter.principal_name?.trim());
   const filtered = letters.filter((l) => {
     if (statusFilter === 'all') {
       return true;
@@ -115,15 +114,14 @@ export function DisciplineSummonsView() {
 
   const openCreateModal = () => {
     const first = students[0];
-    const seq = String(letters.length + 1).padStart(3, '0');
     const today = new Date().toISOString().slice(0, 10);
 
     setEditingLetter(null);
     setSelectedStudentId(first?.id ?? 0);
-    setNomorSurat(`${seq}/SD-BA/KESISWAAN/XI/2026`);
+    setRequestKey(crypto.randomUUID());
     setTanggalSurat(today);
     setJadwalPertemuan(`${today}T09:00`);
-    setRuangan('Ruang Bimbingan Konseling (BK) SD Islam Bakti Asih');
+    setRuangan('Ruang Bimbingan Konseling (BK)');
     setNamaOrtu(first ? `Orang Tua / Wali ${first.nama}` : '');
     setNoHpOrtu(normalizeSummonsPhone(first?.no_hp_ortu ?? null) ?? '');
     setAlasan('');
@@ -134,9 +132,11 @@ export function DisciplineSummonsView() {
   const openEditModal = (letter: ParentSummonsRecord) => {
     setEditingLetter(letter);
     setSelectedStudentId(letter.student_id);
-    setNomorSurat(letter.nomor_surat);
     setTanggalSurat(letter.tanggal_surat);
-    setJadwalPertemuan(letter.jadwal_pertemuan.slice(0, 16));
+    setJadwalPertemuan(new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit',
+    }).format(new Date(letter.jadwal_pertemuan)).replace(' ', 'T'));
     setRuangan(letter.ruangan);
     setNamaOrtu(letter.nama_ortu ?? '');
     setNoHpOrtu(normalizeSummonsPhone(letter.no_hp_ortu) ?? '');
@@ -157,8 +157,8 @@ export function DisciplineSummonsView() {
     if (savingLetter || (!editingLetter && !students.some((item) => item.id === selectedStudentId))) {
       return;
     }
-    if (!nomorSurat.trim() || !alasan.trim() || !jadwalPertemuan) {
-      showToast('Nomor surat, jadwal pertemuan, dan alasan wajib diisi.');
+    if (!ruangan.trim() || !alasan.trim() || !jadwalPertemuan) {
+      showToast('Ruangan, jadwal pertemuan, dan alasan wajib diisi.');
       return;
     }
     const phone = normalizeSummonsPhone(noHpOrtu);
@@ -167,7 +167,6 @@ export function DisciplineSummonsView() {
       return;
     }
     const payload = {
-      nomor_surat: nomorSurat.trim(),
       tanggal_surat: tanggalSurat,
       jadwal_pertemuan: jadwalPertemuan,
       ruangan: ruangan.trim(),
@@ -182,7 +181,7 @@ export function DisciplineSummonsView() {
             ...payload,
             catatan_hasil: catatanHasil.trim() || undefined,
           })
-        : await createParentSummons({ ...payload, student_id: selectedStudentId, status: 'draft' });
+        : await createParentSummons({ ...payload, request_key: requestKey, student_id: selectedStudentId, status: 'draft' });
       setLetters((current) =>
         editingLetter
           ? current.map((item) => item.id === saved.id ? saved : item)
@@ -278,7 +277,7 @@ export function DisciplineSummonsView() {
               <span>Pemanggilan Orang Tua</span>
             </div>
             <h1 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">
-              Manajemen Surat Pemanggilan Orang Tua (SD Islam Bakti Asih)
+              Manajemen Surat Pemanggilan Orang Tua
             </h1>
           </div>
         </div>
@@ -376,7 +375,7 @@ export function DisciplineSummonsView() {
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     <div className="font-semibold text-foreground">
-                      {formatMeetingDisplay(letter.jadwal_pertemuan)}
+                      {formatMeetingDisplay(letter)}
                     </div>
                     <div className="text-[11px] text-muted-foreground">{letter.ruangan}</div>
                   </td>
@@ -524,7 +523,7 @@ export function DisciplineSummonsView() {
         )}
       </AlertDialog>
 
-      {/* Official SD Islam Bakti Asih Letter Preview Modal */}
+      {/* Official letter preview */}
       {previewLetter && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs print:static print:bg-white print:p-0">
           <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-white text-slate-900 shadow-2xl print:border-0 print:shadow-none">
@@ -536,6 +535,7 @@ export function DisciplineSummonsView() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  disabled={!canPrint}
                   onClick={() => {
                     window.print();
                   }}
@@ -566,18 +566,20 @@ export function DisciplineSummonsView() {
               </div>
             </div>
 
-            <div className="space-y-4 p-8 font-serif text-sm leading-relaxed">
+            {!canPrint && (
+              <p role="status" className="px-6 pt-4 text-sm text-amber-900">
+                Untuk mencetak surat, lengkapi nama sekolah dan tetapkan satu kepala sekolah aktif.
+              </p>
+            )}
+            <div className={`space-y-4 p-8 font-serif text-sm leading-relaxed ${canPrint ? '' : 'print:hidden'}`}>
               {/* School Letterhead */}
               <div className="border-b-4 border-double border-slate-800 pb-4 text-center">
-                <p className="text-xs font-bold tracking-widest uppercase">
-                  YAYASAN PENDIDIKAN ISLAM BAKTI ASIH
-                </p>
                 <h2 className="text-xl font-black tracking-wide uppercase">
-                  SD ISLAM BAKTI ASIH
+                  {previewLetter.school_name || 'Nama sekolah belum tersedia'}
                 </h2>
-                <p className="text-xs text-slate-600">
-                  Jl. Bakti Asih No. 12, Bandung • Email: kesiswaan@sdbaktiasih.sch.id • Telp. (022) 720-xxxx
-                </p>
+                {previewLetter.school_npsn && previewLetter.school_npsn !== '00000000' && (
+                  <p className="text-xs text-slate-600">NPSN {previewLetter.school_npsn}</p>
+                )}
               </div>
 
               <div className="flex justify-between text-xs">
@@ -585,12 +587,11 @@ export function DisciplineSummonsView() {
                   <p>
                     Nomor : <span className="font-semibold">{previewLetter.nomor_surat}</span>
                   </p>
-                  <p>Lampiran : 1 Lembar Rekap Poin Kedisiplinan</p>
                   <p>
                     Hal : <span className="font-bold underline">Pemanggilan Orang Tua / Wali Siswa</span>
                   </p>
                 </div>
-                <p>Bandung, {previewLetter.tanggal_surat}</p>
+                <p>{previewLetter.tanggal_surat}</p>
               </div>
 
               <div className="pt-2 text-xs">
@@ -604,7 +605,7 @@ export function DisciplineSummonsView() {
               <p className="text-xs">Assalamu’alaikum Warahmatullahi Wabarakatuh,</p>
               <p className="text-justify text-xs">
                 Dengan hormat, dalam rangka pembinaan karakter dan penegakan tata tertib siswa di{' '}
-                <strong>SD Islam Bakti Asih</strong>, kami mengharap kehadiran Bapak/Ibu Orang
+                <strong>{previewLetter.school_name || 'sekolah'}</strong>, kami mengharap kehadiran Bapak/Ibu Orang
                 Tua/Wali dari siswa:
               </p>
 
@@ -633,7 +634,7 @@ export function DisciplineSummonsView() {
 
               <div className="rounded-lg border border-slate-300 bg-slate-50 p-3 text-xs">
                 <p className="font-bold">Jadwal Pertemuan Orang Tua & Kesiswaan:</p>
-                <p>Waktu : {formatMeetingDisplay(previewLetter.jadwal_pertemuan)}</p>
+                <p>Waktu : {formatMeetingDisplay(previewLetter)}</p>
                 <p>Tempat : {previewLetter.ruangan}</p>
               </div>
 
@@ -647,20 +648,19 @@ export function DisciplineSummonsView() {
               <div className="grid grid-cols-2 pt-6 text-center text-xs">
                 <div>
                   <p>Mengetahui,</p>
-                  <p className="font-bold">Kepala SD Islam Bakti Asih</p>
+                  <p className="font-bold">Kepala Sekolah</p>
                   <div className="h-16" />
-                  <p className="font-bold underline">Bapak Hendra</p>
-                  <p className="text-[11px] text-slate-600">NIP. 19800303...</p>
+                  <p className="font-bold underline">{previewLetter.principal_name || 'Belum ditetapkan'}</p>
+                  {previewLetter.principal_nip && <p className="text-[11px] text-slate-600">NIP. {previewLetter.principal_nip}</p>}
                 </div>
-                <div>
-                  <p>Koordinator Kesiswaan & BK,</p>
-                  <p className="font-bold">Bagian Tata Tertib</p>
+                {previewLetter.created_by_name && (<div>
+                  <p className="font-bold">Pembuat Surat</p>
                   <div className="h-16" />
                   <p className="font-bold underline">
-                    {previewLetter.created_by_name ?? 'Ibu Rina, S.Pd.'}
+                    {previewLetter.created_by_name}
                   </p>
-                  <p className="text-[11px] text-slate-600">NIP. 19800404...</p>
-                </div>
+                  {previewLetter.creator_nip && <p className="text-[11px] text-slate-600">NIP. {previewLetter.creator_nip}</p>}
+                </div>)}
               </div>
             </div>
           </div>
@@ -676,7 +676,6 @@ export function DisciplineSummonsView() {
                 <h3 className="text-base font-bold text-foreground">
                   {editingLetter ? 'Edit Surat Pemanggilan Orang Tua' : 'Buat Surat Panggilan Baru'}
                 </h3>
-                <p className="text-xs text-muted-foreground">SD Islam Bakti Asih</p>
               </div>
               <button
                 type="button"
@@ -720,15 +719,8 @@ export function DisciplineSummonsView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Nomor Surat *</label>
-                  <input
-                    type="text"
-                    value={nomorSurat}
-                    onChange={(e) => {
-                      setNomorSurat(e.target.value);
-                    }}
-                    className="w-full rounded-xl border border-border bg-surface-container-low p-2"
-                  />
+                  <label className="block font-bold">Nomor Surat</label>
+                  <p>{editingLetter?.nomor_surat ?? 'Diberikan otomatis saat disimpan'}</p>
                 </div>
                 <div className="space-y-1">
                   <label className="block font-bold">Tanggal Surat *</label>
@@ -745,7 +737,7 @@ export function DisciplineSummonsView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Jadwal Pertemuan *</label>
+                  <label className="block font-bold">Jadwal Pertemuan (WIB) *</label>
                   <input
                     type="datetime-local"
                     value={jadwalPertemuan}

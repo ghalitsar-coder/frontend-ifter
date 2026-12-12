@@ -47,7 +47,7 @@ export function DisciplineWatchlistView() {
   const [bkStatus, setBkStatus] = useState<CounselingStatus>('scheduled');
 
   // Summons quick-create form
-  const [letterNumber, setLetterNumber] = useState('');
+  const [requestKey, setRequestKey] = useState('');
   const [letterDate, setLetterDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [meetingDateTime, setMeetingDateTime] = useState('');
   const [room, setRoom] = useState('Ruang Bimbingan Konseling (BK) SD Islam Bakti Asih');
@@ -95,9 +95,8 @@ export function DisciplineWatchlistView() {
   };
 
   const openCreateSummons = (s: WatchlistStudentRecord) => {
-    const seq = String(Math.floor(10 + Math.random() * 89)).padStart(3, '0');
     setSummonsModalStudent(s);
-    setLetterNumber(`${seq}/SD-BA/KESISWAAN/XI/2026`);
+    setRequestKey(crypto.randomUUID());
     setLetterDate(new Date().toISOString().slice(0, 10));
     setMeetingDateTime(`${new Date().toISOString().slice(0, 10)}T09:00`);
     setRoom('Ruang Bimbingan Konseling (BK) SD Islam Bakti Asih');
@@ -133,7 +132,7 @@ export function DisciplineWatchlistView() {
 
   const handleSubmitSummons = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!summonsModalStudent || !letterNumber.trim() || !reason.trim()) {
+    if (!summonsModalStudent || !requestKey || !reason.trim()) {
       return;
     }
     const phone = normalizeSummonsPhone(parentPhone);
@@ -144,7 +143,7 @@ export function DisciplineWatchlistView() {
     try {
       await createParentSummons({
         student_id: summonsModalStudent.student_id,
-        nomor_surat: letterNumber.trim(),
+        request_key: requestKey,
         tanggal_surat: letterDate,
         jadwal_pertemuan: meetingDateTime,
         ruangan: room.trim(),
@@ -494,15 +493,8 @@ export function DisciplineWatchlistView() {
             >
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Nomor Surat *</label>
-                  <input
-                    type="text"
-                    value={letterNumber}
-                    onChange={(e) => {
-                      setLetterNumber(e.target.value);
-                    }}
-                    className="w-full rounded-xl border border-border bg-surface-container-low p-2"
-                  />
+                  <span className="block font-bold">Nomor Surat</span>
+                  <p>Diberikan otomatis saat disimpan</p>
                 </div>
                 <div className="space-y-1">
                   <label className="block font-bold">Tanggal Surat *</label>

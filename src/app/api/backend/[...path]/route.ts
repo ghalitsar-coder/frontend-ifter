@@ -27,6 +27,7 @@ const resources = [
   { path: /^v1\/master-data\/classes\/[1-9]\d*\/subjects\/[1-9]\d*$/u, methods: ['PUT'] },
   { path: /^v1\/master-data\/students\/[1-9]\d*\/enrollment$/u, methods: ['PUT'] },
   { path: /^v1\/master-data\/staff\/[1-9]\d*\/password-reset$/u, methods: ['POST'] },
+  { path: /^v1\/master-data\/staff\/[1-9]\d*\/access$/u, methods: ['PUT'] },
   { path: /^v1\/attendance-sessions$/u, methods: ['POST'] },
   { path: /^v1\/attendance-sessions\/[1-9]\d*$/u, methods: ['GET'] },
   { path: /^v1\/attendance-sessions\/[1-9]\d*\/attendances$/u, methods: ['PUT'] },

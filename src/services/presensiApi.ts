@@ -170,6 +170,7 @@ export type DailyStaffAttendance = {
   staff_id: number;
   nama: string;
   revision: number;
+  inactive?: boolean;
   period_locked: boolean;
   attendance: StaffAttendanceRecord | null;
 };

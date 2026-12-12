@@ -39,6 +39,8 @@ export type StudentViolationRecord = {
   created_at: string;
   nis: string | null;
   student_name: string;
+  incident_class_id?: number | null;
+  incident_grade?: number | null;
   nama_kelas: string | null;
   violation_code: string;
   violation_name: string;
@@ -137,6 +139,12 @@ export type UpdateCounselingPayload = {
 export type ParentSummonsStatus = 'draft' | 'sent' | 'completed';
 
 export type ParentSummonsRecord = {
+  school_name: string;
+  school_npsn: string;
+  school_timezone: string;
+  principal_name?: string;
+  principal_nip?: string;
+  creator_nip?: string;
   id: number;
   school_id: number;
   student_id: number;
@@ -162,7 +170,7 @@ export type ParentSummonsRecord = {
 
 export type CreateParentSummonsPayload = {
   student_id: number;
-  nomor_surat: string;
+  request_key?: string;
   tanggal_surat: string;
   jadwal_pertemuan: string;
   ruangan: string;
@@ -173,7 +181,6 @@ export type CreateParentSummonsPayload = {
 };
 
 export type UpdateParentSummonsPayload = {
-  nomor_surat: string;
   tanggal_surat: string;
   jadwal_pertemuan: string;
   ruangan: string;

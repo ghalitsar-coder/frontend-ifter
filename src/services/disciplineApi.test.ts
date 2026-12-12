@@ -110,7 +110,7 @@ describe('Discipline queries & mutations', () => {
 
     await createParentSummons({
       student_id: 1,
-      nomor_surat: '001/SD-BA/KESISWAAN/XI/2026',
+      request_key: 'bf2bee20-654e-4265-80fb-c97ecf25136d',
       tanggal_surat: '2026-11-23',
       jadwal_pertemuan: '2026-11-25T09:00',
       ruangan: 'Ruang BK',

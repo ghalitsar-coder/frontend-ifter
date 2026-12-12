@@ -119,6 +119,16 @@ function StaffRow({ staff, date, onSaved, reload }: {
     failure = 'Rekap sudah dikunci. Perubahan tidak disimpan.';
   }
 
+  if (staff.inactive && staff.attendance) {
+    return (
+      <article className={panelClass}>
+        <h2 className="font-semibold text-text-primary">{staff.nama} (nonaktif)</h2>
+        <p>{statusLabels[staff.attendance.status]}</p>
+        {staff.attendance.keterangan && <p>{staff.attendance.keterangan}</p>}
+      </article>
+    );
+  }
+
   return (
     <form
       className={panelClass}

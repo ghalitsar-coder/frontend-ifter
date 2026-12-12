@@ -19,29 +19,10 @@ import type { SchoolStudentRecord, StudentViolationRecord } from '@/services/dis
 import { getClasses } from '@/services/presensiApi';
 import type { ClassRecord } from '@/services/presensiApi';
 
-type ClassMatrixRow = {
-  classId: number;
-  className: string;
-  waliKelas: string;
-  studentCount: number;
-  atributCount: number;
-  kerapihanCount: number;
-  perilakuCount: number;
-  lainnyaCount: number;
-  totalIncidents: number;
-  totalPoints: number;
-  complianceRate: number;
-};
-
-function getStudentStatusLabel(points: number): string {
-  if (points >= 100) return 'SP3';
-  if (points >= 75) return 'SP2';
-  if (points >= 50) return 'SP1';
-  if (points >= 30) return 'Panggilan Ortu';
-  if (points >= 15) return 'Pembinaan Wali';
-  if (points > 0) return 'Catatan Ringan';
-  return 'Tertib (Aman)';
-}
+import { useTranslations } from 'next-intl';
+import { downloadCsv } from '@/utils/csv';
+import { buildDisciplineMatrix, classDetailCsv, getStudentStatusLabel, matrixCsv } from './disciplineMatrix';
+import type { ClassMatrixRow } from './disciplineMatrix';
 
 /**
  * Dynamic per-class Discipline Matrix with clickable per-class student breakdown
@@ -50,6 +31,7 @@ function getStudentStatusLabel(points: number): string {
  * @returns Rendered discipline matrix report page.
  */
 export function DisciplineMatrixView() {
+  const t = useTranslations('DisciplineMatrixPage');
   const [classes, setClasses] = useState<ClassRecord[]>([]);
   const [students, setStudents] = useState<SchoolStudentRecord[]>([]);
   const [violations, setViolations] = useState<StudentViolationRecord[]>([]);
@@ -83,43 +65,8 @@ export function DisciplineMatrixView() {
     void loadAll();
   }, []);
 
-  const filteredClasses = classes.filter((c) => {
-    if (selectedTingkat === 'all') {
-      return true;
-    }
-    return String(c.tingkat) === selectedTingkat;
-  });
-
-  const rows: ClassMatrixRow[] = filteredClasses.map((cls) => {
-    const classStudents = students.filter((s) => s.nama_kelas === cls.nama_kelas);
-    const classViolations = violations.filter((v) => v.nama_kelas === cls.nama_kelas);
-    const atributCount = classViolations.filter((v) => v.violation_category === 'atribut').length;
-    const kerapihanCount = classViolations.filter((v) => v.violation_category === 'kerapihan').length;
-    const perilakuCount = classViolations.filter((v) => v.violation_category === 'perilaku').length;
-    const lainnyaCount = classViolations.filter((v) => v.violation_category === 'lainnya').length;
-    const totalPoints = classViolations.reduce((sum, v) => sum + v.poin, 0);
-
-    const studentsWithViolations = new Set(classViolations.map((v) => v.student_id)).size;
-    const studentCount = classStudents.length;
-    const complianceRate =
-      studentCount > 0
-        ? Math.max(0, Math.round(((studentCount - studentsWithViolations) / studentCount) * 1000) / 10)
-        : 100;
-
-    return {
-      classId: cls.id,
-      className: cls.nama_kelas,
-      waliKelas: cls.wali_kelas ?? 'Wali Kelas',
-      studentCount,
-      atributCount,
-      kerapihanCount,
-      perilakuCount,
-      lainnyaCount,
-      totalIncidents: classViolations.length,
-      totalPoints,
-      complianceRate,
-    };
-  });
+  const rows = buildDisciplineMatrix({ classes, students, violations, unknownClass: t('unknown_class') })
+    .filter((row) => selectedTingkat === 'all' || String(row.grade) === selectedTingkat);
 
   const triggerPrint = (scope: 'matrix' | 'class') => {
     setPrintScope(scope);
@@ -129,58 +76,22 @@ export function DisciplineMatrixView() {
   };
 
   const handleExportCsv = () => {
-    const headers =
-      'Kelas,Wali Kelas,Jumlah Siswa,Atribut,Kerapihan,Perilaku,Lainnya,Total Insiden,Total Poin,Kepatuhan (%)\n';
-    const body = rows
-      .map(
-        (r) =>
-          `"${r.className}","${r.waliKelas}",${r.studentCount},${r.atributCount},${r.kerapihanCount},${r.perilakuCount},${r.lainnyaCount},${r.totalIncidents},${r.totalPoints},${r.complianceRate}`,
-      )
-      .join('\n');
-    const blob = new Blob([headers + body], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Matriks_Kedisiplinan_SD_Islam_Bakti_Asih_${Date.now()}.csv`);
-    document.body.append(link);
-    link.click();
-    link.remove();
+    downloadCsv(matrixCsv(rows), `Matriks_Kedisiplinan_SD_Islam_Bakti_Asih_${Date.now()}.csv`);
     showToast('Matriks kedisiplinan SD Islam Bakti Asih berhasil diekspor (.csv).');
   };
 
   const handleExportClassCsv = (row: ClassMatrixRow) => {
-    const classStudents = students.filter((s) => s.nama_kelas === row.className);
-    const headers = 'No,NIS,Nama Siswa,L/P,Jumlah Catatan,Total Poin,Status,Rincian Kode\n';
-    const body = classStudents
-      .map((s, idx) => {
-        const sVios = violations.filter((v) => v.student_id === s.id);
-        const pts = sVios.reduce((acc, v) => acc + v.poin, 0);
-        const codes = sVios.map((v) => `${v.violation_code}(+${v.poin})`).join('; ');
-        return `${idx + 1},"${s.nis ?? '-'}","${s.nama}","${s.jenis_kelamin}",${sVios.length},${pts},"${getStudentStatusLabel(pts)}","${codes || '-'}"`;
-      })
-      .join('\n');
-    const blob = new Blob([headers + body], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Laporan_Kedisiplinan_Kelas_${row.className}_${Date.now()}.csv`);
-    document.body.append(link);
-    link.click();
-    link.remove();
+    downloadCsv(classDetailCsv(row), `Laporan_Kedisiplinan_Kelas_${row.className}_${Date.now()}.csv`);
     showToast(`Data siswa Kelas ${row.className} berhasil diekspor (.csv).`);
   };
 
   const totalStudents = rows.reduce((s, r) => s + r.studentCount, 0);
   const totalIncidents = rows.reduce((s, r) => s + r.totalIncidents, 0);
   const totalPoints = rows.reduce((s, r) => s + r.totalPoints, 0);
-  const avgCompliance =
-    rows.length > 0
-      ? (rows.reduce((s, r) => s + r.complianceRate, 0) / rows.length).toFixed(1)
-      : '100.0';
-
-  const selectedClassStudents = selectedClassRow
-    ? students.filter((s) => s.nama_kelas === selectedClassRow.className)
-    : [];
+  const populatedRows = rows.filter((r) => r.complianceRate !== null);
+  const avgCompliance = populatedRows.length
+    ? `${(populatedRows.reduce((sum, r) => sum + (r.complianceRate ?? 0), 0) / populatedRows.length).toFixed(1)}%`
+    : '?';
 
   return (
     <div className="space-y-6">
@@ -249,7 +160,7 @@ export function DisciplineMatrixView() {
           </div>
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-xs">
             <span className="text-xs font-medium text-emerald-900">Rata-Rata Kepatuhan</span>
-            <p className="mt-1 text-2xl font-black text-emerald-900">{avgCompliance}%</p>
+            <p className="mt-1 text-2xl font-black text-emerald-900">{avgCompliance}</p>
           </div>
           <div className="rounded-2xl border border-amber-gold/40 bg-amber-surface/40 p-5 shadow-xs">
             <span className="text-xs font-medium text-amber-900">Total Catatan Insiden</span>
@@ -340,14 +251,14 @@ export function DisciplineMatrixView() {
               <tbody className="divide-y divide-border">
                 {rows.map((r) => (
                   <tr
-                    key={r.className}
+                    key={r.key}
                     onClick={() => {
                       setSelectedClassRow(r);
                     }}
                     className="cursor-pointer transition-colors hover:bg-pine-light/40"
                   >
                     <td className="px-6 py-3.5">
-                      <div className="font-bold text-foreground">Kelas {r.className}</div>
+                      <div className="font-bold text-foreground">Kelas {r.className}{r.archived && ` (${t('historical')})`}</div>
                       <div className="text-[11px] text-muted-foreground">{r.waliKelas}</div>
                     </td>
                     <td className="px-4 py-3.5 text-center font-semibold">{r.studentCount}</td>
@@ -369,7 +280,7 @@ export function DisciplineMatrixView() {
                       </span>
                     </td>
                     <td className="px-4 py-3.5 text-right font-bold text-pine-deep">
-                      {r.complianceRate}%
+                      {r.complianceLabel}
                     </td>
                     <td className="px-6 py-3.5 text-center print:hidden">
                       <button
@@ -414,7 +325,7 @@ export function DisciplineMatrixView() {
                     Daftar Seluruh Siswa — Kelas {selectedClassRow.className}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Wali Kelas: {selectedClassRow.waliKelas} • {selectedClassStudents.length} Siswa • Kepatuhan {selectedClassRow.complianceRate}%
+                    Wali Kelas: {selectedClassRow.waliKelas} • {selectedClassRow.studentCount} Siswa • Kepatuhan {selectedClassRow.complianceLabel}
                   </p>
                 </div>
               </div>
@@ -463,7 +374,7 @@ export function DisciplineMatrixView() {
                 LAPORAN KEDISIPLINAN SISWA KELAS {selectedClassRow.className}
               </h2>
               <p className="text-xs text-slate-600">
-                Wali Kelas: {selectedClassRow.waliKelas} • Jumlah Siswa: {selectedClassStudents.length} • Akumulasi Poin: {selectedClassRow.totalPoints} • Kepatuhan: {selectedClassRow.complianceRate}%
+                Wali Kelas: {selectedClassRow.waliKelas} • Jumlah Siswa: {selectedClassRow.studentCount} • Akumulasi Poin: {selectedClassRow.totalPoints} • Kepatuhan: {selectedClassRow.complianceLabel}
               </p>
             </div>
 
@@ -483,14 +394,14 @@ export function DisciplineMatrixView() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {selectedClassStudents.map((stu, idx) => {
-                    const stuViolations = violations.filter((v) => v.student_id === stu.id);
-                    const stuPoints = stuViolations.reduce((acc, v) => acc + v.poin, 0);
+                  {selectedClassRow.details.map((stu, idx) => {
+                    const stuViolations = stu.incidents;
+                    const stuPoints = stu.points;
                     return (
                       <tr key={stu.id} className="hover:bg-surface-container-low/60">
                         <td className="px-3 py-3 text-center font-medium">{idx + 1}</td>
                         <td className="px-3 py-3 font-mono text-[11px]">{stu.nis ?? '-'}</td>
-                        <td className="px-3 py-3 font-bold text-foreground">{stu.nama}</td>
+                        <td className="px-3 py-3 font-bold text-foreground">{stu.nama}{!stu.current && <span className="ml-2 font-normal text-muted-foreground">{t('historical')}</span>}</td>
                         <td className="px-3 py-3 text-center">{stu.jenis_kelamin}</td>
                         <td className="px-3 py-3 text-center">{stuViolations.length}</td>
                         <td className="px-3 py-3 text-center">
@@ -528,7 +439,7 @@ export function DisciplineMatrixView() {
                       </tr>
                     );
                   })}
-                  {selectedClassStudents.length === 0 && (
+                  {selectedClassRow.details.length === 0 && (
                     <tr>
                       <td colSpan={8} className="py-8 text-center text-muted-foreground">
                         Belum ada siswa aktif terdaftar di Kelas {selectedClassRow.className}.

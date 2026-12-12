@@ -1,4 +1,8 @@
 {
+  "DisciplineMatrixPage": {
+    "unknown_class": "Tanpa kelas tercatat",
+    "historical": "Riwayat"
+  },
   "SchoolPortalPage": {
     "school_name": "SD Islam Bakti Asih",
     "sign_in": "Masuk ke portal sekolah",
@@ -923,6 +927,12 @@
     "username": "Nama pengguna",
     "initial_password": "Kata sandi awal (min. 12 karakter)",
     "reset_password": "Atur ulang kata sandi",
+    "manage_access": "Kelola akses",
+    "manage_staff_access": "Kelola akses {name}",
+    "access_help": "Perubahan akses mengakhiri sesi aktif {username}. Riwayat presensi tetap tersimpan.",
+    "deactivate_staff": "Nonaktifkan akun ini",
+    "save_staff_access": "Simpan perubahan akses",
+    "staff_access_saved": "Akses {name} berhasil diperbarui.",
     "reset_password_account": "Atur ulang kata sandi {name}",
     "reset_password_help": "Sesi aktif akun {username} akan berakhir. Pengguna masuk kembali dengan kata sandi baru.",
     "reset_password_new": "Kata sandi baru (min. 12 karakter)",
@@ -1040,6 +1050,7 @@
     "error_generate": "Gagal generate rekap. Coba lagi.",
     "error_verify": "Gagal mengunci rekap. Coba lagi.",
     "error_verify_stale": "Rekap berubah atau periode belum siap dikunci. Tinjau kembali data sebelum mengunci rekap.",
+    "incomplete_staff": "Lengkapi presensi pada hari kerja yang belum tercatat.",
     "verify_unavailable": "Verifikasi memerlukan rekap dengan jadwal kehadiran.",
     "error_unauthorized": "Sesi berakhir atau akun tidak memiliki akses. Silakan masuk kembali.",
     "btn_export_excel": "Ekspor Excel (.xlsx)",

@@ -116,5 +116,8 @@ test('shows missing sessions and requires a fresh review when the source revisio
 
   await page.getByRole('tab', { name: 'Pegawai' }).click();
   await expect(page.getByRole('columnheader', { name: 'Belum tercatat' })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Pegawai Diuji/u })).toContainText('75%');
+  const staff = page.getByRole('row', { name: /Pegawai Diuji/u });
+  await expect(staff).toContainText('75%');
+  await expect(staff.getByRole('button', { name: 'Verifikasi' })).toBeDisabled();
+  await expect(staff).toContainText('Lengkapi presensi');
 });
