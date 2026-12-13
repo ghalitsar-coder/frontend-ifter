@@ -91,6 +91,65 @@ test('retries an academic year without losing input and reflects the saved activ
   expect(attempts).toBe(2);
 });
 
+test('offers a homeroom teacher only for their own class or another semester', async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await setSession({ context, url: baseURL ?? 'http://localhost:3008', role: 'admin' });
+  await page.route('**/api/backend/v1/master-data', async (route) => {
+    await route.fulfill({
+      json: {
+        data: {
+          school: { id: 5, nama: 'Sekolah Uji', jenjang: 'SD' },
+          academic_years: [8, 9].map((id) => ({
+            id,
+            nama: '2026/2027',
+            semester: id === 8 ? 'ganjil' : 'genap',
+            tgl_mulai: '2026-07-01',
+            tgl_selesai: '2026-12-31',
+            is_active: id === 8,
+          })),
+          classes: [1, 2, 3].map((id) => ({
+            id,
+            nama_kelas: String(id),
+            tingkat: 1,
+            academic_year_id: id === 3 ? 9 : 8,
+            wali_kelas_id: id === 1 ? 20 : null,
+          })),
+          staff: [
+            {
+              id: 20,
+              username: 'guru20',
+              nama: 'Guru Uji',
+              roles: ['guru'],
+              is_active: true,
+              auth_version: 1,
+              nip: null,
+              jabatan: null,
+              no_hp: null,
+            },
+          ],
+          students: [],
+          assignments: [],
+          subjects: [],
+          holidays: [],
+        },
+      },
+    });
+  });
+  await page.goto('/dashboard/master-data');
+  const panel = page.locator('#classes');
+  const room = panel.locator('select[name="class_id"]');
+  const teacher = panel.locator('select[name="staff_id"] option[value="20"]');
+  await room.selectOption('1');
+  await expect(teacher).toHaveCount(1);
+  await room.selectOption('2');
+  await expect(teacher).toHaveCount(0);
+  await room.selectOption('3');
+  await expect(teacher).toHaveCount(1);
+});
+
 test('keeps the master data route out of the teacher workspace', async ({
   baseURL,
   context,

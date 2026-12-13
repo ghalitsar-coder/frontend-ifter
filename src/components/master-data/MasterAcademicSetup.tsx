@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import {
   MasterField,
   MasterForm,
@@ -83,6 +84,16 @@ export function MasterClasses(props: { data: MasterData }) {
   const t = useTranslations('MasterDataPage');
   const years = academicYearOptions(props.data);
   const classes = classOptions(props.data);
+  const [classId, setClassId] = useState('');
+  const selected = props.data.classes.find((item) => item.id === Number(classId));
+  const occupied = new Set(
+    props.data.classes
+      .filter(
+        (item) => item.academic_year_id === selected?.academic_year_id && item.id !== selected?.id,
+      )
+      .map((item) => item.wali_kelas_id),
+  );
+  const teachers = teacherOptions(props.data).filter((teacher) => !occupied.has(teacher.value));
   const staff = new Map(props.data.staff.map((item) => [item.id, item.nama]));
   return (
     <MasterPanel id="classes" title={t('classes')}>
@@ -122,6 +133,8 @@ export function MasterClasses(props: { data: MasterData }) {
       </MasterForm>
       <MasterForm
         label={t('save_homeroom')}
+        conflictMessage={t('homeroom_conflict')}
+        onSaved={() =>{  setClassId(''); }}
         blocked={classes.length === 0 ? t('need_class') : undefined}
         action={async (data) =>
           await setHomeroomTeacher(
@@ -131,12 +144,18 @@ export function MasterClasses(props: { data: MasterData }) {
         }
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          <MasterSelect label={t('class')} name="class_id" options={classes} />
           <MasterSelect
+            label={t('class')}
+            name="class_id"
+            options={classes}
+            onChange={setClassId}
+          />
+          <MasterSelect
+            key={classId}
             label={t('homeroom')}
             name="staff_id"
             options={[
-              ...teacherOptions(props.data),
+              ...(selected ? teachers : []),
               { value: 'none', label: t('remove_homeroom') },
             ]}
           />

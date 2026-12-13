@@ -99,6 +99,7 @@ export function MasterForm(props: {
   children?: React.ReactNode;
   blocked?: string;
   compact?: boolean;
+  conflictMessage?: string;
   onSaved?: () => void;
 }) {
   const t = useTranslations('MasterDataPage');
@@ -133,7 +134,7 @@ export function MasterForm(props: {
         if (error.code === 'password_mismatch') {
           message = t('reset_password_mismatch');
         } else if (error.status === 409) {
-          message = t('conflict');
+          message = props.conflictMessage ?? t('conflict');
         } else if (error.status === 401 || error.status === 403) {
           message = t('session_failed');
         } else if (error.status === 422 || error.status === 400) {

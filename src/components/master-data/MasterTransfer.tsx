@@ -73,7 +73,9 @@ export function MasterTransfer({ schoolId, onSaved }: { schoolId: number; onSave
         error.status === 409
       ) {
         reason =
-          'Penugasan sudah diisi oleh admin lain. Periksa penugasan terbaru sebelum melanjutkan.';
+          kind === 'homerooms'
+            ? 'Kelas atau guru sudah memiliki penugasan wali kelas pada semester ini. Periksa penugasan terbaru.'
+            : 'Penugasan sudah diisi oleh admin lain. Periksa penugasan terbaru sebelum melanjutkan.';
       }
       setMessage(
         current

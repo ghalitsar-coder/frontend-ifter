@@ -918,6 +918,7 @@
     "homeroom_value": "Wali kelas: {teacher}",
     "remove_homeroom": "Lepas wali kelas",
     "save_homeroom": "Simpan wali kelas",
+    "homeroom_conflict": "Guru sudah menjadi wali kelas lain pada semester ini. Lepaskan penugasan sebelumnya jika ingin memindahkannya.",
     "add_student": "Tambah siswa",
     "student": "Siswa",
     "student_name": "Nama siswa",
