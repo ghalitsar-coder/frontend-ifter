@@ -36,6 +36,7 @@ export type Session = {
  * One roster row of a session; `status` and `keterangan` are null until recorded.
  */
 export type SessionAttendance = {
+  approved_letter?: 'izin' | 'sakit';
   student_id: number;
   nis: string | null;
   nama: string;
@@ -155,9 +156,9 @@ export class PresensiApiError extends Error {
   }
 }
 
-export type StaffAttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit' | 'alpa';
+type StaffAttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit' | 'alpa';
 
-export type StaffAttendanceRecord = {
+type StaffAttendanceRecord = {
   tanggal: string;
   status: StaffAttendanceStatus;
   metode: 'qr' | 'manual';
@@ -188,27 +189,6 @@ type PersonalStaffHistory = {
   time_zone: string;
   records: StaffAttendanceRecord[];
 };
-
-export async function getStaffAttendanceDay(date: string): Promise<StaffAttendanceDay> {
-  const query = date ? `?${new URLSearchParams({ tanggal: date })}` : '';
-  return requireData(await requestEnvelope<StaffAttendanceDay>(`v1/staff/attendance/daily${query}`));
-}
-
-export async function saveStaffAttendance(
-  staffID: number,
-  input: { tanggal: string; status: string; keterangan: string; revision: number },
-): Promise<DailyStaffAttendance> {
-  return requireData(await requestEnvelope<DailyStaffAttendance>(`v1/staff/attendance/daily/${staffID}`, {
-    body: JSON.stringify(input),
-    method: 'PUT',
-  }));
-}
-
-export async function getPersonalStaffAttendance(period: string): Promise<PersonalStaffHistory> {
-  const [year = '', month = ''] = period.split('-');
-  const query = period ? `?${new URLSearchParams({ bulan: month, tahun: year })}` : '';
-  return requireData(await requestEnvelope<PersonalStaffHistory>(`v1/staff/attendance/me${query}`));
-}
 
 /**
  * Call the Go backend through the /api/backend passthrough.
@@ -263,17 +243,44 @@ function requireData<T>(envelope: Envelope<T>): T {
   return envelope.data;
 }
 
+export async function getStaffAttendanceDay(date: string): Promise<StaffAttendanceDay> {
+  const query = date ? `?${new URLSearchParams({ tanggal: date })}` : '';
+  return requireData(
+    await requestEnvelope<StaffAttendanceDay>(`v1/staff/attendance/daily${query}`),
+  );
+}
+
+export async function saveStaffAttendance(
+  staffID: number,
+  input: { tanggal: string; status: string; keterangan: string; revision: number },
+): Promise<DailyStaffAttendance> {
+  return requireData(
+    await requestEnvelope<DailyStaffAttendance>(`v1/staff/attendance/daily/${staffID}`, {
+      body: JSON.stringify(input),
+      method: 'PUT',
+    }),
+  );
+}
+
+export async function getPersonalStaffAttendance(period: string): Promise<PersonalStaffHistory> {
+  const [year = '', month = ''] = period.split('-');
+  const query = period ? `?${new URLSearchParams({ bulan: month, tahun: year })}` : '';
+  return requireData(await requestEnvelope<PersonalStaffHistory>(`v1/staff/attendance/me${query}`));
+}
+
 /**
  * List the classes of the active academic year.
  *
+ * @param assignedOnly - Restricts results to classes assigned to the account.
  * @returns Every active class, ordered by tingkat then nama_kelas.
  * @throws {PresensiApiError} When the backend call fails.
  */
 export async function getClasses(assignedOnly = false): Promise<ClassRecord[]> {
-  const envelope = await requestEnvelope<ClassRecord[]>(assignedOnly ? 'v1/classes?scope=assigned' : 'v1/classes');
+  const envelope = await requestEnvelope<ClassRecord[]>(
+    assignedOnly ? 'v1/classes?scope=assigned' : 'v1/classes',
+  );
 
-  // Go drops the `data` key for an empty list, which means no classes.
-  return envelope.data ?? [];
+  return requireData(envelope);
 }
 
 /**
@@ -539,12 +546,20 @@ export function toPresensiStudent(attendance: SessionAttendance): PresensiStuden
     initials: toInitials(attendance.nama),
     name: attendance.nama,
     nisn: attendance.nis ?? '',
+    ...(attendance.approved_letter && { approvedLetter: attendance.approved_letter }),
     note: attendance.keterangan ?? undefined,
     status: attendance.status ?? 'none',
   };
 }
 
-type HomeroomStudent = { id: number; nama: string; nis: string | null; nisn: string | null; class_id: number; nama_kelas: string };
+type HomeroomStudent = {
+  id: number;
+  nama: string;
+  nis: string | null;
+  nisn: string | null;
+  class_id: number;
+  nama_kelas: string;
+};
 
 export async function getHomeroomStudents() {
   return requireData(await requestEnvelope<HomeroomStudent[]>('v1/homeroom/students'));

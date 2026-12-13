@@ -12,7 +12,7 @@ export type ViolationTypeRecord = {
   school_id: number;
   kode: string;
   nama: string;
-  kategori: 'atribut' | 'kerapihan' | 'perilaku' | 'lainnya' | string;
+  kategori: string;
   poin_default: number;
   is_active: boolean;
   created_at: string;
@@ -103,6 +103,7 @@ export type WatchlistStudentRecord = {
 export type CounselingStatus = 'scheduled' | 'ongoing' | 'completed';
 
 export type CounselingRecord = {
+  revision: number;
   id: number;
   school_id: number;
   student_id: number;
@@ -129,6 +130,7 @@ export type CreateCounselingPayload = {
 };
 
 export type UpdateCounselingPayload = {
+  expected_revision: number;
   tanggal: string;
   topik: string;
   catatan?: string;
@@ -297,7 +299,9 @@ async function deleteResource(path: string): Promise<void> {
 }
 
 export async function fetchViolationTypes(includeInactive = false): Promise<ViolationTypeRecord[]> {
-  const path = includeInactive ? 'v1/discipline/types?include_inactive=true' : 'v1/discipline/types';
+  const path = includeInactive
+    ? 'v1/discipline/types?include_inactive=true'
+    : 'v1/discipline/types';
   const envelope = await requestEnvelope<ViolationTypeRecord[]>(path);
   return requireData(envelope);
 }
@@ -367,20 +371,6 @@ export async function updateViolationRecord(
     method: 'PUT',
     body: JSON.stringify(payload),
   });
-  return requireData(envelope);
-}
-
-export async function updateViolationFollowup(
-  id: number,
-  tindakLanjut: string,
-): Promise<StudentViolationRecord> {
-  const envelope = await requestEnvelope<StudentViolationRecord>(
-    `v1/discipline/records/${id}/followup`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify({ tindak_lanjut: tindakLanjut }),
-    },
-  );
   return requireData(envelope);
 }
 
@@ -500,8 +490,8 @@ export async function updateCounselingRecord(
   return requireData(envelope);
 }
 
-export async function deleteCounselingRecord(id: number): Promise<void> {
-  await deleteResource(`v1/discipline/counseling/${id}`);
+export async function deleteCounselingRecord(id: number, revision: number): Promise<void> {
+  await deleteResource(`v1/discipline/counseling/${id}?expected_revision=${revision}`);
 }
 
 export async function fetchParentSummons(filter?: {

@@ -157,10 +157,14 @@ export async function createMasterClass(body: ClassInput) {
   return await write<MasterClass>({ path: '/classes', body, method: 'POST' });
 }
 
-export async function setHomeroomTeacher(classId: number, staffId: number | null) {
+export async function setHomeroomTeacher(
+  classId: number,
+  staffId: number | null,
+  onlyIfEmpty = false,
+) {
   return await write<MasterClass>({
     path: `/classes/${classId}/homeroom`,
-    body: { staff_id: staffId },
+    body: { staff_id: staffId, ...(onlyIfEmpty && { only_if_empty: true }) },
     method: 'PUT',
   });
 }
@@ -193,8 +197,12 @@ export async function updateStaffAccess(
     body: { expected_auth_version: staff.auth_version, ...change },
     method: 'PUT',
   });
-  if (result.id !== staff.id || !Number.isSafeInteger(result.auth_version) ||
-      result.auth_version < staff.auth_version || result.is_active !== ('roles' in change)) {
+  if (
+    result.id !== staff.id ||
+    !Number.isSafeInteger(result.auth_version) ||
+    result.auth_version < staff.auth_version ||
+    result.is_active !== 'roles' in change
+  ) {
     throw invalidResponse();
   }
   return result;
@@ -221,13 +229,14 @@ export async function createSubject(body: SubjectInput) {
 }
 
 export async function assignSubject(options: {
+  onlyIfEmpty?: boolean;
   classId: number;
   subjectId: number;
   teacherId: number;
 }) {
   return await write<MasterAssignment>({
     path: `/classes/${options.classId}/subjects/${options.subjectId}`,
-    body: { teacher_id: options.teacherId },
+    body: { teacher_id: options.teacherId, ...(options.onlyIfEmpty && { only_if_empty: true }) },
     method: 'PUT',
   });
 }

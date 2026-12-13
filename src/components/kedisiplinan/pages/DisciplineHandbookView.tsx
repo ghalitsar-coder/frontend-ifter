@@ -36,6 +36,15 @@ function getBadgeStyle(points: number): string {
   return 'bg-surface-card text-pine-deep border border-border';
 }
 
+async function loadTypes(setViolationTypes: (items: ViolationTypeRecord[]) => void) {
+  try {
+    const data = await fetchViolationTypes(true);
+    setViolationTypes(data);
+  } catch {
+    // Keep current list if offline.
+  }
+}
+
 /**
  * Interactive Discipline Handbook page with live violation type CRUD.
  *
@@ -55,17 +64,8 @@ export function DisciplineHandbookView() {
     }, 3500);
   };
 
-  const loadTypes = async () => {
-    try {
-      const data = await fetchViolationTypes(true);
-      setViolationTypes(data);
-    } catch {
-      // Keep current list if offline.
-    }
-  };
-
   useEffect(() => {
-    void loadTypes();
+    void loadTypes(setViolationTypes);
   }, []);
 
   const filteredRules = violationTypes.filter((rule) => {
@@ -175,7 +175,9 @@ export function DisciplineHandbookView() {
         <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
           <span className="text-xs font-bold text-pine-deep">15 – 29 Poin</span>
           <p className="mt-1 text-sm font-bold text-foreground">Pembinaan Wali Kelas</p>
-          <p className="mt-1 text-xs text-muted-foreground">Teguran lisan & buku penghubung siswa.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Teguran lisan & buku penghubung siswa.
+          </p>
         </div>
         <div className="rounded-2xl border border-amber-gold/40 bg-amber-surface/40 p-4 shadow-xs">
           <span className="text-xs font-bold text-amber-dark">30 – 49 Poin</span>
@@ -185,12 +187,16 @@ export function DisciplineHandbookView() {
         <div className="rounded-2xl border border-red-200 bg-red-50/40 p-4 shadow-xs">
           <span className="text-xs font-bold text-red-700">50 – 74 Poin</span>
           <p className="mt-1 text-sm font-bold text-foreground">Surat Peringatan 1 (SP1)</p>
-          <p className="mt-1 text-xs text-muted-foreground">Pembinaan intensif bersama Kepala Sekolah.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Pembinaan intensif bersama Kepala Sekolah.
+          </p>
         </div>
         <div className="rounded-2xl border border-red-300 bg-red-100/50 p-4 shadow-xs">
           <span className="text-xs font-bold text-red-800">≥ 75 Poin</span>
           <p className="mt-1 text-sm font-bold text-foreground">SP2 / Evaluasi Khusus</p>
-          <p className="mt-1 text-xs text-muted-foreground">Skorsing pembinaan karakter & konferensi kasus.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Skorsing pembinaan karakter & konferensi kasus.
+          </p>
         </div>
       </div>
 
@@ -270,7 +276,9 @@ export function DisciplineHandbookView() {
                     {categoryTitles[rule.kategori] ?? rule.kategori}
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className={`rounded-lg px-2.5 py-0.5 font-bold ${getBadgeStyle(rule.poin_default)}`}>
+                    <span
+                      className={`rounded-lg px-2.5 py-0.5 font-bold ${getBadgeStyle(rule.poin_default)}`}
+                    >
                       +{rule.poin_default} Poin
                     </span>
                   </td>
@@ -306,7 +314,7 @@ export function DisciplineHandbookView() {
           setIsManageOpen(false);
         }}
         onChanged={() => {
-          void loadTypes();
+          void loadTypes(setViolationTypes);
         }}
         onNotify={showToast}
       />

@@ -4,10 +4,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
-import { formats, importRow, makeWorkbook, readWorkbook } from './masterWorkbook';
+import { PresensiApiError } from '@/services/presensiApi';
+import { formats, importRow, isMasterKind, makeWorkbook, readWorkbook } from './masterWorkbook';
 import type { MasterKind } from './masterWorkbook';
 
-export function MasterTransfer({ schoolId }: { schoolId: number }) {
+export function MasterTransfer({ schoolId, onSaved }: { schoolId: number; onSaved?: () => void }) {
   const cache = useQueryClient();
   const [kind, setKind] = useState<MasterKind>('academic_years');
   const [file, setFile] = useState<File>();
@@ -17,7 +18,9 @@ export function MasterTransfer({ schoolId }: { schoolId: number }) {
   const input = useRef<HTMLInputElement>(null);
 
   async function run(action: 'template' | 'export' | 'import') {
-    if (pending.current) return;
+    if (pending.current) {
+      return;
+    }
     pending.current = true;
     setBusy(true);
     setMessage('Memproses…');
@@ -27,16 +30,25 @@ export function MasterTransfer({ schoolId }: { schoolId: number }) {
     try {
       const data = await loadMasterData(schoolId);
       if (action === 'import') {
-        if (!file) throw new Error('Pilih file Excel terlebih dahulu.');
+        if (!file) {
+          throw new Error('Pilih file Excel terlebih dahulu.');
+        }
         const rows = await readWorkbook(await file.arrayBuffer(), kind, schoolId);
         for (const row of rows) {
           current = row.number;
-          if (await importRow(kind, row.values, data)) saved++;
-          else skipped++;
+          // Each row must see changes made by earlier rows and stop on the first error.
+          // oxlint-disable-next-line no-await-in-loop
+          if (await importRow(kind, row.values, data)) {
+            saved += 1;
+          } else {
+            skipped += 1;
+          }
         }
         setMessage(`Selesai. ${saved} baris tersimpan, ${skipped} baris sudah ada.`);
         setFile(undefined);
-        if (input.current) input.current.value = '';
+        if (input.current) {
+          input.current.value = '';
+        }
       } else {
         const buffer = await makeWorkbook(kind, data, action === 'template');
         const url = URL.createObjectURL(
@@ -48,18 +60,33 @@ export function MasterTransfer({ schoolId }: { schoolId: number }) {
         link.href = url;
         link.download = `${action}-${kind}-${schoolId}.xlsx`;
         link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 1000);
         setMessage('File Excel siap diunduh.');
       }
     } catch (error) {
-      const reason = error instanceof Error ? error.message : 'Permintaan gagal.';
+      let reason = error instanceof Error ? error.message : 'Permintaan gagal.';
+      if (
+        (kind === 'homerooms' || kind === 'assignments') &&
+        error instanceof PresensiApiError &&
+        error.status === 409
+      ) {
+        reason =
+          'Penugasan sudah diisi oleh admin lain. Periksa penugasan terbaru sebelum melanjutkan.';
+      }
       setMessage(
         current
           ? `Impor berhenti di baris ${current}. ${saved} tersimpan, ${skipped} sudah ada. Periksa data, lalu lanjutkan dari baris tersebut. ${reason}`
           : reason,
       );
     } finally {
-      if (action === 'import') await cache.invalidateQueries({ queryKey: MASTER_DATA_QUERY_KEY });
+      if (saved > 0) {
+        onSaved?.();
+      }
+      if (action === 'import') {
+        await cache.invalidateQueries({ queryKey: MASTER_DATA_QUERY_KEY });
+      }
       pending.current = false;
       setBusy(false);
     }
@@ -75,10 +102,15 @@ export function MasterTransfer({ schoolId }: { schoolId: number }) {
             className="ml-3 rounded border p-2"
             value={kind}
             onChange={(event) => {
-              setKind(event.target.value as MasterKind);
+              if (!isMasterKind(event.target.value)) {
+                return;
+              }
+              setKind(event.target.value);
               setMessage('');
               setFile(undefined);
-              if (input.current) input.current.value = '';
+              if (input.current) {
+                input.current.value = '';
+              }
             }}
           >
             {Object.entries(formats).map(([key, format]) => (
@@ -89,10 +121,20 @@ export function MasterTransfer({ schoolId }: { schoolId: number }) {
           </select>
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => void run('template')}>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              await run('template');
+            }}
+          >
             Unduh template
           </Button>
-          <Button variant="outline" onClick={() => void run('export')}>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              await run('export');
+            }}
+          >
             Ekspor data
           </Button>
         </div>
@@ -111,14 +153,17 @@ export function MasterTransfer({ schoolId }: { schoolId: number }) {
               setMessage('');
             }}
           />
-          <Button disabled={!file || busy} onClick={() => void run('import')}>
+          <Button
+            disabled={!file || busy}
+            onClick={async () => {
+              await run('import');
+            }}
+          >
             Impor data
           </Button>
         </div>
       </fieldset>
-      <p role="status" className="text-sm">
-        {message}
-      </p>
+      <output className="block text-sm">{message}</output>
     </section>
   );
 }

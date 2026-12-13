@@ -109,7 +109,7 @@ export function periodSelectionForDate(today: Date = new Date()): PresensiPeriod
  * @param semester - Semester whose months stay selectable.
  * @returns Predicate returning true for days that must be disabled.
  */
-export function isOutsideSemester(semester: PresensiSemester) {
+function isOutsideSemester(semester: PresensiSemester) {
   const allowed = semesterMonths(semester);
 
   return (date: Date) => !allowed.includes(date.getMonth() + 1);

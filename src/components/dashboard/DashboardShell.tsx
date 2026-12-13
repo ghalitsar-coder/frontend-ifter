@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { MaterialIcon } from '@/components/landing/MaterialIcon';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
+import type { DashboardProfile } from '@/libs/DashboardSession';
 import { Link, usePathname } from '@/libs/I18nNavigation';
 import { roleConfigs } from './navigation';
 import type { DashboardRole, NavBadgeTone, NavItem, RoleCallout } from './navigation';
@@ -109,41 +110,47 @@ const NavItemRow = (props: {
   );
 };
 
-const Callout = (props: { callout: RoleCallout }) => {
-  if (props.callout.kind === 'mandate') {
-    return (
-      <div className="flex flex-col gap-1 rounded-xl bg-pine-hover p-3 text-on-primary">
-        <div className="flex items-center gap-1.5 text-amber-gold">
-          <MaterialIcon className="text-[16px]" name="info" />
-          <span className="font-eyebrow text-[11px] tracking-wider uppercase">
-            {props.callout.title}
-          </span>
-        </div>
-        <p className="font-caption text-[11px] leading-snug text-primary-fixed-dim">
-          {props.callout.text}
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center justify-between rounded-xl bg-tertiary-container/60 p-3 text-on-primary">
-      <div className="flex items-center gap-2">
-        <span className="size-2.5 rounded-full bg-status-present" />
-        <span className="font-caption text-caption text-primary-fixed-dim">
-          {props.callout.label}
-        </span>
-      </div>
-      <span className="font-eyebrow text-[10px] font-bold tracking-wider text-amber-gold uppercase">
-        {props.callout.value}
+const Callout = (props: { callout: RoleCallout }) => (
+  <div className="flex flex-col gap-1 rounded-xl bg-pine-hover p-3 text-on-primary">
+    <div className="flex items-center gap-1.5 text-amber-gold">
+      <MaterialIcon className="text-[16px]" name="info" />
+      <span className="font-eyebrow text-[11px] tracking-wider uppercase">
+        {props.callout.title}
       </span>
     </div>
-  );
-};
+    <p className="font-caption text-[11px] leading-snug text-primary-fixed-dim">
+      {props.callout.text}
+    </p>
+  </div>
+);
 
-export const DashboardShell = (props: { children: React.ReactNode; role: DashboardRole }) => {
+function sidebarLayout(effectiveCollapsed: boolean, isMobile: boolean, drawerOpen: boolean) {
+  const asideWidth = effectiveCollapsed ? 'w-20' : 'w-72';
+  const asideSlide = isMobile && !drawerOpen ? '-translate-x-full' : 'translate-x-0';
+  const desktopPad = effectiveCollapsed ? 'pl-20' : 'pl-72';
+  const desktopInset = effectiveCollapsed ? 'left-20' : 'left-72';
+  const contentPad = isMobile ? 'pl-0' : desktopPad;
+  const headerInset = isMobile ? 'left-0' : desktopInset;
+
+  return { asideWidth, asideSlide, contentPad, headerInset };
+}
+
+export const DashboardShell = (props: {
+  children: React.ReactNode;
+  role: DashboardRole;
+  profile: DashboardProfile | null;
+}) => {
   const searchParams = useSearchParams();
   const config = roleConfigs[props.role];
+  const t = useTranslations('DashboardLayout');
+  const { profile } = props;
+  const displayName = profile?.name ?? config.headerRole;
+  const initials = displayName
+    .trim()
+    .split(/\s+/u)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('');
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -162,12 +169,11 @@ export const DashboardShell = (props: { children: React.ReactNode; role: Dashboa
       ? pathname === item.href.split('?')[0]
       : pathname === '/dashboard/segera' && searchParams.get('item') === item.label;
 
-  const asideWidth = effectiveCollapsed ? 'w-20' : 'w-72';
-  const asideSlide = isMobile && !drawerOpen ? '-translate-x-full' : 'translate-x-0';
-  const desktopPad = effectiveCollapsed ? 'pl-20' : 'pl-72';
-  const desktopInset = effectiveCollapsed ? 'left-20' : 'left-72';
-  const contentPad = isMobile ? 'pl-0' : desktopPad;
-  const headerInset = isMobile ? 'left-0' : desktopInset;
+  const { asideWidth, asideSlide, contentPad, headerInset } = sidebarLayout(
+    effectiveCollapsed,
+    isMobile,
+    drawerOpen,
+  );
 
   return (
     <div className="min-h-screen bg-surface font-body-md text-on-surface antialiased">
@@ -247,7 +253,7 @@ export const DashboardShell = (props: { children: React.ReactNode; role: Dashboa
         <ProfileMenu
           align="start"
           config={config}
-          role={props.role}
+          displayName={displayName}
           side="top"
           triggerClassName={`flex w-full cursor-pointer items-center gap-2.5 bg-tertiary-container/40 p-3 transition-colors hover:bg-tertiary-container/70 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-gold/60 ${
             effectiveCollapsed ? 'justify-center px-0' : 'justify-start px-3'
@@ -256,15 +262,15 @@ export const DashboardShell = (props: { children: React.ReactNode; role: Dashboa
           <div
             className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${config.user.avatarClassName}`}
           >
-            {config.user.initials}
+            {initials}
           </div>
           {effectiveCollapsed ? null : (
             <div className="flex flex-col overflow-hidden">
               <span className="truncate font-label-md text-xs font-semibold text-on-primary">
-                {config.user.name}
+                {displayName}
               </span>
               <span className="truncate font-caption text-[10px] text-primary-fixed-dim">
-                {config.user.meta}
+                {config.headerRole}
               </span>
             </div>
           )}
@@ -306,19 +312,20 @@ export const DashboardShell = (props: { children: React.ReactNode; role: Dashboa
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
                   <span className="font-headline-sm text-base font-bold text-text-primary">
-                    SD Islam Bakti Asih
+                    {profile?.school ?? t('school_workspace')}
                   </span>
                   <span className="inline-flex items-center rounded-full bg-status-present px-2 py-0.5 text-[11px] font-semibold tracking-wide text-pine-deep">
-                    TA 2026/2027 Ganjil
+                    {profile ? profile.period || t('no_period') : t('period_unavailable')}
                   </span>
                 </div>
                 <div className="mt-0.5 flex items-center gap-2 text-xs text-text-muted">
                   <MaterialIcon className="text-[14px] text-amber-dark" name="calendar_today" />
-                  <span>Kamis, 24 Okt 2026</span>
-                  <span className="text-border-control">•</span>
-                  <span className="flex items-center gap-1 font-medium text-pine-deep">
-                    <span className="size-1.5 animate-pulse rounded-full bg-pine-deep" />
-                    Sesi Pagi Berjalan
+                  <span>
+                    {profile &&
+                      new Intl.DateTimeFormat('id-ID', {
+                        dateStyle: 'full',
+                        timeZone: profile.time_zone,
+                      }).format(new Date())}
                   </span>
                 </div>
               </div>
@@ -326,39 +333,16 @@ export const DashboardShell = (props: { children: React.ReactNode; role: Dashboa
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="relative hidden w-72 md:block">
-              <MaterialIcon
-                className="absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
-                name="search"
-              />
-              <input
-                aria-label="Pencarian NIS, nama siswa, atau guru"
-                className="h-10 w-full rounded-xl border border-border-control bg-canvas-base pr-4 pl-9 text-sm text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
-                placeholder="Cari NIS, Siswa, Guru..."
-                type="search"
-                name="q"
-                id="global-search"
-              />
-            </div>
-            <button
-              aria-label="Notifikasi terkini"
-              className="relative flex size-10 items-center justify-center rounded-xl bg-canvas-base text-text-primary transition-colors hover:bg-pine-light focus-visible:ring-2 focus-visible:ring-pine-deep/30 focus-visible:outline-none active:scale-[0.96]"
-              type="button"
-            >
-              <MaterialIcon className="text-[20px]" name="notifications" />
-              <span className="absolute top-2 right-2 size-2 rounded-full bg-amber-gold ring-2 ring-surface-card" />
-            </button>
-            <div className="hidden h-8 w-px bg-border-subtle sm:block" />
             <ProfileMenu
               align="end"
               config={config}
-              role={props.role}
+              displayName={displayName}
               side="bottom"
               triggerClassName="flex cursor-pointer items-center gap-3 rounded-xl py-1 pl-3 transition-colors hover:bg-canvas-base active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-deep/30"
             >
               <div className="hidden flex-col text-right sm:flex">
                 <span className="text-sm leading-snug font-semibold text-text-primary">
-                  {config.user.name}
+                  {displayName}
                 </span>
                 <span className="text-xs leading-tight text-text-muted">{config.headerRole}</span>
               </div>

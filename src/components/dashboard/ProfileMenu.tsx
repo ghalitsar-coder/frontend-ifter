@@ -12,14 +12,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Link, useRouter } from '@/libs/I18nNavigation';
+import { useRouter } from '@/libs/I18nNavigation';
 import { signOut } from '@/services/presensiApi';
-import type { DashboardRole, RoleConfig } from './navigation';
+import type { RoleConfig } from './navigation';
 
 type ProfileMenuProps = {
   children: React.ReactNode;
   config: RoleConfig;
-  role: DashboardRole;
+  displayName: string;
   align?: 'start' | 'center' | 'end';
   side?: 'top' | 'bottom' | 'left' | 'right';
   triggerClassName?: string;
@@ -36,7 +36,6 @@ export const ProfileMenu = (props: ProfileMenuProps) => {
   const t = useTranslations('DashboardLayout');
   const queryClient = useQueryClient();
   const router = useRouter();
-  const roleQuery = props.role === 'admin' ? '' : `&role=${props.role}`;
   const [logoutStatus, setLogoutStatus] = useState<'idle' | 'pending' | 'error'>('idle');
 
   const handleSignOut = async () => {
@@ -57,31 +56,10 @@ export const ProfileMenu = (props: ProfileMenuProps) => {
       <DropdownMenuContent align={props.align} className="w-64" side={props.side}>
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
-            <span className="text-sm font-semibold text-text-primary">
-              {props.config.user.name}
-            </span>
+            <span className="text-sm font-semibold text-text-primary">{props.displayName}</span>
             <span className="text-xs font-normal text-text-muted">{props.config.headerRole}</span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          render={
-            <Link
-              href={`/dashboard/segera?item=${encodeURIComponent('Profil Saya')}${roleQuery}`}
-            />
-          }
-        >
-          {t('menu_profile')}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          render={
-            <Link
-              href={`/dashboard/segera?item=${encodeURIComponent('Pengaturan Akun')}${roleQuery}`}
-            />
-          }
-        >
-          {t('menu_settings')}
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="cursor-pointer"

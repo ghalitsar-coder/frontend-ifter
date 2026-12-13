@@ -51,7 +51,9 @@ export function DisciplineRuleCatalog(props: { violationTypes?: ViolationTypeRec
       </div>
 
       <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2 md:grid-cols-5">
-        {items.length === 0 && <p className="text-xs text-muted-foreground">{t('catalog_no_rules')}</p>}
+        {items.length === 0 && (
+          <p className="text-xs text-muted-foreground">{t('catalog_no_rules')}</p>
+        )}
         {items.map((rule) => (
           <div
             key={rule.id}

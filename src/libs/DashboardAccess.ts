@@ -8,7 +8,7 @@ const RECAP_MANAGERS = ['admin', 'tu'];
 const RESTRICTED_PAGES = new Map<string, readonly string[]>([
   ['absen', ['admin', 'guru', 'kesiswaan']],
   ['kedisiplinan', ['kesiswaan']],
-  ['surat', ['tu','guru']],
+  ['surat', ['tu', 'guru']],
   ['status-staf', ['tu']],
   ['riwayat-presensi', ['guru']],
   ['audit-log', ['admin']],

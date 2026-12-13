@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { canManageRecaps, dashboardHrefForRoles, decodeBackendToken, isAllowedPage } from './DashboardAccess';
+import {
+  canManageRecaps,
+  dashboardHrefForRoles,
+  decodeBackendToken,
+  isAllowedPage,
+} from './DashboardAccess';
 
 function encodeSegment(value: unknown): string {
   return btoa(JSON.stringify(value)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -77,10 +82,13 @@ describe(isAllowedPage, () => {
     expect(isAllowedPage(['kesiswaan'], 'kedisiplinan')).toBeTruthy();
   });
 
-  it.each(['admin', 'tu'])('reserves daily attendance for teachers and keeps recaps open for %s', (role) => {
-    expect(isAllowedPage([role], 'presensi')).toBeFalsy();
-    expect(isAllowedPage([role], 'rekap')).toBeTruthy();
-  });
+  it.each(['admin', 'tu'])(
+    'reserves daily attendance for teachers and keeps recaps open for %s',
+    (role) => {
+      expect(isAllowedPage([role], 'presensi')).toBeFalsy();
+      expect(isAllowedPage([role], 'rekap')).toBeTruthy();
+    },
+  );
 
   it.each(['guru', 'admin', 'school_admin', 'kepsek', 'tu'])(
     'denies %s access to kedisiplinan',

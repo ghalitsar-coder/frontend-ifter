@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import {
   MasterAcademicYears,
   MasterClasses,
@@ -134,6 +135,7 @@ function MasterProgress(props: { data: MasterData }) {
 
 export function MasterDataWorkspace(props: { schoolId?: number }) {
   const t = useTranslations('MasterDataPage');
+  const router = useRouter();
   const inventory = useQuery({
     queryKey: [...MASTER_DATA_QUERY_KEY, props.schoolId],
     queryFn: async () => await loadMasterData(props.schoolId),
@@ -184,7 +186,12 @@ export function MasterDataWorkspace(props: { schoolId?: number }) {
       {data ? (
         <>
           <MasterProgress data={data} />
-          <MasterTransfer schoolId={data.school.id} />
+          <MasterTransfer
+            schoolId={data.school.id}
+            onSaved={() => {
+              router.refresh();
+            }}
+          />
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <MasterAcademicYears data={data} />
             <MasterClasses data={data} />

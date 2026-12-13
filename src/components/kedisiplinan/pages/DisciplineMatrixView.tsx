@@ -12,17 +12,32 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/libs/I18nNavigation';
 import { fetchSchoolStudents, fetchStudentViolations } from '@/services/disciplineApi';
 import type { SchoolStudentRecord, StudentViolationRecord } from '@/services/disciplineApi';
 import { getClasses } from '@/services/presensiApi';
 import type { ClassRecord } from '@/services/presensiApi';
-
-import { useTranslations } from 'next-intl';
 import { downloadCsv } from '@/utils/csv';
-import { buildDisciplineMatrix, classDetailCsv, getStudentStatusLabel, matrixCsv } from './disciplineMatrix';
+import {
+  buildDisciplineMatrix,
+  classDetailCsv,
+  getStudentStatusLabel,
+  matrixCsv,
+} from './disciplineMatrix';
 import type { ClassMatrixRow } from './disciplineMatrix';
+
+function downloadMatrix(rows: ClassMatrixRow[]) {
+  downloadCsv(matrixCsv(rows), `Matriks_Kedisiplinan_SD_Islam_Bakti_Asih_${Date.now()}.csv`);
+}
+
+function pointBadgeClass(points: number) {
+  if (points >= 30) {
+    return 'bg-red-100 text-red-700';
+  }
+  return points > 0 ? 'bg-amber-surface text-amber-dark' : 'bg-emerald-100 text-emerald-900';
+}
 
 /**
  * Dynamic per-class Discipline Matrix with clickable per-class student breakdown
@@ -32,9 +47,16 @@ import type { ClassMatrixRow } from './disciplineMatrix';
  */
 export function DisciplineMatrixView() {
   const t = useTranslations('DisciplineMatrixPage');
-  const [classes, setClasses] = useState<ClassRecord[]>([]);
-  const [students, setStudents] = useState<SchoolStudentRecord[]>([]);
-  const [violations, setViolations] = useState<StudentViolationRecord[]>([]);
+  const [report, setReport] = useState<
+    | {
+        classes: ClassRecord[];
+        students: SchoolStudentRecord[];
+        violations: StudentViolationRecord[];
+      }
+    | 'loading'
+    | 'error'
+  >('loading');
+  const [attempt, setAttempt] = useState(0);
   const [selectedTingkat, setSelectedTingkat] = useState<string>('all');
   const [selectedClassRow, setSelectedClassRow] = useState<ClassMatrixRow | null>(null);
   const [printScope, setPrintScope] = useState<'matrix' | 'class'>('matrix');
@@ -48,25 +70,60 @@ export function DisciplineMatrixView() {
   };
 
   useEffect(() => {
+    let active = true;
     async function loadAll() {
       try {
-        const [cls, stus, vios] = await Promise.all([
+        const [classes, students, violations] = await Promise.all([
           getClasses(),
           fetchSchoolStudents(),
           fetchStudentViolations(),
         ]);
-        setClasses(cls);
-        setStudents(stus);
-        setViolations(vios);
+        if (![classes, students, violations].every(Array.isArray)) {
+          throw new Error('Incomplete discipline matrix');
+        }
+        if (active) {
+          setReport({ classes, students, violations });
+        }
       } catch {
-        // Keep empty fallback if offline.
+        if (active) {
+          setReport('error');
+        }
       }
     }
     void loadAll();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
 
-  const rows = buildDisciplineMatrix({ classes, students, violations, unknownClass: t('unknown_class') })
-    .filter((row) => selectedTingkat === 'all' || String(row.grade) === selectedTingkat);
+  if (report === 'loading' || report === 'error') {
+    return (
+      <section className="space-y-3">
+        <h1 className="text-xl font-bold">{t('title')}</h1>
+        {report === 'loading' ? (
+          <output>{t('loading')}</output>
+        ) : (
+          <>
+            <p role="alert">{t('load_failed')}</p>
+            <button
+              type="button"
+              className="rounded border px-3 py-2 print:hidden"
+              onClick={() => {
+                setReport('loading');
+                setAttempt((previous) => previous + 1);
+              }}
+            >
+              {t('retry')}
+            </button>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  const rows = buildDisciplineMatrix({ ...report, unknownClass: t('unknown_class') }).filter(
+    (row) => selectedTingkat === 'all' || String(row.grade) === selectedTingkat,
+  );
 
   const triggerPrint = (scope: 'matrix' | 'class') => {
     setPrintScope(scope);
@@ -76,12 +133,15 @@ export function DisciplineMatrixView() {
   };
 
   const handleExportCsv = () => {
-    downloadCsv(matrixCsv(rows), `Matriks_Kedisiplinan_SD_Islam_Bakti_Asih_${Date.now()}.csv`);
+    downloadMatrix(rows);
     showToast('Matriks kedisiplinan SD Islam Bakti Asih berhasil diekspor (.csv).');
   };
 
   const handleExportClassCsv = (row: ClassMatrixRow) => {
-    downloadCsv(classDetailCsv(row), `Laporan_Kedisiplinan_Kelas_${row.className}_${Date.now()}.csv`);
+    downloadCsv(
+      classDetailCsv(row),
+      `Laporan_Kedisiplinan_Kelas_${row.className}_${Date.now()}.csv`,
+    );
     showToast(`Data siswa Kelas ${row.className} berhasil diekspor (.csv).`);
   };
 
@@ -122,7 +182,7 @@ export function DisciplineMatrixView() {
                 <span>Matriks & Laporan Kelas</span>
               </div>
               <h1 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">
-                Matriks Kedisiplinan & Laporan Kelas SD Islam Bakti Asih
+                {t('title')}
               </h1>
             </div>
           </div>
@@ -133,6 +193,7 @@ export function DisciplineMatrixView() {
               onClick={() => {
                 triggerPrint('matrix');
               }}
+              disabled={rows.length === 0}
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-2xs hover:bg-muted"
             >
               <Printer className="size-3.5 text-pine-deep" />
@@ -140,11 +201,12 @@ export function DisciplineMatrixView() {
             </button>
             <button
               type="button"
+              disabled={rows.length === 0}
               onClick={handleExportCsv}
               className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-pine-hover"
             >
               <FileSpreadsheet className="size-3.5 text-amber-gold" />
-              <span>Ekspor CSV / Excel</span>
+              <span>Ekspor CSV</span>
               <Download className="size-3.5" />
             </button>
           </div>
@@ -214,7 +276,8 @@ export function DisciplineMatrixView() {
             REKAPITULASI MATRIKS KEDISIPLINAN PER KELAS
           </h2>
           <p className="text-xs text-slate-600">
-            Total: {rows.length} Kelas ({totalStudents} Siswa) • Total Insiden: {totalIncidents} • Total Poin: {totalPoints}
+            Total: {rows.length} Kelas ({totalStudents} Siswa) • Total Insiden: {totalIncidents} •
+            Total Poin: {totalPoints}
           </p>
         </div>
 
@@ -258,7 +321,10 @@ export function DisciplineMatrixView() {
                     className="cursor-pointer transition-colors hover:bg-pine-light/40"
                   >
                     <td className="px-6 py-3.5">
-                      <div className="font-bold text-foreground">Kelas {r.className}{r.archived && ` (${t('historical')})`}</div>
+                      <div className="font-bold text-foreground">
+                        Kelas {r.className}
+                        {r.archived && ` (${t('historical')})`}
+                      </div>
                       <div className="text-[11px] text-muted-foreground">{r.waliKelas}</div>
                     </td>
                     <td className="px-4 py-3.5 text-center font-semibold">{r.studentCount}</td>
@@ -268,13 +334,9 @@ export function DisciplineMatrixView() {
                     <td className="px-4 py-3.5 text-center font-bold">{r.totalIncidents}</td>
                     <td className="px-4 py-3.5 text-center">
                       <span
-                        className={`rounded-md px-2 py-0.5 font-bold ${
-                          r.totalPoints >= 30
-                            ? 'bg-red-100 text-red-700'
-                            : r.totalPoints > 0
-                              ? 'bg-amber-surface text-amber-dark'
-                              : 'bg-emerald-100 text-emerald-900'
-                        }`}
+                        className={`rounded-md px-2 py-0.5 font-bold ${pointBadgeClass(
+                          r.totalPoints,
+                        )}`}
                       >
                         {r.totalPoints} Poin
                       </span>
@@ -325,7 +387,8 @@ export function DisciplineMatrixView() {
                     Daftar Seluruh Siswa — Kelas {selectedClassRow.className}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Wali Kelas: {selectedClassRow.waliKelas} • {selectedClassRow.studentCount} Siswa • Kepatuhan {selectedClassRow.complianceLabel}
+                    Wali Kelas: {selectedClassRow.waliKelas} • {selectedClassRow.studentCount} Siswa
+                    • Kepatuhan {selectedClassRow.complianceLabel}
                   </p>
                 </div>
               </div>
@@ -374,7 +437,9 @@ export function DisciplineMatrixView() {
                 LAPORAN KEDISIPLINAN SISWA KELAS {selectedClassRow.className}
               </h2>
               <p className="text-xs text-slate-600">
-                Wali Kelas: {selectedClassRow.waliKelas} • Jumlah Siswa: {selectedClassRow.studentCount} • Akumulasi Poin: {selectedClassRow.totalPoints} • Kepatuhan: {selectedClassRow.complianceLabel}
+                Wali Kelas: {selectedClassRow.waliKelas} • Jumlah Siswa:{' '}
+                {selectedClassRow.studentCount} • Akumulasi Poin: {selectedClassRow.totalPoints} •
+                Kepatuhan: {selectedClassRow.complianceLabel}
               </p>
             </div>
 
@@ -401,18 +466,21 @@ export function DisciplineMatrixView() {
                       <tr key={stu.id} className="hover:bg-surface-container-low/60">
                         <td className="px-3 py-3 text-center font-medium">{idx + 1}</td>
                         <td className="px-3 py-3 font-mono text-[11px]">{stu.nis ?? '-'}</td>
-                        <td className="px-3 py-3 font-bold text-foreground">{stu.nama}{!stu.current && <span className="ml-2 font-normal text-muted-foreground">{t('historical')}</span>}</td>
+                        <td className="px-3 py-3 font-bold text-foreground">
+                          {stu.nama}
+                          {!stu.current && (
+                            <span className="ml-2 font-normal text-muted-foreground">
+                              {t('historical')}
+                            </span>
+                          )}
+                        </td>
                         <td className="px-3 py-3 text-center">{stu.jenis_kelamin}</td>
                         <td className="px-3 py-3 text-center">{stuViolations.length}</td>
                         <td className="px-3 py-3 text-center">
                           <span
-                            className={`rounded px-2 py-0.5 font-bold ${
-                              stuPoints >= 30
-                                ? 'bg-red-100 text-red-700'
-                                : stuPoints > 0
-                                  ? 'bg-amber-surface text-amber-dark'
-                                  : 'bg-emerald-100 text-emerald-900'
-                            }`}
+                            className={`rounded px-2 py-0.5 font-bold ${pointBadgeClass(
+                              stuPoints,
+                            )}`}
                           >
                             {stuPoints} Poin
                           </span>
@@ -422,7 +490,9 @@ export function DisciplineMatrixView() {
                         </td>
                         <td className="px-3 py-3">
                           {stuViolations.length === 0 ? (
-                            <span className="text-muted-foreground">Tertib (Belum ada catatan)</span>
+                            <span className="text-muted-foreground">
+                              Tertib (Belum ada catatan)
+                            </span>
                           ) : (
                             <div className="flex flex-wrap gap-1">
                               {stuViolations.map((v) => (

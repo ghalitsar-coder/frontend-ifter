@@ -43,6 +43,7 @@ import type {
   ParentSummonsStatus,
   SchoolStudentRecord,
 } from '@/services/disciplineApi';
+import { schoolDate } from '@/utils/schoolDate';
 
 function formatMeetingDisplay(letter: ParentSummonsRecord): string {
   try {
@@ -56,6 +57,193 @@ function formatMeetingDisplay(letter: ParentSummonsRecord): string {
   }
 }
 
+async function loadData(
+  setLetters: (items: ParentSummonsRecord[]) => void,
+  setStudents: (items: SchoolStudentRecord[]) => void,
+) {
+  try {
+    const [summonsList, studentList] = await Promise.all([
+      fetchParentSummons(),
+      fetchSchoolStudents(),
+    ]);
+    setLetters(summonsList);
+    setStudents(studentList);
+  } catch {
+    // Keep current state when offline.
+  }
+}
+
+function SummonsPreview({
+  previewLetter,
+  confirmRecipient,
+  onClose,
+}: {
+  previewLetter: ParentSummonsRecord;
+  confirmRecipient: (letter: ParentSummonsRecord) => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations('DisciplinePage');
+  const canPrint = Boolean(
+    previewLetter.school_name?.trim() && previewLetter.principal_name?.trim(),
+  );
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs print:static print:bg-white print:p-0">
+      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-white text-slate-900 shadow-2xl print:border-0 print:shadow-none">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4 print:hidden">
+          <div className="flex items-center gap-2 font-bold">
+            <FileText className="size-4 text-pine-deep" />
+            <span>Pratinjau Format Surat Resmi</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={!canPrint}
+              onClick={() => {
+                window.print();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-3.5 py-1.5 text-xs font-bold text-white hover:bg-pine-hover"
+            >
+              <Printer className="size-3.5 text-amber-gold" />
+              <span>Cetak / Simpan PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                confirmRecipient(previewLetter);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
+            >
+              <MessageCircle className="size-3.5" />
+              <span>{t('summons_whatsapp_button')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+              }}
+              className="rounded-lg p-1 text-slate-500 hover:bg-slate-200"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+        </div>
+
+        {!canPrint && (
+          <output className="px-6 pt-4 text-sm text-amber-900">
+            Untuk mencetak surat, lengkapi nama sekolah dan tetapkan satu kepala sekolah aktif.
+          </output>
+        )}
+        <div
+          className={`space-y-4 p-8 font-serif text-sm leading-relaxed ${canPrint ? '' : 'print:hidden'}`}
+        >
+          {/* School Letterhead */}
+          <div className="border-b-4 border-double border-slate-800 pb-4 text-center">
+            <h2 className="text-xl font-black tracking-wide uppercase">
+              {previewLetter.school_name || 'Nama sekolah belum tersedia'}
+            </h2>
+            {previewLetter.school_npsn && previewLetter.school_npsn !== '00000000' && (
+              <p className="text-xs text-slate-600">NPSN {previewLetter.school_npsn}</p>
+            )}
+          </div>
+
+          <div className="flex justify-between text-xs">
+            <div>
+              <p>
+                Nomor : <span className="font-semibold">{previewLetter.nomor_surat}</span>
+              </p>
+              <p>
+                Hal :{' '}
+                <span className="font-bold underline">Pemanggilan Orang Tua / Wali Siswa</span>
+              </p>
+            </div>
+            <p>{previewLetter.tanggal_surat}</p>
+          </div>
+
+          <div className="pt-2 text-xs">
+            <p>Kepada Yth.</p>
+            <p className="font-bold">
+              {previewLetter.nama_ortu ??
+                `Bapak/Ibu Orang Tua / Wali ${previewLetter.student_name}`}
+            </p>
+            <p>di Tempat</p>
+          </div>
+
+          <p className="text-xs">Assalamu’alaikum Warahmatullahi Wabarakatuh,</p>
+          <p className="text-justify text-xs">
+            Dengan hormat, dalam rangka pembinaan karakter dan penegakan tata tertib siswa di{' '}
+            <strong>{previewLetter.school_name || 'sekolah'}</strong>, kami mengharap kehadiran
+            Bapak/Ibu Orang Tua/Wali dari siswa:
+          </p>
+
+          <table className="w-full text-xs">
+            <tbody>
+              <tr>
+                <td className="w-40 py-0.5">Nama Siswa</td>
+                <td>
+                  : <strong>{previewLetter.student_name}</strong>
+                </td>
+              </tr>
+              <tr>
+                <td className="py-0.5">NIS / Kelas</td>
+                <td>
+                  : {previewLetter.nis ?? '-'} / Kelas {previewLetter.nama_kelas ?? '-'}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-0.5">Akumulasi Poin</td>
+                <td>: {previewLetter.total_points} Poin</td>
+              </tr>
+              <tr>
+                <td className="py-0.5 align-top">Agenda / Keperluan</td>
+                <td>: {previewLetter.alasan}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div className="rounded-lg border border-slate-300 bg-slate-50 p-3 text-xs">
+            <p className="font-bold">Jadwal Pertemuan Orang Tua & Kesiswaan:</p>
+            <p>Waktu : {formatMeetingDisplay(previewLetter)}</p>
+            <p>Tempat : {previewLetter.ruangan}</p>
+          </div>
+
+          <p className="text-justify text-xs">
+            Mengingat pentingnya sinergi pembinaan antara pihak sekolah dan orang tua, kami sangat
+            mengharapkan kehadiran Bapak/Ibu tepat pada waktunya. Atas perhatian dan kerja samanya,
+            kami ucapkan terima kasih.
+          </p>
+          <p className="text-xs">Wassalamu’alaikum Warahmatullahi Wabarakatuh.</p>
+
+          <div className="grid grid-cols-2 pt-6 text-center text-xs">
+            <div>
+              <p>Mengetahui,</p>
+              <p className="font-bold">Kepala Sekolah</p>
+              <div className="h-16" />
+              <p className="font-bold underline">
+                {previewLetter.principal_name?.length
+                  ? previewLetter.principal_name
+                  : 'Belum ditetapkan'}
+              </p>
+              {previewLetter.principal_nip && (
+                <p className="text-[11px] text-slate-600">NIP. {previewLetter.principal_nip}</p>
+              )}
+            </div>
+            {previewLetter.created_by_name && (
+              <div>
+                <p className="font-bold">Pembuat Surat</p>
+                <div className="h-16" />
+                <p className="font-bold underline">{previewLetter.created_by_name}</p>
+                {previewLetter.creator_nip && (
+                  <p className="text-[11px] text-slate-600">NIP. {previewLetter.creator_nip}</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function DisciplineSummonsView() {
   const t = useTranslations('DisciplinePage');
   const [letters, setLetters] = useState<ParentSummonsRecord[]>([]);
@@ -65,14 +253,17 @@ export function DisciplineSummonsView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLetter, setEditingLetter] = useState<ParentSummonsRecord | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [whatsappRecipient, setWhatsAppRecipient] = useState<{ letter: ParentSummonsRecord; phone: string } | null>(null);
+  const [whatsappRecipient, setWhatsappRecipient] = useState<{
+    letter: ParentSummonsRecord;
+    phone: string;
+  } | null>(null);
   const [draftOpened, setDraftOpened] = useState(false);
   const [savingLetter, setSavingLetter] = useState(false);
 
   // Form state
   const [selectedStudentId, setSelectedStudentId] = useState<number>(0);
   const [requestKey, setRequestKey] = useState('');
-  const [tanggalSurat, setTanggalSurat] = useState(() => new Date().toISOString().slice(0, 10));
+  const [tanggalSurat, setTanggalSurat] = useState(() => schoolDate());
   const [jadwalPertemuan, setJadwalPertemuan] = useState('');
   const [ruangan, setRuangan] = useState('Ruang Bimbingan Konseling (BK)');
   const [namaOrtu, setNamaOrtu] = useState('');
@@ -87,24 +278,10 @@ export function DisciplineSummonsView() {
     }, 3500);
   };
 
-  const loadData = async () => {
-    try {
-      const [summonsList, studentList] = await Promise.all([
-        fetchParentSummons(),
-        fetchSchoolStudents(),
-      ]);
-      setLetters(summonsList);
-      setStudents(studentList);
-    } catch {
-      // Keep current state when offline.
-    }
-  };
-
   useEffect(() => {
-    void loadData();
+    void loadData(setLetters, setStudents);
   }, []);
 
-  const canPrint = Boolean(previewLetter?.school_name?.trim() && previewLetter.principal_name?.trim());
   const filtered = letters.filter((l) => {
     if (statusFilter === 'all') {
       return true;
@@ -113,8 +290,8 @@ export function DisciplineSummonsView() {
   });
 
   const openCreateModal = () => {
-    const first = students[0];
-    const today = new Date().toISOString().slice(0, 10);
+    const [first] = students;
+    const today = schoolDate();
 
     setEditingLetter(null);
     setSelectedStudentId(first?.id ?? 0);
@@ -133,10 +310,18 @@ export function DisciplineSummonsView() {
     setEditingLetter(letter);
     setSelectedStudentId(letter.student_id);
     setTanggalSurat(letter.tanggal_surat);
-    setJadwalPertemuan(new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit',
-    }).format(new Date(letter.jadwal_pertemuan)).replace(' ', 'T'));
+    setJadwalPertemuan(
+      new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+        .format(new Date(letter.jadwal_pertemuan))
+        .replace(' ', 'T'),
+    );
     setRuangan(letter.ruangan);
     setNamaOrtu(letter.nama_ortu ?? '');
     setNoHpOrtu(normalizeSummonsPhone(letter.no_hp_ortu) ?? '');
@@ -154,7 +339,10 @@ export function DisciplineSummonsView() {
 
   const handleSave = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (savingLetter || (!editingLetter && !students.some((item) => item.id === selectedStudentId))) {
+    if (
+      savingLetter ||
+      (!editingLetter && !students.some((item) => item.id === selectedStudentId))
+    ) {
       return;
     }
     if (!ruangan.trim() || !alasan.trim() || !jadwalPertemuan) {
@@ -181,10 +369,15 @@ export function DisciplineSummonsView() {
             ...payload,
             catatan_hasil: catatanHasil.trim() || undefined,
           })
-        : await createParentSummons({ ...payload, request_key: requestKey, student_id: selectedStudentId, status: 'draft' });
+        : await createParentSummons({
+            ...payload,
+            request_key: requestKey,
+            student_id: selectedStudentId,
+            status: 'draft',
+          });
       setLetters((current) =>
         editingLetter
-          ? current.map((item) => item.id === saved.id ? saved : item)
+          ? current.map((item) => (item.id === saved.id ? saved : item))
           : [saved, ...current.filter((item) => item.id !== saved.id)],
       );
       setIsModalOpen(false);
@@ -204,16 +397,16 @@ export function DisciplineSummonsView() {
       return;
     }
     setDraftOpened(false);
-    setWhatsAppRecipient({ letter, phone });
+    setWhatsappRecipient({ letter, phone });
   };
 
   const markWhatsAppSent = async (letter: ParentSummonsRecord) => {
     setSavingLetter(true);
     try {
       const saved = await updateParentSummonsStatus(letter.id, 'sent');
-      setLetters((current) => current.map((item) => item.id === saved.id ? saved : item));
-      setPreviewLetter((current) => current?.id === saved.id ? saved : current);
-      setWhatsAppRecipient(null);
+      setLetters((current) => current.map((item) => (item.id === saved.id ? saved : item)));
+      setPreviewLetter((current) => (current?.id === saved.id ? saved : current));
+      setWhatsappRecipient(null);
       showToast(t('summons_sent_recorded'));
     } catch (error) {
       showToast(error instanceof DisciplineApiError ? error.message : t('toast_write_failed'));
@@ -224,13 +417,9 @@ export function DisciplineSummonsView() {
 
   const handleMarkCompleted = async (letter: ParentSummonsRecord) => {
     try {
-      await updateParentSummonsStatus(
-        letter.id,
-        'completed',
-        letter.catatan_hasil ?? undefined,
-      );
+      await updateParentSummonsStatus(letter.id, 'completed', letter.catatan_hasil ?? undefined);
       showToast(`Pertemuan untuk ${letter.student_name} ditandai selesai.`);
-      await loadData();
+      await loadData(setLetters, setStudents);
     } catch (error) {
       showToast(error instanceof DisciplineApiError ? error.message : t('toast_write_failed'));
     }
@@ -480,7 +669,7 @@ export function DisciplineSummonsView() {
         open={whatsappRecipient !== null}
         onOpenChange={(open) => {
           if (!open && !savingLetter) {
-            setWhatsAppRecipient(null);
+            setWhatsappRecipient(null);
           }
         }}
       >
@@ -490,7 +679,9 @@ export function DisciplineSummonsView() {
               <AlertDialogTitle>{t('summons_confirm_recipient')}</AlertDialogTitle>
               <AlertDialogDescription>
                 {t('summons_recipient_details', {
-                  name: whatsappRecipient.letter.nama_ortu || t('summons_guardian'),
+                  name: whatsappRecipient.letter.nama_ortu?.length
+                    ? whatsappRecipient.letter.nama_ortu
+                    : t('summons_guardian'),
                   phone: whatsappRecipient.phone,
                 })}
               </AlertDialogDescription>
@@ -525,146 +716,13 @@ export function DisciplineSummonsView() {
 
       {/* Official letter preview */}
       {previewLetter && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs print:static print:bg-white print:p-0">
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-white text-slate-900 shadow-2xl print:border-0 print:shadow-none">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4 print:hidden">
-              <div className="flex items-center gap-2 font-bold">
-                <FileText className="size-4 text-pine-deep" />
-                <span>Pratinjau Format Surat Resmi</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!canPrint}
-                  onClick={() => {
-                    window.print();
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-3.5 py-1.5 text-xs font-bold text-white hover:bg-pine-hover"
-                >
-                  <Printer className="size-3.5 text-amber-gold" />
-                  <span>Cetak / Simpan PDF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    confirmRecipient(previewLetter);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
-                >
-                  <MessageCircle className="size-3.5" />
-                  <span>{t('summons_whatsapp_button')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewLetter(null);
-                  }}
-                  className="rounded-lg p-1 text-slate-500 hover:bg-slate-200"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-            </div>
-
-            {!canPrint && (
-              <p role="status" className="px-6 pt-4 text-sm text-amber-900">
-                Untuk mencetak surat, lengkapi nama sekolah dan tetapkan satu kepala sekolah aktif.
-              </p>
-            )}
-            <div className={`space-y-4 p-8 font-serif text-sm leading-relaxed ${canPrint ? '' : 'print:hidden'}`}>
-              {/* School Letterhead */}
-              <div className="border-b-4 border-double border-slate-800 pb-4 text-center">
-                <h2 className="text-xl font-black tracking-wide uppercase">
-                  {previewLetter.school_name || 'Nama sekolah belum tersedia'}
-                </h2>
-                {previewLetter.school_npsn && previewLetter.school_npsn !== '00000000' && (
-                  <p className="text-xs text-slate-600">NPSN {previewLetter.school_npsn}</p>
-                )}
-              </div>
-
-              <div className="flex justify-between text-xs">
-                <div>
-                  <p>
-                    Nomor : <span className="font-semibold">{previewLetter.nomor_surat}</span>
-                  </p>
-                  <p>
-                    Hal : <span className="font-bold underline">Pemanggilan Orang Tua / Wali Siswa</span>
-                  </p>
-                </div>
-                <p>{previewLetter.tanggal_surat}</p>
-              </div>
-
-              <div className="pt-2 text-xs">
-                <p>Kepada Yth.</p>
-                <p className="font-bold">
-                  {previewLetter.nama_ortu ?? `Bapak/Ibu Orang Tua / Wali ${previewLetter.student_name}`}
-                </p>
-                <p>di Tempat</p>
-              </div>
-
-              <p className="text-xs">Assalamu’alaikum Warahmatullahi Wabarakatuh,</p>
-              <p className="text-justify text-xs">
-                Dengan hormat, dalam rangka pembinaan karakter dan penegakan tata tertib siswa di{' '}
-                <strong>{previewLetter.school_name || 'sekolah'}</strong>, kami mengharap kehadiran Bapak/Ibu Orang
-                Tua/Wali dari siswa:
-              </p>
-
-              <table className="w-full text-xs">
-                <tbody>
-                  <tr>
-                    <td className="w-40 py-0.5">Nama Siswa</td>
-                    <td>: <strong>{previewLetter.student_name}</strong></td>
-                  </tr>
-                  <tr>
-                    <td className="py-0.5">NIS / Kelas</td>
-                    <td>
-                      : {previewLetter.nis ?? '-'} / Kelas {previewLetter.nama_kelas ?? '-'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-0.5">Akumulasi Poin</td>
-                    <td>: {previewLetter.total_points} Poin</td>
-                  </tr>
-                  <tr>
-                    <td className="py-0.5 align-top">Agenda / Keperluan</td>
-                    <td>: {previewLetter.alasan}</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div className="rounded-lg border border-slate-300 bg-slate-50 p-3 text-xs">
-                <p className="font-bold">Jadwal Pertemuan Orang Tua & Kesiswaan:</p>
-                <p>Waktu : {formatMeetingDisplay(previewLetter)}</p>
-                <p>Tempat : {previewLetter.ruangan}</p>
-              </div>
-
-              <p className="text-justify text-xs">
-                Mengingat pentingnya sinergi pembinaan antara pihak sekolah dan orang tua, kami
-                sangat mengharapkan kehadiran Bapak/Ibu tepat pada waktunya. Atas perhatian dan
-                kerja samanya, kami ucapkan terima kasih.
-              </p>
-              <p className="text-xs">Wassalamu’alaikum Warahmatullahi Wabarakatuh.</p>
-
-              <div className="grid grid-cols-2 pt-6 text-center text-xs">
-                <div>
-                  <p>Mengetahui,</p>
-                  <p className="font-bold">Kepala Sekolah</p>
-                  <div className="h-16" />
-                  <p className="font-bold underline">{previewLetter.principal_name || 'Belum ditetapkan'}</p>
-                  {previewLetter.principal_nip && <p className="text-[11px] text-slate-600">NIP. {previewLetter.principal_nip}</p>}
-                </div>
-                {previewLetter.created_by_name && (<div>
-                  <p className="font-bold">Pembuat Surat</p>
-                  <div className="h-16" />
-                  <p className="font-bold underline">
-                    {previewLetter.created_by_name}
-                  </p>
-                  {previewLetter.creator_nip && <p className="text-[11px] text-slate-600">NIP. {previewLetter.creator_nip}</p>}
-                </div>)}
-              </div>
-            </div>
-          </div>
-        </div>
+        <SummonsPreview
+          previewLetter={previewLetter}
+          confirmRecipient={confirmRecipient}
+          onClose={() => {
+            setPreviewLetter(null);
+          }}
+        />
       )}
 
       {/* Create / Edit Summons Modal */}
@@ -700,8 +758,11 @@ export function DisciplineSummonsView() {
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <label className="block font-bold">Pilih Siswa *</label>
+                  <label htmlFor="disciplinesummonsview-pilih-siswa" className="block font-bold">
+                    Pilih Siswa *
+                  </label>
                   <select
+                    id="disciplinesummonsview-pilih-siswa"
                     value={selectedStudentId}
                     onChange={(e) => {
                       handleStudentSelect(Number(e.target.value));
@@ -719,12 +780,15 @@ export function DisciplineSummonsView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Nomor Surat</label>
+                  <span className="block font-bold">Nomor Surat</span>
                   <p>{editingLetter?.nomor_surat ?? 'Diberikan otomatis saat disimpan'}</p>
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-bold">Tanggal Surat *</label>
+                  <label htmlFor="disciplinesummonsview-tanggal-surat" className="block font-bold">
+                    Tanggal Surat *
+                  </label>
                   <input
+                    id="disciplinesummonsview-tanggal-surat"
                     type="date"
                     value={tanggalSurat}
                     onChange={(e) => {
@@ -737,8 +801,14 @@ export function DisciplineSummonsView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Jadwal Pertemuan (WIB) *</label>
+                  <label
+                    htmlFor="disciplinesummonsview-jadwal-pertemuan-wib"
+                    className="block font-bold"
+                  >
+                    Jadwal Pertemuan (WIB) *
+                  </label>
                   <input
+                    id="disciplinesummonsview-jadwal-pertemuan-wib"
                     type="datetime-local"
                     value={jadwalPertemuan}
                     onChange={(e) => {
@@ -748,8 +818,11 @@ export function DisciplineSummonsView() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-bold">Ruangan *</label>
+                  <label htmlFor="disciplinesummonsview-ruangan" className="block font-bold">
+                    Ruangan *
+                  </label>
                   <input
+                    id="disciplinesummonsview-ruangan"
                     type="text"
                     value={ruangan}
                     onChange={(e) => {
@@ -762,8 +835,14 @@ export function DisciplineSummonsView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Nama Orang Tua / Wali</label>
+                  <label
+                    htmlFor="disciplinesummonsview-nama-orang-tua-wali"
+                    className="block font-bold"
+                  >
+                    Nama Orang Tua / Wali
+                  </label>
                   <input
+                    id="disciplinesummonsview-nama-orang-tua-wali"
                     type="text"
                     value={namaOrtu}
                     onChange={(e) => {
@@ -773,8 +852,14 @@ export function DisciplineSummonsView() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-bold">No. WhatsApp Wali</label>
+                  <label
+                    htmlFor="disciplinesummonsview-no-whatsapp-wali"
+                    className="block font-bold"
+                  >
+                    No. WhatsApp Wali
+                  </label>
                   <input
+                    id="disciplinesummonsview-no-whatsapp-wali"
                     type="text"
                     value={noHpOrtu}
                     onChange={(e) => {
@@ -786,8 +871,14 @@ export function DisciplineSummonsView() {
               </div>
 
               <div className="space-y-1">
-                <label className="block font-bold">Alasan / Agenda Pertemuan *</label>
+                <label
+                  htmlFor="disciplinesummonsview-alasan-agenda-pertemuan"
+                  className="block font-bold"
+                >
+                  Alasan / Agenda Pertemuan *
+                </label>
                 <textarea
+                  id="disciplinesummonsview-alasan-agenda-pertemuan"
                   rows={2}
                   value={alasan}
                   onChange={(e) => {
@@ -800,8 +891,14 @@ export function DisciplineSummonsView() {
 
               {editingLetter && (
                 <div className="space-y-1">
-                  <label className="block font-bold">Catatan Hasil Pertemuan (Opsional)</label>
+                  <label
+                    htmlFor="disciplinesummonsview-catatan-hasil-pertemuan-opsional"
+                    className="block font-bold"
+                  >
+                    Catatan Hasil Pertemuan (Opsional)
+                  </label>
                   <input
+                    id="disciplinesummonsview-catatan-hasil-pertemuan-opsional"
                     type="text"
                     value={catatanHasil}
                     onChange={(e) => {

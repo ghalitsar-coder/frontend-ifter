@@ -150,21 +150,23 @@ describe(toClassSummaries, () => {
   });
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
 describe('Recap requests', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it.each([
     ['students', verifyStudentRecap],
     ['staff', verifyStaffRecap],
   ] as const)('sends the reviewed revision when verifying %s', async (kind, verify) => {
     const response = { id: 12, status_kunci: 'dikunci', verified_by: 2 };
-    const fetch = vi.fn(async () => Response.json({ data: response }));
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(Response.json({ data: response }));
     vi.stubGlobal('fetch', fetch);
     const revision = 'e'.repeat(64);
 
-    await expect(verify(12, revision)).resolves.toEqual(response);
+    await expect(verify(12, revision)).resolves.toStrictEqual(response);
     expect(fetch).toHaveBeenCalledWith(
       `/api/backend/v1/recaps/${kind}/12/verify`,
       expect.objectContaining({ body: JSON.stringify({ revision }), method: 'POST' }),
@@ -172,12 +174,12 @@ describe('Recap requests', () => {
   });
 
   it('requests the exact class for a student with daily attendance', async () => {
-    const fetch = vi.fn(async () => Response.json({ data: [] }));
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({ data: [] }));
     vi.stubGlobal('fetch', fetch);
 
     await expect(
       listStudentDailyAttendances(12, 3, 2026, { classId: 8, classSubjectId: 5 }),
-    ).resolves.toEqual([]);
+    ).resolves.toStrictEqual([]);
     expect(fetch).toHaveBeenCalledWith(
       '/api/backend/v1/recaps/students/12/daily?bulan=3&tahun=2026&class_id=8&class_subject_id=5',
       expect.anything(),
@@ -185,7 +187,9 @@ describe('Recap requests', () => {
   });
 
   it('corrects the reviewed session with the displayed row revision', async () => {
-    const fetch = vi.fn(async () => Response.json({ data: { session: {}, attendances: [] } }));
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(Response.json({ data: { session: {}, attendances: [] } }));
     vi.stubGlobal('fetch', fetch);
 
     await expect(
@@ -197,8 +201,7 @@ describe('Recap requests', () => {
         keterangan: 'Surat izin',
       }),
     ).resolves.toBe(91);
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith(
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
       '/api/backend/v1/attendance-sessions/91/attendances',
       expect.objectContaining({
         body: JSON.stringify({

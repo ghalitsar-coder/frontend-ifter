@@ -1,8 +1,8 @@
 'use client';
 
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DisciplineClassInspectionModal } from '@/components/kedisiplinan/DisciplineClassInspectionModal';
 import { DisciplineFilterBar } from '@/components/kedisiplinan/DisciplineFilterBar';
@@ -187,14 +187,16 @@ export function DisciplineManager() {
     void refreshData(fetchSchoolStudents(), setStudents);
     void refreshData(fetchViolationTypes(true), setViolationTypes);
     void refreshData(fetchWatchlist(1), setWatchlist);
-    void fetchStudentViolations()
-      .then((items) => {
+    async function loadViolations() {
+      try {
+        const items = await fetchStudentViolations();
         setRecords(items);
         setIncidentsUnavailable(false);
-      })
-      .catch(() => {
+      } catch {
         setIncidentsUnavailable(true);
-      });
+      }
+    }
+    void loadViolations();
   };
 
   useEffect(() => {
@@ -224,7 +226,7 @@ export function DisciplineManager() {
   };
 
   const handleSaveIncident = async (formData: NewIncidentFormData) => {
-    const studentId = formData.studentId;
+    const { studentId } = formData;
     if (savingIncident || (!editingIncident && studentId === undefined)) {
       return;
     }
@@ -241,10 +243,10 @@ export function DisciplineManager() {
       let saved: StudentViolationRecord;
       if (editingIncident) {
         saved = await updateViolationRecord(Number(editingIncident.id), payload);
-      } else if (studentId !== undefined) {
-        saved = await postRecordViolation({ ...payload, student_id: studentId });
-      } else {
+      } else if (studentId === undefined) {
         return;
+      } else {
+        saved = await postRecordViolation({ ...payload, student_id: studentId });
       }
       setRecords((current) =>
         editingIncident

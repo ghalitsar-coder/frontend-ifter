@@ -2,15 +2,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { MaterialIcon } from '@/components/landing/MaterialIcon';
 import type { CreateStaffQrSessionInput, StaffQrSession } from '@/services/presensiApi';
-
-function today(timeZone: string) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date());
-}
+import { schoolDate } from '@/utils/schoolDate';
 
 /**
  * Show the restored session settings or collect settings for a new session.
@@ -26,7 +18,7 @@ export function StaffQrSessionForm(props: {
 }) {
   const t = useTranslations('StaffQrPage');
   const [type, setType] = useState<CreateStaffQrSessionInput['tipe_sesi']>('masuk');
-  const [date, setDate] = useState(() => today(props.timeZone));
+  const [date, setDate] = useState(() => schoolDate(props.timeZone));
   const [openAt, setOpenAt] = useState('06:30');
   const [closeAt, setCloseAt] = useState('08:00');
   const [lateAfter, setLateAfter] = useState('07:00');

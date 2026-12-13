@@ -1,5 +1,9 @@
 {
   "DisciplineMatrixPage": {
+    "title": "Matriks Kedisiplinan & Laporan Kelas SD Islam Bakti Asih",
+    "loading": "Memuat data kelas, siswa, dan pelanggaran...",
+    "load_failed": "Data matriks gagal dimuat. Muat ulang sebelum mencetak atau mengekspor laporan.",
+    "retry": "Muat ulang matriks",
     "unknown_class": "Tanpa kelas tercatat",
     "historical": "Riwayat"
   },
@@ -57,6 +61,9 @@
     "reject": "Tolak"
   },
   "DashboardLayout": {
+    "school_workspace": "Portal sekolah",
+    "no_period": "Belum ada tahun ajaran aktif",
+    "period_unavailable": "Periode belum tersedia",
     "meta_title": "Tableau de bord",
     "meta_description": "Gérez votre compte depuis le tableau de bord.",
     "menu_profile": "Profil Saya",
@@ -176,6 +183,7 @@
     "col_conduct": "Tata Tertib / HP",
     "inspection_modal_subtitle": "Inspeksi kelengkapan seragam, kerapian rambut, dan tata tertib kelas",
     "summary_violations": "Ada Catatan",
+    "bk_conflict": "Catatan berubah atau sudah dihapus. Periksa daftar terbaru sebelum melanjutkan.",
     "toast_write_failed": "Perubahan gagal disimpan.",
     "incidents_load_failed": "Catatan pelanggaran gagal dimuat.",
     "catalog_no_rules": "Belum ada jenis pelanggaran aktif yang dapat ditampilkan.",
@@ -367,6 +375,8 @@
     "filter_semester_ganjil": "Ganjil",
     "filter_semester_genap": "Genap",
     "filter_unrecorded": "Belum Diinput ({count})",
+    "approved_sick": "Surat sakit disetujui",
+    "approved_leave": "Surat izin disetujui",
     "focus_input_tag": "Fokus Input",
     "footer_copyright": "© 2025 Attendly Inc. Portal Guru & Presensi Terpadu.",
     "footer_help": "Bantuan",

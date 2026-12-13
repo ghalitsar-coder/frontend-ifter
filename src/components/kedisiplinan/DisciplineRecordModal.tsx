@@ -2,18 +2,13 @@
 
 import { Gavel, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { SchoolStudentRecord, ViolationTypeRecord } from '@/services/disciplineApi';
 import type { ClassRecord } from '@/services/presensiApi';
 import type { DisciplineIncident, NewIncidentFormData } from '@/types/discipline';
+import { schoolDate } from '@/utils/schoolDate';
 
-/**
- * Modal form for creating or editing a student disciplinary violation.
- *
- * @param props - Component properties.
- * @returns Rendered recording/editing modal dialog.
- */
-export function DisciplineRecordModal(props: {
+type RecordModalProps = {
   classes: ClassRecord[];
   editingIncident: DisciplineIncident | null;
   isOpen: boolean;
@@ -22,60 +17,55 @@ export function DisciplineRecordModal(props: {
   onSubmit: (data: NewIncidentFormData) => void;
   students: SchoolStudentRecord[];
   violationTypes: ViolationTypeRecord[];
-}) {
+};
+
+function initialRecord(props: RecordModalProps) {
+  const incident = props.editingIncident;
+  if (incident) {
+    return {
+      className: incident.studentClass,
+      studentId: incident.studentId ?? 0,
+      typeId: incident.violationTypeId ?? 0,
+      points: incident.points,
+      date: incident.date || schoolDate(),
+      description: incident.description || '',
+      immediateAction: incident.immediateAction || '',
+    };
+  }
+  const firstClass = props.classes[0]?.nama_kelas ?? props.students[0]?.nama_kelas ?? '';
+  const firstStudent =
+    props.students.find((student) => student.nama_kelas === firstClass) ?? props.students[0];
+  const firstType = props.violationTypes.find((type) => type.is_active);
+  return {
+    className: firstStudent?.nama_kelas ?? firstClass,
+    studentId: firstStudent?.id ?? 0,
+    typeId: firstType?.id ?? 0,
+    points: firstType?.poin_default ?? 3,
+    date: schoolDate(),
+    description: '',
+    immediateAction: '',
+  };
+}
+
+function RecordForm(props: RecordModalProps & { initial: ReturnType<typeof initialRecord> }) {
   const t = useTranslations('DisciplinePage');
 
-  const activeTypes = props.violationTypes.filter((vt) => vt.is_active);
   const typePool = props.violationTypes.filter(
-    (vt) => vt.is_active || vt.id === props.editingIncident?.violationTypeId,
+    (type) => type.is_active || type.id === props.editingIncident?.violationTypeId,
   );
-
-  const [selectedClassName, setSelectedClassName] = useState<string>('');
-  const [selectedStudentId, setSelectedStudentId] = useState<number>(0);
-  const [selectedTypeId, setSelectedTypeId] = useState<number>(0);
-  const [points, setPoints] = useState<number>(3);
-  const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [description, setDescription] = useState<string>('');
-  const [immediateAction, setImmediateAction] = useState<string>('');
-
-  useEffect(() => {
-    if (!props.isOpen) {
-      return;
-    }
-
-    if (props.editingIncident) {
-      setSelectedClassName(props.editingIncident.studentClass);
-      setSelectedStudentId(props.editingIncident.studentId ?? 0);
-      setSelectedTypeId(props.editingIncident.violationTypeId ?? 0);
-      setPoints(props.editingIncident.points);
-      setDate(props.editingIncident.date || new Date().toISOString().slice(0, 10));
-      setDescription(props.editingIncident.description || '');
-      setImmediateAction(props.editingIncident.immediateAction || '');
-      return;
-    }
-
-    const firstClass = props.classes[0]?.nama_kelas ?? props.students[0]?.nama_kelas ?? '';
-    const matchingStudents = props.students.filter((s) => s.nama_kelas === firstClass);
-    const firstStudent = matchingStudents[0] ?? props.students[0];
-    const firstType = activeTypes[0];
-
-    setSelectedClassName(firstStudent?.nama_kelas ?? firstClass);
-    setSelectedStudentId(firstStudent?.id ?? 0);
-    setSelectedTypeId(firstType?.id ?? 0);
-    setPoints(firstType?.poin_default ?? 3);
-    setDate(new Date().toISOString().slice(0, 10));
-    setDescription('');
-    setImmediateAction('');
-  }, [props.isOpen, props.editingIncident, props.classes, props.students, props.violationTypes]);
-
-  if (!props.isOpen) {
-    return null;
-  }
+  const { initial } = props;
+  const [selectedClassName, setSelectedClassName] = useState(initial.className);
+  const [selectedStudentId, setSelectedStudentId] = useState(initial.studentId);
+  const [selectedTypeId, setSelectedTypeId] = useState(initial.typeId);
+  const [points, setPoints] = useState(initial.points);
+  const [date, setDate] = useState(initial.date);
+  const [description, setDescription] = useState(initial.description);
+  const [immediateAction, setImmediateAction] = useState(initial.immediateAction);
 
   const classNames =
     props.classes.length > 0
       ? props.classes.map((c) => c.nama_kelas)
-      : Array.from(new Set(props.students.map((s) => s.nama_kelas)));
+      : [...new Set(props.students.map((s) => s.nama_kelas))];
 
   const filteredStudents = selectedClassName
     ? props.students.filter((s) => s.nama_kelas === selectedClassName)
@@ -83,7 +73,7 @@ export function DisciplineRecordModal(props: {
 
   const chosenStudent = filteredStudents.find((s) => s.id === selectedStudentId);
   const chosenType = typePool.find((vt) => vt.id === selectedTypeId);
-  const canSave = Boolean((props.editingIncident || chosenStudent) && chosenType && date);
+  const canSave = Boolean((props.editingIncident ?? chosenStudent) && chosenType && date);
 
   const handleClassChange = (nextClass: string) => {
     setSelectedClassName(nextClass);
@@ -111,7 +101,7 @@ export function DisciplineRecordModal(props: {
     props.onSubmit({
       studentId: props.editingIncident?.studentId ?? chosenStudent?.id,
       violationTypeId: chosenType.id,
-      points: Math.max(0, Number(points) || 0),
+      points: Math.max(0, points || 0),
       date,
       description: description.trim(),
       immediateAction: immediateAction.trim(),
@@ -149,8 +139,7 @@ export function DisciplineRecordModal(props: {
             <div className="rounded-xl border border-border bg-surface-container-low p-3">
               <p className="font-bold text-foreground">{props.editingIncident.studentName}</p>
               <p className="text-[11px] text-muted-foreground">
-                Kelas {props.editingIncident.studentClass} • NIS:{' '}
-                {props.editingIncident.studentNis}
+                Kelas {props.editingIncident.studentClass} • NIS: {props.editingIncident.studentNis}
               </p>
             </div>
           ) : (
@@ -271,7 +260,7 @@ export function DisciplineRecordModal(props: {
           </div>
 
           {!canSave && (
-            <p role="status" className="text-muted-foreground">{t('incident_selection_required')}</p>
+            <output className="text-muted-foreground">{t('incident_selection_required')}</output>
           )}
 
           {/* Modal Actions */}
@@ -294,5 +283,25 @@ export function DisciplineRecordModal(props: {
         </form>
       </div>
     </div>
+  );
+}
+
+/**
+ * Modal form for creating or editing a student disciplinary violation.
+ *
+ * @param props - Component properties.
+ * @returns Rendered recording/editing modal dialog.
+ */
+export function DisciplineRecordModal(props: RecordModalProps) {
+  if (!props.isOpen) {
+    return null;
+  }
+  const initial = initialRecord(props);
+  return (
+    <RecordForm
+      key={JSON.stringify([props.editingIncident?.id, initial])}
+      {...props}
+      initial={initial}
+    />
   );
 }

@@ -5,10 +5,44 @@ import type { Page } from '@playwright/test';
 const HISTORY_URL = '/dashboard/presensi/histori';
 
 const FIRST_NAMES = [
-  'Aditya', 'Aisyah', 'Budi', 'Cahaya', 'Dimas', 'Eka', 'Fajar', 'Gita', 'Hadi', 'Indah',
-  'Joko', 'Kartika', 'Lukman', 'Maya', 'Naufal', 'Olivia', 'Putra', 'Qory', 'Rian', 'Siti',
-  'Taufik', 'Umi', 'Vanesha', 'Wahyu', 'Xaverius', 'Yuni', 'Zainal', 'Annisa', 'Bambang',
-  'Citra', 'Doni', 'Eri', 'Farel', 'Giring', 'Hanum', 'Irfan', 'Jihan', 'Kirana',
+  'Aditya',
+  'Aisyah',
+  'Budi',
+  'Cahaya',
+  'Dimas',
+  'Eka',
+  'Fajar',
+  'Gita',
+  'Hadi',
+  'Indah',
+  'Joko',
+  'Kartika',
+  'Lukman',
+  'Maya',
+  'Naufal',
+  'Olivia',
+  'Putra',
+  'Qory',
+  'Rian',
+  'Siti',
+  'Taufik',
+  'Umi',
+  'Vanesha',
+  'Wahyu',
+  'Xaverius',
+  'Yuni',
+  'Zainal',
+  'Annisa',
+  'Bambang',
+  'Citra',
+  'Doni',
+  'Eri',
+  'Farel',
+  'Giring',
+  'Hanum',
+  'Irfan',
+  'Jihan',
+  'Kirana',
 ];
 
 /**
@@ -96,9 +130,7 @@ test.describe('Presensi recap pagination', () => {
   test('splits the roster into ten rows per page', async ({ page }) => {
     await page.goto(HISTORY_URL);
 
-    await expect(
-      page.locator('h1', { hasText: 'Riwayat & rekap kelas' }),
-    ).toBeVisible();
+    await expect(page.locator('h1', { hasText: 'Riwayat & rekap kelas' })).toBeVisible();
 
     await expect(page.locator('tbody tr')).toHaveCount(10);
     await expect(page.getByText(/Menampilkan 1–10 dari 38 siswa/u)).toBeVisible();

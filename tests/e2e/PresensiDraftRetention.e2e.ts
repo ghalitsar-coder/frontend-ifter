@@ -28,6 +28,7 @@ test('preserves a class and date draft and saves only the changed revision', asy
   const aisyah = {
     keterangan: null,
     nama: 'Aisyah Uji',
+    approved_letter: 'sakit',
     nis: '100',
     revision: 4,
     status: 'hadir',
@@ -77,6 +78,8 @@ test('preserves a class and date draft and saves only the changed revision', asy
   await page.goto('/dashboard/presensi?role=guru');
   const roster = page.locator('#presensi-roster');
   await expect(roster.getByText('Aisyah Uji')).toBeVisible();
+  await expect(roster.getByText('Surat sakit disetujui')).toHaveCount(1);
+  await expect(page.getByText('1 perubahan belum disimpan untuk sesi ini.')).toHaveCount(0);
   await roster.getByRole('button', { name: /Sakit/u }).first().click();
   const draftNotice = page.getByText('1 perubahan belum disimpan untuk sesi ini.');
   await expect(draftNotice).toBeVisible();

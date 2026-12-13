@@ -2,8 +2,8 @@ type CsvCell = string | number | null | undefined;
 
 function escapeCsvCell(value: CsvCell): string {
   const text = String(value ?? '');
-  const formula = typeof value === 'string' &&
-    /^(?:\p{Cc}|[\s\p{Cc}\p{Cf}]*[=+@＝＋＠－-])/u.test(text);
+  const formula =
+    typeof value === 'string' && /^(?:\p{Cc}|[\s\p{Cc}\p{Cf}]*[=+@＝＋＠－-])/u.test(text);
   const cell = formula ? `'${text}` : text;
   return /[",\r\n]/u.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell;
 }

@@ -263,12 +263,32 @@ function attendanceActions(state: {
  * @returns The note form for the selected student.
  */
 function PresensiSessionNote(props: { request: NoteRequest | null; onClose: () => void }) {
-  if (!props.request) return null;
-  return <AlertDialog open onOpenChange={open => { if (!open) props.onClose(); }}>
-    <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Surat siswa</AlertDialogTitle>
-    <AlertDialogDescription>TU merekam surat izin atau sakit. Wali kelas memeriksa surat melalui menu Persetujuan Surat Siswa.</AlertDialogDescription></AlertDialogHeader>
-    <AlertDialogFooter><AlertDialogCancel>Tutup</AlertDialogCancel></AlertDialogFooter></AlertDialogContent>
-  </AlertDialog>;
+  if (!props.request) {
+    return null;
+  }
+  return (
+    <AlertDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          props.onClose();
+        }
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Surat siswa</AlertDialogTitle>
+          <AlertDialogDescription>
+            TU merekam surat izin atau sakit. Wali kelas memeriksa surat melalui menu Persetujuan
+            Surat Siswa.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Tutup</AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
 }
 
 /**
@@ -285,18 +305,12 @@ export function PresensiWorkspace() {
   // shortcut: PUT cannot unset a row, so students that were blank at snapshot time stay marked once saved.
   // shortcut: id 0 never leaves the browser — every read stays disabled until a class is picked.
   const [classId, setClassId] = useState(0);
-  const openedOn = new Date();
-  const openedMonth = openedOn.getMonth() + 1;
-  const [academicYear, setAcademicYear] = useState(
-    () => openedOn.getFullYear() - (openedMonth < 7 ? 1 : 0),
-  );
-  const [semester, setSemester] = useState<PresensiSemester>(() =>
-    openedMonth < 7 ? 'genap' : 'ganjil',
-  );
-  const [month, setMonth] = useState(openedMonth);
-  const [day, setDay] = useState(() => openedOn.getDate());
+  const today = periodSelectionForDate();
+  const [academicYear, setAcademicYear] = useState(today.academicYear);
+  const [semester, setSemester] = useState(today.semester);
+  const [month, setMonth] = useState(today.month);
+  const [day, setDay] = useState(today.day);
   const tanggal = periodDateValue(academicYear, semester, month, day);
-  const today = periodSelectionForDate(openedOn);
   const [drafts, setDrafts] = useState<Record<string, AttendanceDraft>>({});
   const [finalizeOpen, setFinalizeOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<PresensiFilter>('all');
@@ -373,7 +387,9 @@ export function PresensiWorkspace() {
     day,
     month,
     onAcademicYearChange: handleAcademicYearChange,
-    isToday: academicYear === today.academicYear && semester === today.semester && month === today.month && day === today.day,
+    isToday:
+      semester === today.semester &&
+      tanggal === periodDateValue(today.academicYear, today.semester, today.month, today.day),
     onDateSelect: handleDateSelect,
     onResetToToday: handleResetToToday,
     onSemesterChange: handleSemesterChange,

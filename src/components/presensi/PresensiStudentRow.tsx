@@ -117,6 +117,11 @@ export function PresensiStudentRow(props: {
             >
               {student.name}
             </span>
+            {student.approvedLetter && (
+              <span className="rounded bg-pine-light px-2 py-1 text-xs font-medium text-pine-deep">
+                {t(student.approvedLetter === 'sakit' ? 'approved_sick' : 'approved_leave')}
+              </span>
+            )}
             {isUnrecorded && (
               <span className="py-0.2 rounded bg-amber-gold/30 px-1.5 text-[10px] font-bold tracking-wider text-amber-dark uppercase">
                 {t('focus_input_tag')}

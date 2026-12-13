@@ -10,8 +10,8 @@ vi.mock(import('@/libs/BackendSession'), () => ({
   readBackendToken: vi.fn<typeof readBackendToken>(),
 }));
 
-function call(method: 'GET' | 'POST' | 'DELETE', path: string[], query = '') {
-  return handlers[method](
+async function call(method: 'GET' | 'POST' | 'DELETE', path: string[], query = '') {
+  return await handlers[method](
     new Request(`http://app.test/api/backend/${path.join('/')}${query}`, { method }),
     {
       params: Promise.resolve({ path }),
@@ -31,8 +31,8 @@ describe('Backend proxy', () => {
     vi.stubGlobal('fetch', fetchBackend);
     const response = await call('GET', ['v1', 'discipline', 'students'], '?class_id=4');
     expect(response.status).toBe(200);
-    expect(String(fetchBackend.mock.calls[0]?.[0])).toBe(
-      [Env.API_BASE_URL, 'v1/discipline/students?class_id=4'].join('/'),
+    expect(fetchBackend.mock.calls[0]?.[0]).toStrictEqual(
+      new URL([Env.API_BASE_URL, 'v1/discipline/students?class_id=4'].join('/')),
     );
     expect(fetchBackend.mock.calls[0]?.[1]).toMatchObject({
       redirect: 'error',
@@ -107,8 +107,8 @@ describe('Backend proxy', () => {
     vi.stubGlobal('fetch', fetchBackend);
     const response = await call('GET', ['v1', 'master-data']);
     expect(response.status).toBe(200);
-    expect(String(fetchBackend.mock.calls[0]?.[0])).toBe(
-      [Env.API_BASE_URL, 'v1/master-data'].join('/'),
+    expect(fetchBackend.mock.calls[0]?.[0]).toStrictEqual(
+      new URL([Env.API_BASE_URL, 'v1/master-data'].join('/')),
     );
   });
 

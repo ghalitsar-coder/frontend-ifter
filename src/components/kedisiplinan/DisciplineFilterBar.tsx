@@ -2,20 +2,7 @@ import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { DisciplineFilterState, DisciplineQuickTab } from '@/types/discipline';
 
-const defaultSDClasses = [
-  '1A',
-  '1B',
-  '2A',
-  '2B',
-  '3A',
-  '3B',
-  '4A',
-  '4B',
-  '5A',
-  '5B',
-  '6A',
-  '6B',
-];
+const defaultSDClasses = ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B', '5A', '5B', '6A', '6B'];
 
 /**
  * Filter and search toolbar for disciplinary incidents.

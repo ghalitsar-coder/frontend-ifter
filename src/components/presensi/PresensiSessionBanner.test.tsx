@@ -1,7 +1,7 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
+import { page } from 'vitest/browser';
 import { PresensiSessionBanner } from '@/components/presensi/PresensiSessionBanner';
 import messages from '@/locales/en.json';
 
@@ -9,8 +9,8 @@ async function renderBanner(props: Partial<React.ComponentProps<typeof PresensiS
   return await render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <PresensiSessionBanner
-        onFocusUnrecorded={vi.fn()}
-        onMarkRemainingPresent={vi.fn()}
+        onFocusUnrecorded={vi.fn<() => void>()}
+        onMarkRemainingPresent={vi.fn<() => void>()}
         progressPercent={0}
         recorded={0}
         saved={false}

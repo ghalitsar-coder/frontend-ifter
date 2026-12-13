@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
@@ -102,6 +103,7 @@ export function MasterForm(props: {
 }) {
   const t = useTranslations('MasterDataPage');
   const queryClient = useQueryClient();
+  const router = useRouter();
   const sending = useRef(false);
   const [status, setStatus] = useState<'idle' | 'pending' | 'saved' | 'error'>('idle');
   const [errorText, setErrorText] = useState('');
@@ -122,6 +124,7 @@ export function MasterForm(props: {
         queryClient.invalidateQueries({ queryKey: MASTER_DATA_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: ['presensi', 'classes'] }),
       ]);
+      router.refresh();
       setStatus('saved');
       props.onSaved?.();
     } catch (error) {

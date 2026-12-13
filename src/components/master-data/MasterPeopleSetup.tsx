@@ -211,34 +211,59 @@ function StaffAccessDialog(props: {
 }) {
   const t = useTranslations('MasterDataPage');
   const [deactivate, setDeactivate] = useState(false);
-  const [roles, setRoles] = useState(() => SCHOOL_STAFF_ROLES.filter((role) => props.staff.roles.includes(role)));
+  const [roles, setRoles] = useState(() =>
+    SCHOOL_STAFF_ROLES.filter((role) => props.staff.roles.includes(role)),
+  );
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) props.onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          props.onClose();
+        }
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('manage_staff_access', { name: props.staff.nama })}</DialogTitle>
-          <DialogDescription>{t('access_help', { username: props.staff.username })}</DialogDescription>
+          <DialogDescription>
+            {t('access_help', { username: props.staff.username })}
+          </DialogDescription>
         </DialogHeader>
         <MasterForm
           label={t('save_staff_access')}
           blocked={!deactivate && roles.length === 0 ? t('select_roles') : undefined}
           onSaved={props.onSaved}
-          action={async () => await updateStaffAccess(props.staff, deactivate ? { deactivate: true } : { roles })}
+          action={async () =>
+            await updateStaffAccess(props.staff, deactivate ? { deactivate: true } : { roles })
+          }
         >
           <fieldset disabled={deactivate} className="grid gap-2">
             <legend>{t('select_roles')}</legend>
             {SCHOOL_STAFF_ROLES.map((role) => (
               <label key={role} className="flex items-center gap-2">
-                <input type="checkbox" checked={roles.includes(role)} onChange={(event) => {
-                  const checked = event.currentTarget.checked;
-                  setRoles((current) => checked ? [...current, role] : current.filter((value) => value !== role));
-                }} />
+                <input
+                  type="checkbox"
+                  checked={roles.includes(role)}
+                  onChange={(event) => {
+                    const { checked } = event.currentTarget;
+                    setRoles((current) =>
+                      checked ? [...current, role] : current.filter((value) => value !== role),
+                    );
+                  }}
+                />
                 {props.roleLabels[role]}
               </label>
             ))}
           </fieldset>
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={deactivate} onChange={(event) => setDeactivate(event.currentTarget.checked)} />
+            <input
+              type="checkbox"
+              checked={deactivate}
+              onChange={(event) => {
+                setDeactivate(event.currentTarget.checked);
+              }}
+            />
             {t('deactivate_staff')}
           </label>
         </MasterForm>
@@ -282,25 +307,30 @@ export function MasterStaffAccounts(props: { data: MasterData }) {
                 SCHOOL_STAFF_ROLES.some((allowed) => allowed === role),
               ) ? (
                 <div className="flex flex-wrap gap-2">
-                <Button
-                  aria-label={t('manage_staff_access', { name: staff.nama })}
-                  onClick={() => { setResetNotice(undefined); setAccessTarget(staff); }}
-                  size="sm" type="button" variant="outline"
-                >
-                  {t('manage_access')}
-                </Button>
-                <Button
-                  aria-label={t('reset_password_account', { name: staff.nama })}
-                  onClick={() => {
-                    setResetNotice(undefined);
-                    setResetTarget(staff);
-                  }}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  {t('reset_password')}
-                </Button>
+                  <Button
+                    aria-label={t('manage_staff_access', { name: staff.nama })}
+                    onClick={() => {
+                      setResetNotice(undefined);
+                      setAccessTarget(staff);
+                    }}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    {t('manage_access')}
+                  </Button>
+                  <Button
+                    aria-label={t('reset_password_account', { name: staff.nama })}
+                    onClick={() => {
+                      setResetNotice(undefined);
+                      setResetTarget(staff);
+                    }}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    {t('reset_password')}
+                  </Button>
                 </div>
               ) : undefined
             }
@@ -313,9 +343,11 @@ export function MasterStaffAccounts(props: { data: MasterData }) {
           key={accessTarget.id}
           staff={accessTarget}
           roleLabels={roleLabels}
-          onClose={() => setAccessTarget(null)}
+          onClose={() => {
+            setAccessTarget(null);
+          }}
           onSaved={() => {
-            setAccessTarget((current) => current === accessTarget ? null : current);
+            setAccessTarget((current) => (current === accessTarget ? null : current));
             setResetNotice(t('staff_access_saved', { name: accessTarget.nama }));
           }}
         />

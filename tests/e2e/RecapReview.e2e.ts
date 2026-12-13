@@ -25,8 +25,8 @@ test('shows missing sessions and requires a fresh review when the source revisio
   const reviewedRevision = 'a'.repeat(64);
   const updatedRevision = 'b'.repeat(64);
   let revision = reviewedRevision;
-  await page.route(/\/api\/backend\/v1\/recaps\/students\?/u, (route) =>
-    route.fulfill({
+  await page.route(/\/api\/backend\/v1\/recaps\/students\?/u, async (route) => {
+    await route.fulfill({
       json: {
         data: [
           {
@@ -63,17 +63,17 @@ test('shows missing sessions and requires a fresh review when the source revisio
           },
         ],
       },
-    }),
-  );
-  await page.route('**/api/backend/v1/recaps/students/21/verify', (route) => {
+    });
+  });
+  await page.route('**/api/backend/v1/recaps/students/21/verify', async (route) => {
     revision = updatedRevision;
-    return route.fulfill({
+    await route.fulfill({
       status: 409,
       json: { error: { code: 'recap_stale', message: 'stale' } },
     });
   });
-  await page.route(/\/api\/backend\/v1\/recaps\/staff\?/u, (route) =>
-    route.fulfill({
+  await page.route(/\/api\/backend\/v1\/recaps\/staff\?/u, async (route) => {
+    await route.fulfill({
       json: {
         data: [
           {
@@ -94,8 +94,8 @@ test('shows missing sessions and requires a fresh review when the source revisio
           },
         ],
       },
-    }),
-  );
+    });
+  });
   await page.goto('/dashboard/rekap');
   await expect(page.getByRole('columnheader', { name: 'Terjadwal' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Belum tercatat' })).toBeVisible();
@@ -109,7 +109,8 @@ test('shows missing sessions and requires a fresh review when the source revisio
   await student.getByRole('button', { name: 'Verifikasi' }).click();
   const verify = page.waitForRequest('**/api/backend/v1/recaps/students/21/verify');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Verifikasi' }).click();
-  expect((await verify).postDataJSON()).toEqual({ revision: reviewedRevision });
+  const sent = await verify;
+  expect(sent.postDataJSON()).toEqual({ revision: reviewedRevision });
   await expect(page.getByRole('alert').filter({ hasText: /Tinjau kembali/u })).toBeVisible();
   await expect(student).toContainText('0%');
   await expect(student).toContainText('Draft');

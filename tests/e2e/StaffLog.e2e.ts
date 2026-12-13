@@ -18,16 +18,41 @@ test('TU saves the displayed revision and sees a locked day after reload', async
 }) => {
   await signIn(context, baseURL ?? 'http://localhost:3008', 'tu');
   const date = '2026-12-02';
-  const entry = { tanggal: date, status: 'sakit', metode: 'manual', keterangan: 'Surat dokter', jam_masuk: null, jam_pulang: null };
+  const entry = {
+    tanggal: date,
+    status: 'sakit',
+    metode: 'manual',
+    keterangan: 'Surat dokter',
+    jam_masuk: null,
+    jam_pulang: null,
+  };
   const staff = { staff_id: 11, nama: 'Guru Uji', period_locked: false, revision: 0 };
   let saved = false;
   let attempts = 0;
-  await page.route(/\/staff\/attendance\/daily(?:\?|$)/u, (route) =>
-    route.fulfill({ json: { data: { tanggal: date, today: date, time_zone: 'Asia/Jakarta', staff: [saved ? { ...staff, period_locked: true, revision: 1, attendance: entry } : { ...staff, attendance: null }] } } }),
-  );
+  await page.route(/\/staff\/attendance\/daily(?:\?|$)/u, async (route) => {
+    await route.fulfill({
+      json: {
+        data: {
+          tanggal: date,
+          today: date,
+          time_zone: 'Asia/Jakarta',
+          staff: [
+            saved
+              ? { ...staff, period_locked: true, revision: 1, attendance: entry }
+              : { ...staff, attendance: null },
+          ],
+        },
+      },
+    });
+  });
   await page.route('**/api/backend/v1/staff/attendance/daily/11', async (route) => {
     expect(route.request().method()).toBe('PUT');
-    expect(route.request().postDataJSON()).toStrictEqual({ tanggal: date, status: 'sakit', keterangan: 'Surat dokter', revision: 0 });
+    expect(route.request().postDataJSON()).toStrictEqual({
+      tanggal: date,
+      status: 'sakit',
+      keterangan: 'Surat dokter',
+      revision: 0,
+    });
     attempts += 1;
     if (attempts === 1) {
       await route.fulfill({ status: 503, json: { error: { code: 'unavailable' } } });
@@ -61,22 +86,38 @@ test('guru opens personal history from the sidebar and sees the school-local sca
   page,
 }) => {
   await signIn(context, baseURL ?? 'http://localhost:3008', 'guru');
-  await page.route('**/api/backend/v1/**', (route) => route.fulfill({ status: 503, json: { error: { code: 'unavailable' } } }));
-  await page.route(/\/staff\/attendance\/me(?:\?|$)/u, (route) => {
+  await page.route('**/api/backend/v1/**', async (route) => {
+    await route.fulfill({ status: 503, json: { error: { code: 'unavailable' } } });
+  });
+  await page.route(/\/staff\/attendance\/me(?:\?|$)/u, async (route) => {
     const params = new URL(route.request().url()).searchParams;
     const date = params.get('bulan');
-    return route.fulfill({
+    await route.fulfill({
       json: {
         data: {
           bulan: date === null ? 12 : 11,
           tahun: 2026,
           time_zone: 'Asia/Jakarta',
-          records: date === null ? [{ tanggal: '2026-12-01', status: 'hadir', metode: 'qr', keterangan: null, jam_masuk: '2026-12-01T00:03:00Z', jam_pulang: '2026-12-01T07:04:00Z' }] : [],
+          records:
+            date === null
+              ? [
+                  {
+                    tanggal: '2026-12-01',
+                    status: 'hadir',
+                    metode: 'qr',
+                    keterangan: null,
+                    jam_masuk: '2026-12-01T00:03:00Z',
+                    jam_pulang: '2026-12-01T07:04:00Z',
+                  },
+                ]
+              : [],
         },
       },
     });
   });
-  await page.route('**/api/backend/v1/classes**', (route) => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/backend/v1/classes**', async (route) => {
+    await route.fulfill({ json: { data: [] } });
+  });
   await page.goto('/dashboard/surat');
   await page.getByRole('link', { name: 'Riwayat Presensi Saya' }).click();
   await expect(page.getByRole('heading', { name: 'Riwayat Presensi Saya' })).toBeVisible();

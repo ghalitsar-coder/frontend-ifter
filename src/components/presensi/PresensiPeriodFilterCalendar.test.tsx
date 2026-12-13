@@ -1,7 +1,7 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
+import { page } from 'vitest/browser';
 import { PresensiPeriodFilter } from '@/components/presensi/PresensiPeriodFilter';
 import messages from '@/locales/en.json';
 
@@ -12,10 +12,16 @@ async function renderFilter(props: Partial<React.ComponentProps<typeof PresensiP
         academicYear={2026}
         day={8}
         month={12}
-        onAcademicYearChange={vi.fn()}
-        onDateSelect={vi.fn()}
-        onResetToToday={vi.fn()}
-        onSemesterChange={vi.fn()}
+        onAcademicYearChange={vi.fn<
+          React.ComponentProps<typeof PresensiPeriodFilter>['onAcademicYearChange']
+        >()}
+        onDateSelect={vi.fn<React.ComponentProps<typeof PresensiPeriodFilter>['onDateSelect']>()}
+        onResetToToday={vi.fn<
+          React.ComponentProps<typeof PresensiPeriodFilter>['onResetToToday']
+        >()}
+        onSemesterChange={vi.fn<
+          React.ComponentProps<typeof PresensiPeriodFilter>['onSemesterChange']
+        >()}
         semester="ganjil"
         {...props}
       />
@@ -42,15 +48,13 @@ describe('Presensi period filter', () => {
     });
 
     it('reports the picked day back to the workspace', async () => {
-      const onDateSelect = vi.fn();
+      const onDateSelect = vi.fn<(date: Date) => void>();
       await renderFilter({ onDateSelect });
 
       await page.getByRole('button', { name: 'Pilih tanggal presensi' }).click();
       await page.getByRole('button', { name: /15 Desember 2026/u }).click();
 
-      expect(onDateSelect).toHaveBeenCalled();
-      const picked = onDateSelect.mock.calls[0]?.[0] as Date;
-      expect(picked.getDate()).toBe(15);
+      expect(onDateSelect).toHaveBeenCalledWith(new Date(2026, 11, 15));
     });
   });
 });

@@ -76,10 +76,28 @@ async function stubCorrectionApi(page: Page) {
 
   await page.route(`**/api/backend/v1/recaps/students/${STUDENT_ID}/daily**`, async (route) => {
     const data = [
-      { keterangan: corrected ? CORRECTION_NOTE : null, status: corrected ? 'hadir' : 'izin', tanggal: '2026-10-05',
-        class_id: CLASS_ID, class_subject_id: null, session_id: 555, is_locked: false, period_locked: false, revision: corrected ? 4 : 3 },
-      { keterangan: null, status: 'izin', tanggal: '2026-10-12',
-        class_id: CLASS_ID, class_subject_id: null, session_id: 556, is_locked: true, period_locked: false, revision: 1 },
+      {
+        keterangan: corrected ? CORRECTION_NOTE : null,
+        status: corrected ? 'hadir' : 'izin',
+        tanggal: '2026-10-05',
+        class_id: CLASS_ID,
+        class_subject_id: null,
+        session_id: 555,
+        is_locked: false,
+        period_locked: false,
+        revision: corrected ? 4 : 3,
+      },
+      {
+        keterangan: null,
+        status: 'izin',
+        tanggal: '2026-10-12',
+        class_id: CLASS_ID,
+        class_subject_id: null,
+        session_id: 556,
+        is_locked: true,
+        period_locked: false,
+        revision: 1,
+      },
     ];
 
     await route.fulfill({
@@ -111,7 +129,11 @@ async function stubCorrectionApi(page: Page) {
   await page.route('**/api/backend/v1/attendance-sessions/555/attendances', async (route) => {
     writes.push(`attendance:${route.request().postData() ?? ''}`);
     corrected = true;
-    await route.fulfill({ body: JSON.stringify({ data: {} }), contentType: 'application/json', status: 200 });
+    await route.fulfill({
+      body: JSON.stringify({ data: {} }),
+      contentType: 'application/json',
+      status: 200,
+    });
   });
 
   return writes;
@@ -135,6 +157,7 @@ test.describe('Presensi recap calendar correction', () => {
     await page.route('**/api/auth/session', async (route) => {
       await route.fulfill({ json: { authenticated: true } });
     });
+    await page.clock.setFixedTime(new Date('2026-10-20T08:00:00+07:00'));
     const writes = await stubCorrectionApi(page);
     await page.goto(HISTORY_URL);
 

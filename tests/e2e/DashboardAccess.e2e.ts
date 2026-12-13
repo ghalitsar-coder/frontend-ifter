@@ -17,8 +17,8 @@ async function setSession(input: { context: BrowserContext; url: string; role: s
 }
 
 async function mockRecapLists(page: Page) {
-  await page.route(/\/api\/backend\/v1\/recaps\/students\?/u, (route) =>
-    route.fulfill({
+  await page.route(/\/api\/backend\/v1\/recaps\/students\?/u, async (route) => {
+    await route.fulfill({
       json: {
         data: [
           {
@@ -39,11 +39,11 @@ async function mockRecapLists(page: Page) {
           },
         ],
       },
-    }),
-  );
-  await page.route(/\/api\/backend\/v1\/recaps\/staff\?/u, (route) =>
-    route.fulfill({ json: { data: [] } }),
-  );
+    });
+  });
+  await page.route(/\/api\/backend\/v1\/recaps\/staff\?/u, async (route) => {
+    await route.fulfill({ json: { data: [] } });
+  });
 }
 
 test('opens school recaps read-only for the principal despite a role query parameter', async ({
@@ -72,12 +72,12 @@ test('keeps TU out of daily attendance and retains recap write controls', async 
 }) => {
   await setSession({ context, url: baseURL ?? 'http://localhost:3008', role: 'tu' });
   await mockRecapLists(page);
-  await page.route('**/api/auth/session', (route) =>
-    route.fulfill({ json: { authenticated: true } }),
-  );
-  await page.route('**/api/backend/v1/classes{,?scope=assigned}', (route) =>
-    route.fulfill({ json: { data: [] } }),
-  );
+  await page.route('**/api/auth/session', async (route) => {
+    await route.fulfill({ json: { authenticated: true } });
+  });
+  await page.route('**/api/backend/v1/classes{,?scope=assigned}', async (route) => {
+    await route.fulfill({ json: { data: [] } });
+  });
   await page.goto('/dashboard');
   const sidebar = page.locator('#app-sidebar');
   await expect(sidebar.getByRole('link', { name: 'Rekap Absensi Siswa' })).toBeVisible();
@@ -135,9 +135,9 @@ test('requires a finalized student source while keeping staff generation availab
 
 test('keeps the QR management page restricted to TU', async ({ baseURL, context, page }) => {
   await setSession({ context, url: baseURL ?? 'http://localhost:3008', role: 'admin' });
-  await page.route('**/api/backend/v1/staff/qr-sessions/active', (route) =>
-    route.fulfill({ json: { data: null } }),
-  );
+  await page.route('**/api/backend/v1/staff/qr-sessions/active', async (route) => {
+    await route.fulfill({ json: { data: null } });
+  });
   await page.goto('/dashboard/qr?role=tu');
   await expect(page).toHaveURL(/\/dashboard$/u);
 });
@@ -149,24 +149,27 @@ test('admin reloads audit events and recovers from an unavailable API', async ({
 }) => {
   await setSession({ context, url: baseURL ?? 'http://localhost:3008', role: 'admin' });
   let available = true;
-  await page.route('**/api/backend/v1/audit-log?before=0', (route) =>
-    available
-      ? route.fulfill({
-          json: {
-            data: [
-              {
-                id: 14,
-                actor_id: 3,
-                action: 'PUT /v1/test/:id',
-                resource_id: 1,
-                status: 200,
-                created_at: '2026-12-11T08:00:00Z',
-              },
-            ],
-          },
-        })
-      : route.fulfill({ status: 503, json: { error: { code: 'audit_unavailable' } } }),
-  );
+  await page.route('**/api/backend/v1/audit-log?before=0', async (route) => {
+    if (available) {
+      await route.fulfill({
+        json: {
+          data: [
+            {
+              id: 14,
+              actor_id: 3,
+              action: 'PUT /v1/test/:id',
+              resource_id: 1,
+              status: 200,
+              created_at: '2026-12-11T08:00:00Z',
+            },
+          ],
+        },
+      });
+      return;
+    }
+
+    await route.fulfill({ status: 503, json: { error: { code: 'audit_unavailable' } } });
+  });
   await page.goto('/dashboard/audit-log');
   await expect(page.getByText('PUT /v1/test/:id')).toBeVisible();
   await page.reload();
@@ -183,7 +186,11 @@ test('admin reloads audit events and recovers from an unavailable API', async ({
   await expect(page.getByRole('heading', { name: 'Audit Log' })).toHaveCount(0);
 });
 
-test('TU retries the finalized source list and a principal cannot open it', async ({ baseURL, context, page }) => {
+test('TU retries the finalized source list and a principal cannot open it', async ({
+  baseURL,
+  context,
+  page,
+}) => {
   const url = baseURL ?? 'http://localhost:3008';
   await setSession({ context, url, role: 'tu' });
   await mockRecapLists(page);
@@ -198,7 +205,19 @@ test('TU retries the finalized source list and a principal cannot open it', asyn
       await route.fulfill({ status: 503, json: { error: { code: 'unavailable' } } });
       return;
     }
-    await route.fulfill({ json: { data: [{ session_id: 13, tanggal: '2026-12-01', class_name: '2A', teacher_name: 'Wali Uji', total_recorded: 9 }] } });
+    await route.fulfill({
+      json: {
+        data: [
+          {
+            session_id: 13,
+            tanggal: '2026-12-01',
+            class_name: '2A',
+            teacher_name: 'Wali Uji',
+            total_recorded: 9,
+          },
+        ],
+      },
+    });
   });
   await page.goto('/dashboard/rekap');
   await page.getByText('Sesi presensi sumber rekap sekolah').click();

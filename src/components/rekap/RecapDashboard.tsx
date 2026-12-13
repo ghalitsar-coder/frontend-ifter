@@ -34,8 +34,8 @@ import {
 } from '@/services/recapApi';
 import type { ClassRecapSummary, StaffRecap, StudentRecap } from '@/types/recap';
 import { downloadCsv } from '@/utils/csv';
-import { buildRecapExportTable, exportRecapToExcel, exportRecapToPdf } from './recapExport';
 import { buildClassRecapCsv, buildStaffRecapCsv } from './recapCsv';
+import { buildRecapExportTable, exportRecapToExcel, exportRecapToPdf } from './recapExport';
 
 const PAGE_SIZE = 10;
 
@@ -52,7 +52,9 @@ type VerifyRecapInput = RecapReview & {
 
 function hasReviewRevision(row: StudentRecap | StaffRecap): boolean {
   const scheduled = 'total_dijadwalkan' in row ? row.total_dijadwalkan : row.total_hari_kerja;
-  if ('total_hari_kerja' in row && row.total_belum_tercatat !== 0) return false;
+  if ('total_hari_kerja' in row && row.total_belum_tercatat !== 0) {
+    return false;
+  }
   return row.id > 0 && Boolean(row.source_revision) && scheduled > 0;
 }
 
@@ -621,10 +623,16 @@ function RecapExportButton(props: {
         downloadCsv(serialize(), `rekap-${props.mode}-${period}.csv`);
         return;
       }
-      const data = props.mode === 'classes' ? { mode: props.mode, rows: props.rows.classes }
-        : props.mode === 'staff' ? { mode: props.mode, rows: props.rows.staff }
-        : { mode: props.mode, rows: props.rows.students };
-      const table = buildRecapExportTable({ ...data, period, filterLabel: props.filterLabel });
+      const data = {
+        classes: { mode: 'classes', rows: props.rows.classes },
+        staff: { mode: 'staff', rows: props.rows.staff },
+        students: { mode: 'students', rows: props.rows.students },
+      } as const;
+      const table = buildRecapExportTable({
+        ...data[props.mode],
+        period,
+        filterLabel: props.filterLabel,
+      });
       await (format === 'excel' ? exportRecapToExcel(table) : exportRecapToPdf(table));
     } catch {
       props.onError();
@@ -637,13 +645,158 @@ function RecapExportButton(props: {
       key={format}
       className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-sm transition hover:bg-stone-50 disabled:opacity-50"
       disabled={props.count === 0 || !props.isSuccess || props.isFetching || exporting}
-      onClick={() => void download(format)}
+      onClick={async () => {
+        await download(format);
+      }}
       type="button"
     >
       <MaterialIcon className="text-[18px]" name="download" />
       {t(`btn_export_${format}`)}
     </button>
   ));
+}
+
+function filterRecapRows(
+  studentData: StudentRecap[] | undefined,
+  staffData: StaffRecap[] | undefined,
+  selectedClass: number | 'all',
+  search: string,
+  mode: RecapMode,
+  page: number,
+) {
+  const studentRows = studentData ?? [];
+  const staffRows = staffData ?? [];
+  const hasStudentAttendance = studentRows.some(
+    (row) => row.total_hadir + row.total_sakit + row.total_izin + row.total_alpa > 0,
+  );
+  const classSummaries = toClassSummaries(studentRows);
+  const classOptions = classSummaries.map((summary) => ({
+    id: summary.class_id,
+    name: summary.class_name,
+  }));
+  const classFilter = classOptions.some((option) => option.id === selectedClass)
+    ? selectedClass
+    : 'all';
+
+  const normalizedSearch = search.trim().toLocaleLowerCase('id-ID');
+  const matchesClass = (id: number) => classFilter === 'all' || id === classFilter;
+  const matchesSearch = (text: string) =>
+    text.toLocaleLowerCase('id-ID').includes(normalizedSearch);
+  const filteredStudents = studentRows.filter(
+    (row) => matchesClass(row.class_id) && matchesSearch(`${row.student_name} ${row.class_name}`),
+  );
+  const filteredClasses = classSummaries.filter(
+    (row) => matchesClass(row.class_id) && matchesSearch(row.class_name),
+  );
+  const filteredStaff = staffRows.filter((row) =>
+    matchesSearch(`${row.nama_pegawai} ${row.nip ?? ''}`),
+  );
+
+  const activeCount = {
+    classes: filteredClasses.length,
+    staff: filteredStaff.length,
+    students: filteredStudents.length,
+  }[mode];
+  const pageCount = Math.max(1, Math.ceil(activeCount / PAGE_SIZE));
+  const activePage = Math.min(page, pageCount);
+  const firstItem = activeCount === 0 ? 0 : (activePage - 1) * PAGE_SIZE + 1;
+  const lastItem = Math.min(activePage * PAGE_SIZE, activeCount);
+  const visibleStudents = filteredStudents.slice(
+    (activePage - 1) * PAGE_SIZE,
+    activePage * PAGE_SIZE,
+  );
+  const visibleClasses = filteredClasses.slice(
+    (activePage - 1) * PAGE_SIZE,
+    activePage * PAGE_SIZE,
+  );
+  const visibleStaff = filteredStaff.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
+  return {
+    classFilter,
+    classOptions,
+    hasStudentAttendance,
+    filteredStudents,
+    filteredClasses,
+    filteredStaff,
+    activeCount,
+    activePage,
+    pageCount,
+    firstItem,
+    lastItem,
+    visibleStudents,
+    visibleClasses,
+    visibleStaff,
+    isUnfiltered: normalizedSearch === '' && (mode === 'staff' || classFilter === 'all'),
+  };
+}
+
+function RecapNotice({ notice }: { notice: { kind: 'error' | 'success'; text: string } }) {
+  return (
+    <div
+      className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${
+        notice.kind === 'error'
+          ? 'border-rose-200 bg-rose-50 text-rose-800'
+          : 'border-green-200 bg-green-50 text-green-800'
+      }`}
+      role={notice.kind === 'error' ? 'alert' : 'status'}
+    >
+      <MaterialIcon
+        className="text-[18px]"
+        name={notice.kind === 'error' ? 'error' : 'check_circle'}
+      />
+      {notice.text}
+    </div>
+  );
+}
+
+type RecapHeaderProps = Omit<Parameters<typeof RecapExportButton>[0], 'filterLabel'> & {
+  search: string;
+  classFilter: number | 'all';
+  classOptions: { id: number; name: string }[];
+};
+
+function RecapHeader(props: RecapHeaderProps) {
+  const { mode, month: bulan, year: tahun, classOptions, classFilter, search } = props;
+  const t = useTranslations('RecapPage');
+  const periodLabel = new Intl.DateTimeFormat('id-ID', {
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(tahun, bulan - 1, 1));
+  return (
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-pine-deep sm:text-3xl">
+          Rekap absensi
+        </h1>
+        <p className="mt-1 text-sm text-text-muted">
+          {mode === 'staff' ? t('tab_staff') : t('filter_all_classes')}, {periodLabel}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <RecapExportButton
+          {...props}
+          filterLabel={[
+            mode === 'staff'
+              ? t('tab_staff')
+              : (classOptions.find((option) => option.id === classFilter)?.name ??
+                t('filter_all_classes')),
+            search.trim(),
+          ]
+            .filter(Boolean)
+            .join(' | ')}
+        />
+        <button
+          className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-sm transition hover:bg-stone-50"
+          onClick={() => {
+            window.print();
+          }}
+          type="button"
+        >
+          <MaterialIcon className="text-[18px]" name="print" />
+          {t('btn_print')}
+        </button>
+      </div>
+    </header>
+  );
 }
 
 export function RecapDashboard(props: { readOnly?: boolean }) {
@@ -723,10 +876,11 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
     },
   });
 
-  const refreshReviewedPeriod = (input: VerifyRecapInput) =>
-    queryClient.invalidateQueries({
+  const refreshReviewedPeriod = async (input: VerifyRecapInput) => {
+    await queryClient.invalidateQueries({
       queryKey: ['recaps', input.kind === 'staff' ? 'staff' : 'students', input.month, input.year],
     });
+  };
 
   const verify = useMutation({
     mutationFn: async (input: VerifyRecapInput) => {
@@ -753,64 +907,31 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
     },
   });
 
-  const studentRows = studentsQuery.data ?? [];
-  const hasStudentAttendance = studentRows.some(
-    (row) => row.total_hadir + row.total_sakit + row.total_izin + row.total_alpa > 0,
-  );
-  const staffRows = staffQuery.data ?? [];
-  const classSummaries = toClassSummaries(studentRows);
-  const classOptions = classSummaries.map((summary) => ({
-    id: summary.class_id,
-    name: summary.class_name,
-  }));
-  const classFilter = classOptions.some((option) => option.id === selectedClass)
-    ? selectedClass
-    : 'all';
+  const {
+    classFilter,
+    classOptions,
+    hasStudentAttendance,
+    filteredStudents,
+    filteredClasses,
+    filteredStaff,
+    activeCount,
+    activePage,
+    pageCount,
+    firstItem,
+    lastItem,
+    visibleStudents,
+    visibleClasses,
+    visibleStaff,
+    isUnfiltered,
+  } = filterRecapRows(studentsQuery.data, staffQuery.data, selectedClass, search, mode, page);
   if (classFilter !== selectedClass) {
     setSelectedClass(classFilter);
   }
-
-  const normalizedSearch = search.trim().toLocaleLowerCase('id-ID');
-  const matchesClass = (id: number) => classFilter === 'all' || id === classFilter;
-  const matchesSearch = (text: string) =>
-    text.toLocaleLowerCase('id-ID').includes(normalizedSearch);
-  const filteredStudents = studentRows.filter(
-    (row) => matchesClass(row.class_id) && matchesSearch(`${row.student_name} ${row.class_name}`),
-  );
-  const filteredClasses = classSummaries.filter(
-    (row) => matchesClass(row.class_id) && matchesSearch(row.class_name),
-  );
-  const filteredStaff = staffRows.filter((row) =>
-    matchesSearch(`${row.nama_pegawai} ${row.nip ?? ''}`),
-  );
-
   const activeQuery = mode === 'staff' ? staffQuery : studentsQuery;
-  const activeCount = {
-    classes: filteredClasses.length,
-    staff: filteredStaff.length,
-    students: filteredStudents.length,
-  }[mode];
-  const pageCount = Math.max(1, Math.ceil(activeCount / PAGE_SIZE));
-  const activePage = Math.min(page, pageCount);
-  const firstItem = activeCount === 0 ? 0 : (activePage - 1) * PAGE_SIZE + 1;
-  const lastItem = Math.min(activePage * PAGE_SIZE, activeCount);
-  const visibleStudents = filteredStudents.slice(
-    (activePage - 1) * PAGE_SIZE,
-    activePage * PAGE_SIZE,
-  );
-  const visibleClasses = filteredClasses.slice(
-    (activePage - 1) * PAGE_SIZE,
-    activePage * PAGE_SIZE,
-  );
-  const visibleStaff = filteredStaff.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
   const metrics =
     mode === 'staff'
       ? getStaffMetrics(filteredStaff, t)
       : getStudentMetrics(filteredStudents, toClassSummaries(filteredStudents), t);
-  const periodLabel = new Intl.DateTimeFormat('id-ID', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(tahun, bulan - 1, 1));
   const generating = generate.isPending;
 
   const handleGenerate = () => {
@@ -834,7 +955,6 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
       },
     });
   };
-  const isUnfiltered = normalizedSearch === '' && (mode === 'staff' || classFilter === 'all');
 
   const searchLabel = {
     staff: t('filter_search_staff'),
@@ -844,39 +964,21 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
 
   return (
     <section className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 pb-8">
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-pine-deep sm:text-3xl">
-            Rekap absensi
-          </h1>
-          <p className="mt-1 text-sm text-text-muted">
-            {mode === 'staff' ? t('tab_staff') : t('filter_all_classes')}, {periodLabel}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <RecapExportButton
-            mode={mode}
-            month={bulan}
-            year={tahun}
-            count={activeCount}
-            isSuccess={activeQuery.isSuccess}
-            isFetching={activeQuery.isFetching}
-            filterLabel={[mode === 'staff' ? t('tab_staff') : classOptions.find((option) => option.id === classFilter)?.name ?? t('filter_all_classes'), search.trim()].filter(Boolean).join(' | ')}
-            onError={() => setNotice({ kind: 'error', text: t('error_export') })}
-            rows={{ students: filteredStudents, classes: filteredClasses, staff: filteredStaff }}
-          />
-          <button
-            className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-sm transition hover:bg-stone-50"
-            onClick={() => {
-              window.print();
-            }}
-            type="button"
-          >
-            <MaterialIcon className="text-[18px]" name="print" />
-            {t('btn_print')}
-          </button>
-        </div>
-      </header>
+      <RecapHeader
+        mode={mode}
+        month={bulan}
+        year={tahun}
+        count={activeCount}
+        isSuccess={activeQuery.isSuccess}
+        isFetching={activeQuery.isFetching}
+        classFilter={classFilter}
+        classOptions={classOptions}
+        search={search}
+        onError={() => {
+          setNotice({ kind: 'error', text: t('error_export') });
+        }}
+        rows={{ students: filteredStudents, classes: filteredClasses, staff: filteredStaff }}
+      />
 
       <div
         aria-label="Jenis rekap"
@@ -976,22 +1078,7 @@ export function RecapDashboard(props: { readOnly?: boolean }) {
         />
       )}
 
-      {notice && (
-        <div
-          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${
-            notice.kind === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-800'
-              : 'border-green-200 bg-green-50 text-green-800'
-          }`}
-          role={notice.kind === 'error' ? 'alert' : 'status'}
-        >
-          <MaterialIcon
-            className="text-[18px]"
-            name={notice.kind === 'error' ? 'error' : 'check_circle'}
-          />
-          {notice.text}
-        </div>
-      )}
+      {notice && <RecapNotice notice={notice} />}
 
       <RecapMetricCards metrics={metrics} />
 

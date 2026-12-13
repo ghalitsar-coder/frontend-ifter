@@ -26,24 +26,35 @@ export function AuditLog({ schoolId }: { schoolId?: number }) {
       const result = await fetch(`/api/backend/v1/audit-log?before=${before}`, {
         cache: 'no-store',
       });
-      if (!result.ok) throw new Error('Gagal memuat audit log.');
+      if (!result.ok) {
+        throw new Error('Gagal memuat audit log.');
+      }
       return auditPage.parse(await result.json()).data;
     },
   });
   const rows = query.data ?? [];
+  const lastId = rows.at(-1)?.id;
+  let statusMessage;
+  if (query.isError) {
+    statusMessage = <p role="alert">Gagal memuat audit log.</p>;
+  } else if (query.isPending) {
+    statusMessage = <p>Memuat...</p>;
+  } else if (rows.length === 0) {
+    statusMessage = <p>Belum ada aktivitas pada halaman ini.</p>;
+  }
   return (
     <section className="space-y-4 p-6">
       <h1 className="text-2xl font-bold">Audit Log</h1>
-      <button type="button" onClick={() => void query.refetch()}>
+      <button
+        type="button"
+        onClick={async () => {
+          await query.refetch();
+        }}
+      >
         Muat ulang
       </button>
-      {query.isError ? (
-        <p role="alert">Gagal memuat audit log.</p>
-      ) : query.isPending ? (
-        <p>Memuat...</p>
-      ) : rows.length === 0 ? (
-        <p>Belum ada aktivitas pada halaman ini.</p>
-      ) : (
+      {statusMessage}
+      {!statusMessage && (
         <table className="w-full text-left">
           <thead>
             <tr>
@@ -66,12 +77,23 @@ export function AuditLog({ schoolId }: { schoolId?: number }) {
         </table>
       )}
       <div className="flex gap-4">
-        <button disabled={pages.length === 1} onClick={() => setPages(pages.slice(0, -1))}>
+        <button
+          type="button"
+          disabled={pages.length === 1}
+          onClick={() => {
+            setPages(pages.slice(0, -1));
+          }}
+        >
           Sebelumnya
         </button>
         <button
+          type="button"
           disabled={rows.length < 50 || query.isError}
-          onClick={() => setPages([...pages, rows[rows.length - 1]!.id])}
+          onClick={() => {
+            if (lastId !== undefined) {
+              setPages([...pages, lastId]);
+            }
+          }}
         >
           Berikutnya
         </button>

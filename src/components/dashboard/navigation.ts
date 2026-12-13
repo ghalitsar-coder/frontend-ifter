@@ -35,9 +35,7 @@ type NavSection = {
   items: NavItem[];
 };
 
-export type RoleCallout =
-  | { kind: 'mandate'; title: string; text: string }
-  | { kind: 'sync'; label: string; value: string };
+export type RoleCallout = { kind: 'mandate'; title: string; text: string };
 
 export type RoleConfig = {
   workspace: string;
@@ -45,7 +43,7 @@ export type RoleConfig = {
   activeIconClassName: string;
   sections: NavSection[];
   callout?: RoleCallout;
-  user: { initials: string; name: string; meta: string; avatarClassName: string };
+  user: { avatarClassName: string };
   headerRole: string;
 };
 
@@ -54,11 +52,8 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
     workspace: 'Admin Workspace',
     activeClassName: 'bg-pine-hover text-on-primary',
     activeIconClassName: 'text-amber-gold',
-    headerRole: 'Tim Piket & Admin',
+    headerRole: 'Admin',
     user: {
-      initials: 'AS',
-      name: 'Drs. Agus Subagyo',
-      meta: 'Super Admin • 19780210...',
       avatarClassName: 'bg-amber-gold text-pine-deep',
     },
     sections: [
@@ -120,11 +115,8 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
     workspace: 'Wali Kelas Portal',
     activeClassName: 'bg-amber-gold font-semibold text-pine-deep shadow-sm',
     activeIconClassName: '',
-    headerRole: 'Guru kelas',
+    headerRole: 'Guru',
     user: {
-      initials: 'SW',
-      name: 'Siti Wahyuni, S.Pd.',
-      meta: 'Guru kelas • NIP 198205...',
       avatarClassName: 'bg-status-present text-pine-deep',
     },
     sections: [
@@ -180,17 +172,12 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
     activeIconClassName: 'text-amber-gold',
     headerRole: 'Kepala Sekolah',
     user: {
-      initials: 'HM',
-      name: 'Dra. Hj. Maimunah, M.Pd.',
-      meta: 'Kepala Sekolah • Pembina Tk. I',
       avatarClassName: 'bg-secondary-fixed text-amber-dark',
     },
     sections: [
       {
         title: 'Ikhtisar Institusi',
-        items: [
-          { icon: 'insights', label: 'Dashboard Eksekutif', href: '/dashboard?role=kepsek' },
-        ],
+        items: [{ icon: 'insights', label: 'Dashboard Eksekutif', href: '/dashboard?role=kepsek' }],
       },
       {
         title: 'Evaluasi & Pengawasan',
@@ -209,11 +196,8 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
     workspace: 'Logistik & TU',
     activeClassName: 'bg-pine-hover text-on-primary',
     activeIconClassName: 'text-amber-gold',
-    headerRole: 'Operator Dapodik & TU',
+    headerRole: 'Tata Usaha',
     user: {
-      initials: 'BP',
-      name: 'Bambang Prakoso',
-      meta: 'Operator Dapodik & TU • NIP 1991...',
       avatarClassName: 'bg-status-permission text-pine-deep',
     },
     sections: [
@@ -230,11 +214,15 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
       {
         title: 'Dokumen & Arsip Cetak',
         items: [
-          { icon: 'description', label: '', labelKey: 'nav_letter_submission', href: '/dashboard/surat' },
+          {
+            icon: 'description',
+            label: '',
+            labelKey: 'nav_letter_submission',
+            href: '/dashboard/surat',
+          },
         ],
       },
     ],
-    callout: { kind: 'sync', label: 'Status Dapodik', value: 'Tersinkron' },
   },
   kesiswaan: {
     workspace: 'Kesiswaan & BK Workspace',
@@ -242,9 +230,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
     activeIconClassName: 'text-amber-gold',
     headerRole: 'Bagian Kesiswaan & Tata Tertib',
     user: {
-      initials: 'IR',
-      name: 'Ibu Rina, S.Pd.',
-      meta: 'Kesiswaan & Tata Tertib • NIP 19800404...',
       avatarClassName: 'bg-amber-gold text-pine-deep',
     },
     sections: [
@@ -289,7 +274,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             icon: 'mark_email_read',
             label: 'Pemanggilan Orang Tua',
             href: '/dashboard/kedisiplinan/panggilan',
-            badge: { label: '2 Siap', tone: 'amber' },
           },
           {
             icon: 'history_edu',
@@ -305,7 +289,7 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             icon: 'table_view',
             label: 'Matriks Kedisiplinan',
             href: '/dashboard/kedisiplinan/matriks',
-            badge: { label: 'XLSX', tone: 'surface', box: true },
+            badge: { label: 'CSV', tone: 'surface', box: true },
           },
         ],
       },

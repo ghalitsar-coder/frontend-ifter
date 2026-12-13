@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { buildHistoriCsv } from '@/components/presensi/presensiHistori';
+import { PresensiRecapCalendarModal } from '@/components/presensi/PresensiRecapCalendarModal';
+import { PresensiRecapTable } from '@/components/presensi/PresensiRecapTable';
 import {
   Pagination,
   PaginationContent,
@@ -13,10 +15,13 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { PresensiRecapCalendarModal } from '@/components/presensi/PresensiRecapCalendarModal';
-import { PresensiRecapTable } from '@/components/presensi/PresensiRecapTable';
 import { AUTH_QUERY_KEY, PresensiApiError } from '@/services/presensiApi';
-import { correctStudentDailyAttendance, listStudentDailyAttendances, listStudentRecaps, verifyStudentRecap } from '@/services/recapApi';
+import {
+  correctStudentDailyAttendance,
+  listStudentDailyAttendances,
+  listStudentRecaps,
+  verifyStudentRecap,
+} from '@/services/recapApi';
 import type { StudentAttendanceStatus, StudentDailyAttendance, StudentRecap } from '@/types/recap';
 import { downloadCsv } from '@/utils/csv';
 
@@ -40,7 +45,7 @@ export function summarizeClasses(students: StudentRecap[]) {
     });
   }
 
-  return [...byClass.values()].sort((left, right) =>
+  return [...byClass.values()].toSorted((left, right) =>
     left.class_name.localeCompare(right.class_name),
   );
 }
@@ -52,20 +57,60 @@ export function summarizeClasses(students: StudentRecap[]) {
  * @returns True when the student belongs to the "needs attention" tab.
  */
 export function needsAttention(student: StudentRecap) {
+  return student.total_alpa > 1 || (student.total_dijadwalkan > 0 && student.persentase_hadir < 90);
+}
+
+function correctionErrorMessage(code: string | undefined) {
+  if (code === 'locked' || code === 'recap_locked') {
+    return 'history_correction_locked';
+  }
+  return code === 'attendance_conflict' ? 'history_review_again' : 'history_correction_failed';
+}
+
+function RecapTableBody(props: {
+  isLoading: boolean;
+  isError: boolean;
+  hasStudents: boolean;
+  pagedStudents: StudentRecap[];
+  onOpenCalendar: (student: StudentRecap) => void;
+}) {
+  const t = useTranslations('PresensiHistoriPage');
+  if (props.isLoading) {
+    return (
+      <div className="p-8 text-center text-sm text-text-muted">
+        Memuat data rekap presensi siswa...
+      </div>
+    );
+  }
+  if (props.isError) {
+    return (
+      <p className="p-8 text-center text-sm text-error" role="alert">
+        {t('history_load_failed')}
+      </p>
+    );
+  }
+  if (props.pagedStudents.length === 0) {
+    return (
+      <div className="p-8 text-center text-sm text-text-muted">
+        {props.hasStudents ? t('history_no_match') : t('empty_hint')}
+      </div>
+    );
+  }
   return (
-    student.total_alpa > 1 ||
-    (student.total_dijadwalkan > 0 && student.persentase_hadir < 90)
+    <PresensiRecapTable students={props.pagedStudents} onOpenCalendar={props.onOpenCalendar} />
   );
 }
 
 export function PresensiClassRecapView(props: { canVerify: boolean }) {
   const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
-  const [semester, setSemester] = useState<'ganjil' | 'genap'>(() => new Date().getMonth() >= 6 ? 'ganjil' : 'genap');
+  const [semester, setSemester] = useState<'ganjil' | 'genap'>(() =>
+    new Date().getMonth() >= 6 ? 'ganjil' : 'genap',
+  );
   const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth() + 1);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState<'semua' | 'perhatian' | 'sempurna'>('semua');
-  
+
   const [selectedStudent, setSelectedStudent] = useState<StudentRecap | null>(null);
   const [selectedDayRecord, setSelectedDayRecord] = useState<StudentDailyAttendance | null>(null);
   const [editStatus, setEditStatus] = useState<StudentAttendanceStatus>('hadir');
@@ -83,17 +128,37 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
   };
 
   const t = useTranslations('PresensiHistoriPage');
-  const { data: students = [], isLoading, isError, isSuccess, isFetching, refetch } = useQuery({
+  const {
+    data: students = [],
+    isLoading,
+    isError,
+    isSuccess,
+    isFetching,
+    refetch,
+  } = useQuery({
     gcTime: 0,
     queryKey: [...AUTH_QUERY_KEY, 'student-recaps', selectedMonth, selectedYear],
-    queryFn: () => listStudentRecaps(selectedMonth, selectedYear),
+    queryFn: async () => await listStudentRecaps(selectedMonth, selectedYear),
   });
   const dailyQuery = useQuery({
     enabled: selectedStudent !== null,
-    queryKey: [...AUTH_QUERY_KEY, 'recap-days', selectedStudent?.student_id, selectedStudent?.class_id, selectedMonth, selectedYear],
-    queryFn: () => selectedStudent === null
-      ? []
-      : listStudentDailyAttendances(selectedStudent.student_id, selectedMonth, selectedYear, { classId: selectedStudent.class_id }),
+    queryKey: [
+      ...AUTH_QUERY_KEY,
+      'recap-days',
+      selectedStudent?.student_id,
+      selectedStudent?.class_id,
+      selectedMonth,
+      selectedYear,
+    ],
+    queryFn: async () =>
+      selectedStudent === null
+        ? []
+        : await listStudentDailyAttendances(
+            selectedStudent.student_id,
+            selectedMonth,
+            selectedYear,
+            { classId: selectedStudent.class_id },
+          ),
   });
 
   const handleVerify = async (student: StudentRecap) => {
@@ -119,7 +184,12 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
   };
 
   const handleSaveCorrection = async () => {
-    if (!selectedDayRecord || !selectedStudent || selectedDayRecord.is_locked || selectedDayRecord.period_locked) {
+    if (
+      !selectedDayRecord ||
+      !selectedStudent ||
+      selectedDayRecord.is_locked ||
+      selectedDayRecord.period_locked
+    ) {
       return;
     }
     const keterangan = editNotes.trim() || editReason;
@@ -142,19 +212,16 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
         void dailyQuery.refetch();
         setSelectedDayRecord(null);
       }
-      showToast(code === 'locked' || code === 'recap_locked'
-        ? t('history_correction_locked')
-        : code === 'attendance_conflict'
-          ? t('history_review_again')
-          : t('history_correction_failed'));
+      showToast(t(correctionErrorMessage(code)));
     } finally {
       setSavingCorrection(false);
     }
   };
 
   const filteredStudents = students.filter((s) => {
-    const matchesSearch = s.student_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          s.student_id.toString().includes(searchQuery);
+    const matchesSearch =
+      s.student_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.student_id.toString().includes(searchQuery);
     if (!matchesSearch) {
       return false;
     }
@@ -173,62 +240,49 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
   const pagedStudents = filteredStudents.slice(pageStart, pageStart + RECAP_PAGE_SIZE);
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
     (pageNumber) =>
-      pageNumber === 1 ||
-      pageNumber === totalPages ||
-      Math.abs(pageNumber - safePage) <= 1,
+      pageNumber === 1 || pageNumber === totalPages || Math.abs(pageNumber - safePage) <= 1,
   );
 
-  const classLabel = summarizeClasses(students).map((entry) => entry.class_name).join(', ');
+  const classLabel = summarizeClasses(students)
+    .map((entry) => entry.class_name)
+    .join(', ');
   const scheduled = students.reduce((total, student) => total + student.total_dijadwalkan, 0);
   const present = students.reduce((total, student) => total + student.total_hadir, 0);
   const avgRate = scheduled > 0 ? `${Math.round((present / scheduled) * 100)}%` : '—';
   const attentionCount = students.filter(needsAttention).length;
-  const perfectCount = students.filter((s) => s.total_dijadwalkan > 0 && s.persentase_hadir >= 100).length;
-
-  let tableBody: React.ReactNode;
-  if (isLoading) {
-    tableBody = (
-      <div className='p-8 text-center text-text-muted text-sm'>Memuat data rekap presensi siswa...</div>
-    );
-  } else if (isError) {
-    tableBody = <p className='p-8 text-center text-sm text-error' role='alert'>{t('history_load_failed')}</p>;
-  } else if (filteredStudents.length === 0) {
-    tableBody = (
-      <div className='p-8 text-center text-text-muted text-sm'>{students.length === 0 ? t('empty_hint') : t('history_no_match')}</div>
-    );
-  } else {
-    tableBody = (
-      <PresensiRecapTable students={pagedStudents} onOpenCalendar={(student) => {
-          setSelectedStudent(student);
-        }} />
-    );
-  }
+  const perfectCount = students.filter(
+    (s) => s.total_dijadwalkan > 0 && s.persentase_hadir >= 100,
+  ).length;
 
   return (
-    <div className='bg-background text-on-surface antialiased min-h-screen w-full px-6 lg:px-8 py-8 flex flex-col gap-8'>
+    <div className="flex min-h-screen w-full flex-col gap-8 bg-background px-6 py-8 text-on-surface antialiased lg:px-8">
       {toastMessage && (
-        <div className='fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-pine-deep text-amber-gold font-semibold shadow-lg text-xs flex items-center gap-2'>
-          <span className='material-symbols-outlined text-[16px]'>info</span>
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-xl bg-pine-deep px-4 py-2.5 text-xs font-semibold text-amber-gold shadow-lg">
+          <span className="material-symbols-outlined text-[16px]">info</span>
           {toastMessage}
         </div>
       )}
 
       {/* Top Context & Header */}
-      <div className='flex flex-col gap-4'>
-        <nav aria-label='Breadcrumb' className='flex items-center gap-2 text-text-muted font-caption text-caption'>
-          <span className='hover:text-primary transition-colors cursor-pointer'>Beranda</span>
-          <span className='material-symbols-outlined text-[14px]'>chevron_right</span>
+      <div className="flex flex-col gap-4">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-2 font-caption text-caption text-text-muted"
+        >
+          <span className="cursor-pointer transition-colors hover:text-primary">Beranda</span>
+          <span className="material-symbols-outlined text-[14px]">chevron_right</span>
 
-          <span className='text-pine-deep font-semibold'>Rekap &amp; Riwayat Presensi Siswa</span>
+          <span className="font-semibold text-pine-deep">Rekap &amp; Riwayat Presensi Siswa</span>
         </nav>
-        <div className='flex flex-col lg:flex-row lg:items-end justify-between gap-6'>
-          <div className='space-y-2 max-w-2xl'>
-            {classLabel && <p className='text-sm font-semibold text-pine-deep'>{classLabel}</p>}
-            <h1 className='font-headline-xl text-headline-xl text-text-primary font-bold tracking-tight'>
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl space-y-2">
+            {classLabel && <p className="text-sm font-semibold text-pine-deep">{classLabel}</p>}
+            <h1 className="font-headline-xl text-headline-xl font-bold tracking-tight text-text-primary">
               {t('page_title')}
             </h1>
-            <p className='font-body-md text-body-md text-text-muted leading-relaxed'>
-              Ringkasan performa kehadiran, distribusi status (Hadir, Izin, Sakit, Alpa), serta rekap komprehensif periode akademik aktif.
+            <p className="font-body-md text-body-md leading-relaxed text-text-muted">
+              Ringkasan performa kehadiran, distribusi status (Hadir, Izin, Sakit, Alpa), serta
+              rekap komprehensif periode akademik aktif.
             </p>
           </div>
           <button
@@ -242,33 +296,49 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
             }}
             type="button"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">download</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+              download
+            </span>
             {t('btn_export_csv')}
           </button>
         </div>
       </div>
 
       {/* Professional Industry-Scale Filter Toolbar */}
-      <div className='bg-surface-card rounded-2xl p-4 lg:p-5 shadow-[0_8px_24px_rgba(23,63,54,0.04)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4'>
-        <div className='flex flex-wrap items-center gap-3'>
+      <div className="flex flex-col items-stretch justify-between gap-4 rounded-2xl bg-surface-card p-4 shadow-[0_8px_24px_rgba(23,63,54,0.04)] lg:flex-row lg:items-center lg:p-5">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Tahun Akademik Selector */}
-          <div className='relative min-w-[130px]'>
-            <label className='sr-only' htmlFor='tahun-select'>Tahun</label>
-            <input id="tahun-select" aria-label="Tahun kalender" type="number" min={1900} max={9999}
-              value={selectedYear} onChange={(e) => { setSelectedYear(Number(e.target.value)); setPage(1); }}
-              className="h-11 w-32 rounded-xl bg-canvas-base px-3" />
-            <span className='material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-[18px] pointer-events-none'>expand_more</span>
+          <div className="relative min-w-[130px]">
+            <label className="sr-only" htmlFor="tahun-select">
+              Tahun
+            </label>
+            <input
+              id="tahun-select"
+              aria-label="Tahun kalender"
+              type="number"
+              min={1900}
+              max={9999}
+              value={selectedYear}
+              onChange={(e) => {
+                setSelectedYear(Number(e.target.value));
+                setPage(1);
+              }}
+              className="h-11 w-32 rounded-xl bg-canvas-base px-3"
+            />
+            <span className="material-symbols-outlined pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[18px] text-text-muted">
+              expand_more
+            </span>
           </div>
 
           {/* Semester Selector / Tab */}
-          <div className='inline-flex p-1 bg-canvas-base rounded-xl'>
+          <div className="inline-flex rounded-xl bg-canvas-base p-1">
             <button
               onClick={() => {
                 setSemester('ganjil');
                 setPage(1);
               }}
-              className={`px-3.5 py-1.5 rounded-lg text-label-md font-label-md transition-all ${semester === 'ganjil' ? 'bg-pine-deep text-on-primary font-semibold shadow-sm' : 'text-text-muted hover:text-text-primary'}`}
-              type='button'
+              className={`rounded-lg px-3.5 py-1.5 font-label-md text-label-md transition-all ${semester === 'ganjil' ? 'bg-pine-deep font-semibold text-on-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}
+              type="button"
             >
               Semester Ganjil
             </button>
@@ -277,24 +347,26 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
                 setSemester('genap');
                 setPage(1);
               }}
-              className={`px-3.5 py-1.5 rounded-lg text-label-md font-label-md transition-all ${semester === 'genap' ? 'bg-pine-deep text-on-primary font-semibold shadow-sm' : 'text-text-muted hover:text-text-primary'}`}
-              type='button'
+              className={`rounded-lg px-3.5 py-1.5 font-label-md text-label-md transition-all ${semester === 'genap' ? 'bg-pine-deep font-semibold text-on-primary shadow-sm' : 'text-text-muted hover:text-text-primary'}`}
+              type="button"
             >
               Semester Genap
             </button>
           </div>
 
           {/* Bulan Selector Dropdown (All 12 Months) */}
-          <div className='relative min-w-[160px]'>
-            <label className='sr-only' htmlFor='bulan-select'>Bulan</label>
+          <div className="relative min-w-[160px]">
+            <label className="sr-only" htmlFor="bulan-select">
+              Bulan
+            </label>
             <select
               value={selectedMonth}
               onChange={(e) => {
                 setSelectedMonth(Number(e.target.value));
                 setPage(1);
               }}
-              className='w-full h-11 pl-3.5 pr-9 bg-canvas-base rounded-xl font-label-md text-label-md text-text-primary font-medium focus:outline-none focus:ring-2 focus:ring-pine-deep/25 transition-all appearance-none cursor-pointer'
-              id='bulan-select'
+              className="h-11 w-full cursor-pointer appearance-none rounded-xl bg-canvas-base pr-9 pl-3.5 font-label-md text-label-md font-medium text-text-primary transition-all focus:ring-2 focus:ring-pine-deep/25 focus:outline-none"
+              id="bulan-select"
             >
               <option value={1}>Januari</option>
               <option value={2}>Februari</option>
@@ -309,20 +381,24 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
               <option value={11}>November</option>
               <option value={12}>Desember</option>
             </select>
-            <span className='material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-[18px] pointer-events-none'>expand_more</span>
+            <span className="material-symbols-outlined pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[18px] text-text-muted">
+              expand_more
+            </span>
           </div>
 
-          <div className='h-6 w-px bg-border-subtle hidden xl:block' />
+          <div className="hidden h-6 w-px bg-border-subtle xl:block" />
 
-          <div className='flex items-center gap-2'>
-            <span className='font-caption text-caption text-text-muted hidden md:inline font-medium uppercase tracking-wider'>Status:</span>
+          <div className="flex items-center gap-2">
+            <span className="hidden font-caption text-caption font-medium tracking-wider text-text-muted uppercase md:inline">
+              Status:
+            </span>
             <button
               onClick={() => {
                 setActiveTab('semua');
                 setPage(1);
               }}
-              className={`px-3 py-1.5 rounded-full font-caption text-caption font-semibold flex items-center gap-1.5 transition-colors ${activeTab === 'semua' ? 'bg-pine-light text-pine-deep' : 'bg-canvas-base text-text-muted'}`}
-              type='button'
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-caption text-caption font-semibold transition-colors ${activeTab === 'semua' ? 'bg-pine-light text-pine-deep' : 'bg-canvas-base text-text-muted'}`}
+              type="button"
             >
               Semua
             </button>
@@ -331,10 +407,10 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
                 setActiveTab('perhatian');
                 setPage(1);
               }}
-              className={`px-3 py-1.5 rounded-full font-caption text-caption font-medium flex items-center gap-1.5 transition-colors ${activeTab === 'perhatian' ? 'bg-error-container text-on-error-container font-semibold' : 'bg-canvas-base text-text-muted hover:text-text-primary'}`}
-              type='button'
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-caption text-caption font-medium transition-colors ${activeTab === 'perhatian' ? 'bg-error-container font-semibold text-on-error-container' : 'bg-canvas-base text-text-muted hover:text-text-primary'}`}
+              type="button"
             >
-              <span className='w-2 h-2 rounded-full bg-error' />
+              <span className="h-2 w-2 rounded-full bg-error" />
               Perlu Perhatian ({attentionCount})
             </button>
             <button
@@ -342,119 +418,154 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
                 setActiveTab('sempurna');
                 setPage(1);
               }}
-              className={`px-3 py-1.5 rounded-full font-caption text-caption font-medium flex items-center gap-1.5 transition-colors ${activeTab === 'sempurna' ? 'bg-status-present text-pine-deep font-semibold' : 'bg-canvas-base text-text-muted hover:text-text-primary'}`}
-              type='button'
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-caption text-caption font-medium transition-colors ${activeTab === 'sempurna' ? 'bg-status-present font-semibold text-pine-deep' : 'bg-canvas-base text-text-muted hover:text-text-primary'}`}
+              type="button"
             >
-              <span className='w-2 h-2 rounded-full bg-status-present' />
+              <span className="h-2 w-2 rounded-full bg-status-present" />
               Sempurna 100% ({perfectCount})
             </button>
           </div>
         </div>
 
-        <div className='relative w-full lg:w-72'>
-          <span className='material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted text-[18px]'>search</span>
+        <div className="relative w-full lg:w-72">
+          <span className="material-symbols-outlined absolute top-1/2 left-3.5 -translate-y-1/2 text-[18px] text-text-muted">
+            search
+          </span>
           <input
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
               setPage(1);
             }}
-            className='w-full h-11 pl-10 pr-4 bg-canvas-base rounded-xl font-label-md text-label-md text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-pine-deep/25 transition-all border border-transparent hover:border-border-control focus:border-pine-deep'
-            placeholder='Cari nama siswa...'
-            type='text'
+            className="h-11 w-full rounded-xl border border-transparent bg-canvas-base pr-4 pl-10 font-label-md text-label-md text-text-primary placeholder-text-muted transition-all hover:border-border-control focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/25 focus:outline-none"
+            placeholder="Cari nama siswa..."
+            type="text"
           />
         </div>
       </div>
 
       {/* Overview Metric Cards Grid */}
-      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
-        <div className='bg-surface-card rounded-2xl p-5 border border-border-subtle shadow-[0_4px_16px_rgba(23,63,54,0.03)] flex flex-col justify-between'>
-          <div className='flex items-center justify-between mb-3'>
-            <span className='font-eyebrow text-eyebrow uppercase text-text-muted tracking-wider font-semibold'>Tingkat Kehadiran Kelas</span>
-            <div className='w-9 h-9 rounded-xl bg-pine-light text-pine-deep flex items-center justify-center'>
-              <span className='material-symbols-outlined text-[20px]'>verified</span>
-            </div>
-          </div>
-          <div className='flex items-baseline gap-2'>
-            <span className='font-headline-sm text-3xl font-bold text-pine-deep tracking-tight'>{avgRate}</span>
-
-          </div>
-          <p className='font-caption text-caption text-text-muted mt-2'>{t('history_source_scope')}</p>
-        </div>
-
-        <div className='bg-surface-card rounded-2xl p-5 border border-border-subtle shadow-[0_4px_16px_rgba(23,63,54,0.03)] flex flex-col justify-between'>
-          <div className='flex items-center justify-between mb-3'>
-            <span className='font-eyebrow text-eyebrow uppercase text-text-muted tracking-wider font-semibold'>Total Sakit &amp; Izin</span>
-            <div className='w-9 h-9 rounded-xl bg-amber-surface text-amber-dark flex items-center justify-center'>
-              <span className='material-symbols-outlined text-[20px]'>medical_services</span>
-            </div>
-          </div>
-          <div className='flex items-baseline gap-3'>
-            <span className='font-headline-sm text-3xl font-bold text-text-primary tracking-tight'>
-              {students.reduce((acc, s) => acc + s.total_sakit, 0)} <span className='text-base font-normal text-text-muted'>Sakit</span>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface-card p-5 shadow-[0_4px_16px_rgba(23,63,54,0.03)]">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="font-eyebrow text-eyebrow font-semibold tracking-wider text-text-muted uppercase">
+              Tingkat Kehadiran Kelas
             </span>
-            <span className='font-headline-sm text-3xl font-bold text-text-primary tracking-tight'>
-              {students.reduce((acc, s) => acc + s.total_izin, 0)} <span className='text-base font-normal text-text-muted'>Izin</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-pine-light text-pine-deep">
+              <span className="material-symbols-outlined text-[20px]">verified</span>
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-headline-sm text-3xl font-bold tracking-tight text-pine-deep">
+              {avgRate}
             </span>
           </div>
-
+          <p className="mt-2 font-caption text-caption text-text-muted">
+            {t('history_source_scope')}
+          </p>
         </div>
 
-        <div className='bg-surface-card rounded-2xl p-5 border border-border-subtle shadow-[0_4px_16px_rgba(23,63,54,0.03)] flex flex-col justify-between'>
-          <div className='flex items-center justify-between mb-3'>
-            <span className='font-eyebrow text-eyebrow uppercase text-text-muted tracking-wider font-semibold'>Total Alpa Kelas</span>
-            <div className='w-9 h-9 rounded-xl bg-error-container text-error flex items-center justify-center'>
-              <span className='material-symbols-outlined text-[20px]'>error</span>
+        <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface-card p-5 shadow-[0_4px_16px_rgba(23,63,54,0.03)]">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="font-eyebrow text-eyebrow font-semibold tracking-wider text-text-muted uppercase">
+              Total Sakit &amp; Izin
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-surface text-amber-dark">
+              <span className="material-symbols-outlined text-[20px]">medical_services</span>
             </div>
           </div>
-          <div className='flex items-baseline gap-2'>
-            <span className='font-headline-sm text-3xl font-bold text-error tracking-tight'>
-              {students.reduce((acc, s) => acc + s.total_alpa, 0)} <span className='text-base font-normal text-text-muted'>kejadian</span>
+          <div className="flex items-baseline gap-3">
+            <span className="font-headline-sm text-3xl font-bold tracking-tight text-text-primary">
+              {students.reduce((acc, s) => acc + s.total_sakit, 0)}{' '}
+              <span className="text-base font-normal text-text-muted">Sakit</span>
+            </span>
+            <span className="font-headline-sm text-3xl font-bold tracking-tight text-text-primary">
+              {students.reduce((acc, s) => acc + s.total_izin, 0)}{' '}
+              <span className="text-base font-normal text-text-muted">Izin</span>
             </span>
           </div>
-          <p className='font-caption text-caption text-text-muted mt-2'>Perlu perhatian wali kelas</p>
         </div>
 
-        <div className='bg-surface-card rounded-2xl p-5 border border-border-subtle shadow-[0_4px_16px_rgba(23,63,54,0.03)] flex flex-col justify-between'>
-          <div className='flex items-center justify-between mb-3'>
-            <span className='font-eyebrow text-eyebrow uppercase text-text-muted tracking-wider font-semibold'>Siswa Perlu Perhatian</span>
-            <div className='w-9 h-9 rounded-xl bg-error-container text-error flex items-center justify-center'>
-              <span className='material-symbols-outlined text-[20px]'>warning</span>
+        <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface-card p-5 shadow-[0_4px_16px_rgba(23,63,54,0.03)]">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="font-eyebrow text-eyebrow font-semibold tracking-wider text-text-muted uppercase">
+              Total Alpa Kelas
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-error-container text-error">
+              <span className="material-symbols-outlined text-[20px]">error</span>
             </div>
           </div>
-          <div className='flex items-baseline gap-2'>
-            <span className='font-headline-sm text-3xl font-bold text-error tracking-tight'>{attentionCount} <span className='text-base font-normal text-text-muted'>siswa</span></span>
-            <span className='text-error bg-error-container/60 text-[11px] font-semibold px-2 py-0.5 rounded-full'>Alpa &gt; 1x</span>
+          <div className="flex items-baseline gap-2">
+            <span className="font-headline-sm text-3xl font-bold tracking-tight text-error">
+              {students.reduce((acc, s) => acc + s.total_alpa, 0)}{' '}
+              <span className="text-base font-normal text-text-muted">kejadian</span>
+            </span>
           </div>
+          <p className="mt-2 font-caption text-caption text-text-muted">
+            Perlu perhatian wali kelas
+          </p>
+        </div>
 
+        <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface-card p-5 shadow-[0_4px_16px_rgba(23,63,54,0.03)]">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="font-eyebrow text-eyebrow font-semibold tracking-wider text-text-muted uppercase">
+              Siswa Perlu Perhatian
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-error-container text-error">
+              <span className="material-symbols-outlined text-[20px]">warning</span>
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-headline-sm text-3xl font-bold tracking-tight text-error">
+              {attentionCount} <span className="text-base font-normal text-text-muted">siswa</span>
+            </span>
+            <span className="rounded-full bg-error-container/60 px-2 py-0.5 text-[11px] font-semibold text-error">
+              Alpa &gt; 1x
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Main Students Table Section */}
-      <div className='bg-surface-card rounded-2xl border border-border-subtle shadow-[0_8px_24px_rgba(23,63,54,0.04)] overflow-hidden'>
-        <div className='px-6 py-4 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
-          <div className='flex items-center gap-3'>
-            <h2 className='font-headline-sm text-lg font-bold text-text-primary tracking-tight'>{t('table_title')}</h2>
-            <span className='px-2.5 py-0.5 rounded-full bg-canvas-base text-text-muted font-caption text-caption font-semibold'>{filteredStudents.length} Siswa</span>
+      <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.04)]">
+        <div className="flex flex-col justify-between gap-4 border-b border-border-subtle px-6 py-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <h2 className="font-headline-sm text-lg font-bold tracking-tight text-text-primary">
+              {t('table_title')}
+            </h2>
+            <span className="rounded-full bg-canvas-base px-2.5 py-0.5 font-caption text-caption font-semibold text-text-muted">
+              {filteredStudents.length} Siswa
+            </span>
           </div>
-          <div className='flex items-center gap-2'>
-            <button className='px-3 py-1.5 rounded-xl bg-canvas-base hover:bg-border-subtle text-text-primary font-label-md text-label-md font-medium transition-colors flex items-center gap-1.5' type='button'>
-              <span className='material-symbols-outlined text-[16px]'>filter_list</span>
+          <div className="flex items-center gap-2">
+            <button
+              className="flex items-center gap-1.5 rounded-xl bg-canvas-base px-3 py-1.5 font-label-md text-label-md font-medium text-text-primary transition-colors hover:bg-border-subtle"
+              type="button"
+            >
+              <span className="material-symbols-outlined text-[16px]">filter_list</span>
               Urutkan: Absensi Terendah
             </button>
           </div>
         </div>
 
-        <div className='overflow-x-auto'>
-          {tableBody}
+        <div className="overflow-x-auto">
+          <RecapTableBody
+            isLoading={isLoading}
+            isError={isError}
+            hasStudents={students.length > 0}
+            pagedStudents={pagedStudents}
+            onOpenCalendar={setSelectedStudent}
+          />
         </div>
 
         {!isLoading && filteredStudents.length > 0 && (
-          <div className='flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border-subtle px-6 py-4'>
-            <p className='font-caption text-caption text-text-muted'>
-              Menampilkan {pageStart + 1}–{Math.min(pageStart + RECAP_PAGE_SIZE, filteredStudents.length)} dari {filteredStudents.length} siswa
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-border-subtle px-6 py-4 sm:flex-row">
+            <p className="font-caption text-caption text-text-muted">
+              Menampilkan {pageStart + 1}–
+              {Math.min(pageStart + RECAP_PAGE_SIZE, filteredStudents.length)} dari{' '}
+              {filteredStudents.length} siswa
             </p>
-            <Pagination className='mx-0 w-auto justify-end'>
+            <Pagination className="mx-0 w-auto justify-end">
               <PaginationContent>
                 <PaginationItem>
                   <PaginationPrevious
@@ -463,7 +574,7 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
                     onClick={() => {
                       setPage(Math.max(1, safePage - 1));
                     }}
-                    text='Sebelumnya'
+                    text="Sebelumnya"
                   />
                 </PaginationItem>
                 {pageNumbers.map((pageNumber, index) => {
@@ -493,11 +604,13 @@ export function PresensiClassRecapView(props: { canVerify: boolean }) {
                 <PaginationItem>
                   <PaginationNext
                     aria-disabled={safePage === totalPages}
-                    className={safePage === totalPages ? 'pointer-events-none opacity-50' : undefined}
+                    className={
+                      safePage === totalPages ? 'pointer-events-none opacity-50' : undefined
+                    }
                     onClick={() => {
                       setPage(Math.min(totalPages, safePage + 1));
                     }}
-                    text='Berikutnya'
+                    text="Berikutnya"
                   />
                 </PaginationItem>
               </PaginationContent>

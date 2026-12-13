@@ -26,19 +26,37 @@ test.describe('Presensi period filter', () => {
 
   test.beforeEach(async ({ context, page }) => {
     await page.clock.setFixedTime(new Date('2026-07-01T09:00:00+07:00'));
-    await page.route('**/api/auth/session', (route) => route.fulfill({ json: { authenticated: true } }));
-    await page.route('**/api/backend/v1/classes{,?scope=assigned}', (route) =>
-      route.fulfill({ json: { data: [{ id: 1, nama_kelas: '1A', tingkat: 1, wali_kelas: null }] } }),
-    );
+    await page.route('**/api/auth/session', async (route) => {
+      await route.fulfill({ json: { authenticated: true } });
+    });
+    await page.route('**/api/backend/v1/classes{,?scope=assigned}', async (route) => {
+      await route.fulfill({
+        json: { data: [{ id: 1, nama_kelas: '1A', tingkat: 1, wali_kelas: null }] },
+      });
+    });
     await page.route('**/api/backend/v1/attendance-sessions', async (route) => {
       const { tanggal } = route.request().postDataJSON();
       await route.fulfill({ json: { data: { id: 1, class_id: 1, tanggal, is_locked: false } } });
     });
-    await page.route('**/api/backend/v1/attendance-sessions/1', (route) => route.fulfill({
-      json: { data: { session: { id: 1, class_id: 1, is_locked: false }, attendances: [
-        { student_id: 17, nama: 'Siswa Kalender', nis: '17', revision: 1, status: 'hadir', keterangan: null },
-      ] } },
-    }));
+    await page.route('**/api/backend/v1/attendance-sessions/1', async (route) => {
+      await route.fulfill({
+        json: {
+          data: {
+            session: { id: 1, class_id: 1, is_locked: false },
+            attendances: [
+              {
+                student_id: 17,
+                nama: 'Siswa Kalender',
+                nis: '17',
+                revision: 1,
+                status: 'hadir',
+                keterangan: null,
+              },
+            ],
+          },
+        },
+      });
+    });
     await context.addCookies([
       {
         httpOnly: true,
@@ -66,13 +84,19 @@ test.describe('Presensi period filter', () => {
     const datePicker = page.getByRole('button', { name: 'Pilih tanggal presensi' });
     await datePicker.click();
     await expect(page.getByRole('grid')).toHaveAccessibleName(/Juli/iu);
-    await expect(page.locator('button.rdp-button_previous')).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('button.rdp-button_previous')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Genap', exact: true }).click();
     await datePicker.click();
     await expect(page.getByRole('grid')).toHaveAccessibleName(/Januari/iu);
-    await expect(page.locator('button.rdp-button_previous')).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('button.rdp-button_previous')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   test('keeps February inside its real length', async ({ page }) => {
@@ -82,7 +106,8 @@ test.describe('Presensi period filter', () => {
     await page.locator('button.rdp-button_next').click();
     const grid = page.getByRole('grid');
     await expect(grid).toHaveAccessibleName(/Februari/iu);
-    const calendarYear = Number((await grid.getAttribute('aria-label'))?.match(/\d{4}/u)?.[0]);
+    const gridLabel = await grid.getAttribute('aria-label');
+    const calendarYear = Number(gridLabel?.match(/\d{4}/u)?.[0]);
     const lastDay = new Date(calendarYear, 2, 0).getDate();
     await expect(grid.locator('td[data-day]:not([data-outside])')).toHaveCount(lastDay);
   });

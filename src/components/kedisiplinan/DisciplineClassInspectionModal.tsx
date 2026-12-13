@@ -4,12 +4,17 @@ import { Check, CheckCircle2, ClipboardCheck, Sparkles, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/libs/I18nNavigation';
-import { DisciplineApiError, fetchClassStudents, postCreateInspection } from '@/services/disciplineApi';
+import {
+  DisciplineApiError,
+  fetchClassStudents,
+  postCreateInspection,
+} from '@/services/disciplineApi';
 import type {
   ClassStudentRecord,
   CreateInspectionViolationItem,
   ViolationTypeRecord,
 } from '@/services/disciplineApi';
+import { schoolDate } from '@/utils/schoolDate';
 
 type StudentCheckState = {
   uniformAttr: boolean;
@@ -34,11 +39,10 @@ export function DisciplineClassInspectionModal(props: {
 }) {
   const t = useTranslations('DisciplinePage');
 
-  const [requestedClassId, setSelectedClassId] = useState<number>(0);
-  const selectedClassId = props.classes.find((item) => item.id === requestedClassId)?.id ?? props.classes[0]?.id ?? 0;
-  const [inspectionDate, setInspectionDate] = useState<string>(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [requestedClassId, setRequestedClassId] = useState<number>(0);
+  const selectedClassId =
+    props.classes.find((item) => item.id === requestedClassId)?.id ?? props.classes[0]?.id ?? 0;
+  const [inspectionDate, setInspectionDate] = useState<string>(() => schoolDate());
   const [generalNotes, setGeneralNotes] = useState<string>('');
   const [students, setStudents] = useState<ClassStudentRecord[]>([]);
   const [checkMap, setCheckMap] = useState<Record<number, StudentCheckState>>({});
@@ -182,7 +186,9 @@ export function DisciplineClassInspectionModal(props: {
         setInspectionExists(true);
         setErrorMessage(t('inspection_existing'));
       } else {
-        setErrorMessage(error instanceof DisciplineApiError ? error.message : t('inspection_save_failed'));
+        setErrorMessage(
+          error instanceof DisciplineApiError ? error.message : t('inspection_save_failed'),
+        );
       }
     } finally {
       setIsSubmitting(false);
@@ -230,7 +236,7 @@ export function DisciplineClassInspectionModal(props: {
                 disabled={isSubmitting}
                 value={selectedClassId}
                 onChange={(e) => {
-                  setSelectedClassId(Number(e.target.value));
+                  setRequestedClassId(Number(e.target.value));
                 }}
                 className="mt-1 w-full rounded-xl border border-border bg-surface-container-low p-2.5 text-xs text-foreground focus:border-pine-deep focus:outline-hidden"
               >
@@ -307,7 +313,10 @@ export function DisciplineClassInspectionModal(props: {
         {/* Student Checklist Table */}
         <div className="flex-1 overflow-y-auto p-5">
           {errorMessage && (
-            <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700"
+            >
               {errorMessage}
               {inspectionExists && (
                 <Link href="/dashboard/kedisiplinan/pemeriksaan" className="ml-2 underline">
@@ -459,7 +468,13 @@ export function DisciplineClassInspectionModal(props: {
           </button>
           <button
             type="button"
-            disabled={!rosterReady || students.length === 0 || !inspectionDate || isSubmitting || inspectionExists}
+            disabled={
+              !rosterReady ||
+              students.length === 0 ||
+              !inspectionDate ||
+              isSubmitting ||
+              inspectionExists
+            }
             onClick={handleSubmit}
             className="inline-flex items-center gap-2 rounded-xl bg-pine-deep px-5 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-pine-hover disabled:opacity-50"
           >

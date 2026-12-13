@@ -19,6 +19,10 @@ const categoryLabels: Record<CategoryOption, string> = {
   lainnya: 'Lainnya',
 };
 
+function isCategory(value: string): value is CategoryOption {
+  return Object.hasOwn(categoryLabels, value);
+}
+
 /**
  * CRUD modal for managing school violation types and point rules.
  *
@@ -84,15 +88,15 @@ export function DisciplineViolationTypesModal(props: {
         kode: kode.trim().toUpperCase(),
         nama: nama.trim(),
         kategori,
-        poin_default: Math.max(0, Number(poinDefault) || 0),
+        poin_default: Math.max(0, poinDefault || 0),
         is_active: isActive,
       };
-      if (editingId !== null) {
-        await updateViolationType(editingId, payload);
-        props.onNotify(`Jenis pelanggaran ${payload.kode} berhasil diperbarui.`);
-      } else {
+      if (editingId === null) {
         await createViolationType(payload);
         props.onNotify(`Jenis pelanggaran ${payload.kode} berhasil ditambahkan.`);
+      } else {
+        await updateViolationType(editingId, payload);
+        props.onNotify(`Jenis pelanggaran ${payload.kode} berhasil diperbarui.`);
       }
       resetForm();
       props.onChanged();
@@ -148,7 +152,8 @@ export function DisciplineViolationTypesModal(props: {
                 Kelola Kategori & Kode Pelanggaran
               </h3>
               <p className="text-xs text-muted-foreground">
-                Tambah, ubah kategori/bobot poin, atau nonaktifkan kode pelanggaran SD Islam Bakti Asih
+                Tambah, ubah kategori/bobot poin, atau nonaktifkan kode pelanggaran SD Islam Bakti
+                Asih
               </p>
             </div>
           </div>
@@ -178,7 +183,7 @@ export function DisciplineViolationTypesModal(props: {
           >
             <div className="flex items-center justify-between">
               <span className="font-bold text-foreground">
-                {editingId !== null ? 'Edit Jenis Pelanggaran' : 'Tambah Kode Pelanggaran Baru'}
+                {editingId === null ? 'Tambah Kode Pelanggaran Baru' : 'Edit Jenis Pelanggaran'}
               </span>
               {editingId !== null && (
                 <button
@@ -193,8 +198,14 @@ export function DisciplineViolationTypesModal(props: {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
               <div className="space-y-1 sm:col-span-3">
-                <label className="block font-semibold text-foreground">Kode *</label>
+                <label
+                  htmlFor="disciplineviolationtypesmodal-kode"
+                  className="block font-semibold text-foreground"
+                >
+                  Kode *
+                </label>
                 <input
+                  id="disciplineviolationtypesmodal-kode"
                   type="text"
                   value={kode}
                   onChange={(e) => {
@@ -206,8 +217,14 @@ export function DisciplineViolationTypesModal(props: {
               </div>
 
               <div className="space-y-1 sm:col-span-4">
-                <label className="block font-semibold text-foreground">Nama Pelanggaran *</label>
+                <label
+                  htmlFor="disciplineviolationtypesmodal-nama-pelanggaran"
+                  className="block font-semibold text-foreground"
+                >
+                  Nama Pelanggaran *
+                </label>
                 <input
+                  id="disciplineviolationtypesmodal-nama-pelanggaran"
                   type="text"
                   value={nama}
                   onChange={(e) => {
@@ -219,11 +236,19 @@ export function DisciplineViolationTypesModal(props: {
               </div>
 
               <div className="space-y-1 sm:col-span-3">
-                <label className="block font-semibold text-foreground">Kategori *</label>
+                <label
+                  htmlFor="disciplineviolationtypesmodal-kategori"
+                  className="block font-semibold text-foreground"
+                >
+                  Kategori *
+                </label>
                 <select
+                  id="disciplineviolationtypesmodal-kategori"
                   value={kategori}
                   onChange={(e) => {
-                    setKategori(e.target.value as CategoryOption);
+                    if (isCategory(e.target.value)) {
+                      setKategori(e.target.value);
+                    }
                   }}
                   className="w-full rounded-xl border border-border bg-card px-3 py-2 focus:border-pine-deep focus:outline-hidden"
                 >
@@ -235,8 +260,14 @@ export function DisciplineViolationTypesModal(props: {
               </div>
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="block font-semibold text-foreground">Poin *</label>
+                <label
+                  htmlFor="disciplineviolationtypesmodal-poin"
+                  className="block font-semibold text-foreground"
+                >
+                  Poin *
+                </label>
                 <input
+                  id="disciplineviolationtypesmodal-poin"
                   type="number"
                   min={0}
                   value={poinDefault}
@@ -277,7 +308,7 @@ export function DisciplineViolationTypesModal(props: {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 font-bold text-white hover:bg-pine-hover disabled:opacity-60"
                 >
                   <Plus className="size-4" />
-                  <span>{editingId !== null ? 'Simpan Perubahan' : 'Tambah Jenis'}</span>
+                  <span>{editingId === null ? 'Tambah Jenis' : 'Simpan Perubahan'}</span>
                 </button>
               </div>
             </div>
@@ -302,7 +333,7 @@ export function DisciplineViolationTypesModal(props: {
                     <td className="px-4 py-2.5 font-mono font-bold text-pine-deep">{vt.kode}</td>
                     <td className="px-4 py-2.5 font-medium text-foreground">{vt.nama}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">
-                      {categoryLabels[vt.kategori as CategoryOption] ?? vt.kategori}
+                      {isCategory(vt.kategori) ? categoryLabels[vt.kategori] : vt.kategori}
                     </td>
                     <td className="px-4 py-2.5 font-bold text-foreground">+{vt.poin_default}</td>
                     <td className="px-4 py-2.5">
@@ -316,7 +347,7 @@ export function DisciplineViolationTypesModal(props: {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-center">
+                    <td aria-label="Tindakan pelanggaran" className="px-4 py-2.5 text-center">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"

@@ -1,5 +1,5 @@
-import { requireDashboardSession } from '@/libs/DashboardSession';
 import { AuditLog } from '@/components/dashboard/AuditLog';
+import { requireDashboardSession } from '@/libs/DashboardSession';
 
 export default async function AuditPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

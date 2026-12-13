@@ -9,7 +9,7 @@ type BackendPassthroughProps = {
 // Only these browser-facing resources receive the session credential. Each pattern
 // matches a whole path; all IDs are positive decimal integers.
 const resources = [
-  { path: /^v1\/letters$/u, methods: ['GET','POST'] },
+  { path: /^v1\/letters$/u, methods: ['GET', 'POST'] },
   { path: /^v1\/letters\/students$/u, methods: ['GET'] },
   { path: /^v1\/letters\/[1-9]\d*\/document$/u, methods: ['GET'] },
   { path: /^v1\/letters\/[1-9]\d*\/decision$/u, methods: ['PUT'] },

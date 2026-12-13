@@ -22,6 +22,23 @@ import {
   fetchWatchlist,
 } from '@/services/disciplineApi';
 import type { CounselingStatus, WatchlistStudentRecord } from '@/services/disciplineApi';
+import { schoolDate } from '@/utils/schoolDate';
+
+async function loadWatchlist(setStudents: (items: WatchlistStudentRecord[]) => void) {
+  try {
+    const data = await fetchWatchlist(1);
+    setStudents(data);
+  } catch {
+    // Keep current state when offline.
+  }
+}
+
+function pointBadgeClass(points: number) {
+  if (points >= 50) {
+    return 'bg-red-100 text-red-700';
+  }
+  return points >= 30 ? 'bg-amber-surface text-amber-dark' : 'bg-pine-light text-pine-deep';
+}
 
 /**
  * Pembinaan & SP monitoring page backed by real student point accumulations.
@@ -40,7 +57,7 @@ export function DisciplineWatchlistView() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Counseling quick-create form
-  const [bkDate, setBkDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [bkDate, setBkDate] = useState(() => schoolDate());
   const [bkTopik, setBkTopik] = useState('');
   const [bkCatatan, setBkCatatan] = useState('');
   const [bkTindakLanjut, setBkTindakLanjut] = useState('');
@@ -48,7 +65,7 @@ export function DisciplineWatchlistView() {
 
   // Summons quick-create form
   const [requestKey, setRequestKey] = useState('');
-  const [letterDate, setLetterDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [letterDate, setLetterDate] = useState(() => schoolDate());
   const [meetingDateTime, setMeetingDateTime] = useState('');
   const [room, setRoom] = useState('Ruang Bimbingan Konseling (BK) SD Islam Bakti Asih');
   const [parentName, setParentName] = useState('');
@@ -62,17 +79,8 @@ export function DisciplineWatchlistView() {
     }, 3500);
   };
 
-  const loadWatchlist = async () => {
-    try {
-      const data = await fetchWatchlist(1);
-      setStudents(data);
-    } catch {
-      // Keep current state when offline.
-    }
-  };
-
   useEffect(() => {
-    void loadWatchlist();
+    void loadWatchlist(setStudents);
   }, []);
 
   const filtered = students.filter((s) => {
@@ -87,7 +95,7 @@ export function DisciplineWatchlistView() {
 
   const openCreateBk = (s: WatchlistStudentRecord) => {
     setBkModalStudent(s);
-    setBkDate(new Date().toISOString().slice(0, 10));
+    setBkDate(schoolDate());
     setBkTopik(`Pembinaan Kedisiplinan (${s.total_points} Poin - ${s.status_sp})`);
     setBkCatatan('');
     setBkTindakLanjut('Pemantauan bersama wali kelas selama 1 pekan.');
@@ -97,8 +105,9 @@ export function DisciplineWatchlistView() {
   const openCreateSummons = (s: WatchlistStudentRecord) => {
     setSummonsModalStudent(s);
     setRequestKey(crypto.randomUUID());
-    setLetterDate(new Date().toISOString().slice(0, 10));
-    setMeetingDateTime(`${new Date().toISOString().slice(0, 10)}T09:00`);
+    const today = schoolDate();
+    setLetterDate(today);
+    setMeetingDateTime(`${today}T09:00`);
     setRoom('Ruang Bimbingan Konseling (BK) SD Islam Bakti Asih');
     setParentName(`Orang Tua / Wali ${s.student_name}`);
     setParentPhone(normalizeSummonsPhone(s.no_hp_ortu) ?? '');
@@ -163,7 +172,10 @@ export function DisciplineWatchlistView() {
 
   const spCount = students.filter((s) => s.total_points >= 50).length;
   const summonsThresholdCount = students.filter((s) => s.total_points >= 30).length;
-  const highestPoints = students.reduce((max, s) => Math.max(max, s.total_points), 0);
+  let highestPoints = 0;
+  for (const student of students) {
+    highestPoints = Math.max(highestPoints, student.total_points);
+  }
 
   return (
     <div className="space-y-6">
@@ -298,13 +310,9 @@ export function DisciplineWatchlistView() {
                   <td className="px-4 py-4 font-semibold">{s.total_incidents} Catatan</td>
                   <td className="px-4 py-4">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-extrabold ${
-                        s.total_points >= 50
-                          ? 'bg-red-100 text-red-700'
-                          : s.total_points >= 30
-                            ? 'bg-amber-surface text-amber-dark'
-                            : 'bg-pine-light text-pine-deep'
-                      }`}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-extrabold ${pointBadgeClass(
+                        s.total_points,
+                      )}`}
                     >
                       {s.total_points >= 50 && <AlertTriangle className="size-3.5" />}
                       {s.total_points} Poin
@@ -312,7 +320,7 @@ export function DisciplineWatchlistView() {
                   </td>
                   <td className="px-4 py-4 font-semibold text-foreground">{s.status_sp}</td>
                   <td className="px-4 py-4 text-muted-foreground">{s.last_violation_date}</td>
-                  <td className="px-6 py-4 text-center">
+                  <td aria-label="Tindakan siswa" className="px-6 py-4 text-center">
                     <div className="inline-flex flex-wrap items-center justify-center gap-2">
                       <button
                         type="button"
@@ -381,8 +389,14 @@ export function DisciplineWatchlistView() {
             >
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Tanggal Bimbingan *</label>
+                  <label
+                    htmlFor="disciplinewatchlistview-tanggal-bimbingan"
+                    className="block font-bold"
+                  >
+                    Tanggal Bimbingan *
+                  </label>
                   <input
+                    id="disciplinewatchlistview-tanggal-bimbingan"
                     type="date"
                     value={bkDate}
                     onChange={(e) => {
@@ -392,11 +406,17 @@ export function DisciplineWatchlistView() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-bold">Status</label>
+                  <label htmlFor="disciplinewatchlistview-status" className="block font-bold">
+                    Status
+                  </label>
                   <select
+                    id="disciplinewatchlistview-status"
                     value={bkStatus}
                     onChange={(e) => {
-                      setBkStatus(e.target.value as CounselingStatus);
+                      const { value } = e.target;
+                      if (value === 'scheduled' || value === 'ongoing' || value === 'completed') {
+                        setBkStatus(value);
+                      }
                     }}
                     className="w-full rounded-xl border border-border bg-surface-container-low p-2"
                   >
@@ -407,8 +427,14 @@ export function DisciplineWatchlistView() {
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="block font-bold">Topik Pembinaan *</label>
+                <label
+                  htmlFor="disciplinewatchlistview-topik-pembinaan"
+                  className="block font-bold"
+                >
+                  Topik Pembinaan *
+                </label>
                 <input
+                  id="disciplinewatchlistview-topik-pembinaan"
                   type="text"
                   value={bkTopik}
                   onChange={(e) => {
@@ -418,8 +444,14 @@ export function DisciplineWatchlistView() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-bold">Catatan Konseling</label>
+                <label
+                  htmlFor="disciplinewatchlistview-catatan-konseling"
+                  className="block font-bold"
+                >
+                  Catatan Konseling
+                </label>
                 <textarea
+                  id="disciplinewatchlistview-catatan-konseling"
                   rows={2}
                   value={bkCatatan}
                   onChange={(e) => {
@@ -430,8 +462,14 @@ export function DisciplineWatchlistView() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-bold">Rencana Tindak Lanjut</label>
+                <label
+                  htmlFor="disciplinewatchlistview-rencana-tindak-lanjut"
+                  className="block font-bold"
+                >
+                  Rencana Tindak Lanjut
+                </label>
                 <input
+                  id="disciplinewatchlistview-rencana-tindak-lanjut"
                   type="text"
                   value={bkTindakLanjut}
                   onChange={(e) => {
@@ -497,8 +535,14 @@ export function DisciplineWatchlistView() {
                   <p>Diberikan otomatis saat disimpan</p>
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-bold">Tanggal Surat *</label>
+                  <label
+                    htmlFor="disciplinewatchlistview-tanggal-surat"
+                    className="block font-bold"
+                  >
+                    Tanggal Surat *
+                  </label>
                   <input
+                    id="disciplinewatchlistview-tanggal-surat"
                     type="date"
                     value={letterDate}
                     onChange={(e) => {
@@ -510,8 +554,14 @@ export function DisciplineWatchlistView() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Jadwal Pertemuan *</label>
+                  <label
+                    htmlFor="disciplinewatchlistview-jadwal-pertemuan"
+                    className="block font-bold"
+                  >
+                    Jadwal Pertemuan *
+                  </label>
                   <input
+                    id="disciplinewatchlistview-jadwal-pertemuan"
                     type="datetime-local"
                     value={meetingDateTime}
                     onChange={(e) => {
@@ -521,8 +571,11 @@ export function DisciplineWatchlistView() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-bold">Ruangan *</label>
+                  <label htmlFor="disciplinewatchlistview-ruangan" className="block font-bold">
+                    Ruangan *
+                  </label>
                   <input
+                    id="disciplinewatchlistview-ruangan"
                     type="text"
                     value={room}
                     onChange={(e) => {
@@ -534,8 +587,14 @@ export function DisciplineWatchlistView() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Nama Orang Tua / Wali</label>
+                  <label
+                    htmlFor="disciplinewatchlistview-nama-orang-tua-wali"
+                    className="block font-bold"
+                  >
+                    Nama Orang Tua / Wali
+                  </label>
                   <input
+                    id="disciplinewatchlistview-nama-orang-tua-wali"
                     type="text"
                     value={parentName}
                     onChange={(e) => {
@@ -545,8 +604,14 @@ export function DisciplineWatchlistView() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-bold">No. WhatsApp Wali</label>
+                  <label
+                    htmlFor="disciplinewatchlistview-no-whatsapp-wali"
+                    className="block font-bold"
+                  >
+                    No. WhatsApp Wali
+                  </label>
                   <input
+                    id="disciplinewatchlistview-no-whatsapp-wali"
                     type="text"
                     value={parentPhone}
                     onChange={(e) => {
@@ -557,8 +622,14 @@ export function DisciplineWatchlistView() {
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="block font-bold">Alasan / Agenda Pertemuan *</label>
+                <label
+                  htmlFor="disciplinewatchlistview-alasan-agenda-pertemuan"
+                  className="block font-bold"
+                >
+                  Alasan / Agenda Pertemuan *
+                </label>
                 <textarea
+                  id="disciplinewatchlistview-alasan-agenda-pertemuan"
                   rows={2}
                   value={reason}
                   onChange={(e) => {

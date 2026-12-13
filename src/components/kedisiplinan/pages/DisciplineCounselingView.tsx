@@ -12,6 +12,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/libs/I18nNavigation';
 import {
@@ -27,6 +28,7 @@ import type {
   CounselingStatus,
   SchoolStudentRecord,
 } from '@/services/disciplineApi';
+import { schoolDate } from '@/utils/schoolDate';
 
 const statusMeta: Record<CounselingStatus, { label: string; className: string }> = {
   scheduled: {
@@ -43,23 +45,46 @@ const statusMeta: Record<CounselingStatus, { label: string; className: string }>
   },
 };
 
+async function loadData(
+  setRecords: (items: CounselingRecord[]) => void,
+  setStudents: (items: SchoolStudentRecord[]) => void,
+  setSelectedStudentId: React.Dispatch<React.SetStateAction<number>>,
+) {
+  try {
+    const [counselings, studentList] = await Promise.all([
+      fetchCounselingRecords(),
+      fetchSchoolStudents(),
+    ]);
+    setRecords(counselings);
+    setStudents(studentList);
+    const [firstStudent] = studentList;
+    if (firstStudent) {
+      setSelectedStudentId((current) => (current === 1 ? firstStudent.id : current));
+    }
+  } catch {
+    // Keep current state when offline.
+  }
+}
+
 /**
  * Full-CRUD Counseling (Bimbingan BK) journal view connected to backend APIs.
  *
  * @returns Rendered counseling journal page.
  */
 export function DisciplineCounselingView() {
+  const t = useTranslations('DisciplinePage');
   const [records, setRecords] = useState<CounselingRecord[]>([]);
   const [students, setStudents] = useState<SchoolStudentRecord[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | CounselingStatus>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<CounselingRecord | null>(null);
+  const [editConflict, setEditConflict] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Form state
   const [selectedStudentId, setSelectedStudentId] = useState<number>(1);
-  const [tanggal, setTanggal] = useState(() => new Date().toISOString().slice(0, 10));
+  const [tanggal, setTanggal] = useState(() => schoolDate());
   const [topik, setTopik] = useState('');
   const [catatan, setCatatan] = useState('');
   const [tindakLanjut, setTindakLanjut] = useState('');
@@ -72,24 +97,8 @@ export function DisciplineCounselingView() {
     }, 3500);
   };
 
-  const loadData = async () => {
-    try {
-      const [counselings, studentList] = await Promise.all([
-        fetchCounselingRecords(),
-        fetchSchoolStudents(),
-      ]);
-      setRecords(counselings);
-      setStudents(studentList);
-      if (studentList[0] && selectedStudentId === 1) {
-        setSelectedStudentId(studentList[0].id);
-      }
-    } catch {
-      // Keep current state when offline.
-    }
-  };
-
   useEffect(() => {
-    void loadData();
+    void loadData(setRecords, setStudents, setSelectedStudentId);
   }, []);
 
   const filtered = records.filter((rec) => {
@@ -111,11 +120,12 @@ export function DisciplineCounselingView() {
   const openCreateModal = () => {
     setEditingRecord(null);
     setSelectedStudentId(students[0]?.id ?? 1);
-    setTanggal(new Date().toISOString().slice(0, 10));
+    setTanggal(schoolDate());
     setTopik('');
     setCatatan('');
     setTindakLanjut('');
     setStatus('scheduled');
+    setEditConflict(false);
     setIsModalOpen(true);
   };
 
@@ -127,6 +137,7 @@ export function DisciplineCounselingView() {
     setCatatan(rec.catatan ?? '');
     setTindakLanjut(rec.tindak_lanjut ?? '');
     setStatus(rec.status);
+    setEditConflict(false);
     setIsModalOpen(true);
   };
 
@@ -139,6 +150,7 @@ export function DisciplineCounselingView() {
     try {
       if (editingRecord) {
         await updateCounselingRecord(editingRecord.id, {
+          expected_revision: editingRecord.revision,
           tanggal,
           topik: topik.trim(),
           catatan: catatan.trim() || undefined,
@@ -159,22 +171,28 @@ export function DisciplineCounselingView() {
       }
       setIsModalOpen(false);
       setEditingRecord(null);
-      await loadData();
+      await loadData(setRecords, setStudents, setSelectedStudentId);
     } catch (error) {
-      if (error instanceof DisciplineApiError) {
-        showToast(error.message);
+      if (error instanceof DisciplineApiError && (error.status === 409 || error.status === 404)) {
+        setEditConflict(true);
+        await loadData(setRecords, setStudents, setSelectedStudentId);
+      } else {
+        showToast(t('toast_write_failed'));
       }
     }
   };
 
   const handleDelete = async (rec: CounselingRecord) => {
     try {
-      await deleteCounselingRecord(rec.id);
+      await deleteCounselingRecord(rec.id, rec.revision);
       showToast(`Catatan bimbingan ${rec.student_name} berhasil dihapus.`);
       setRecords((prev) => prev.filter((item) => item.id !== rec.id));
     } catch (error) {
-      if (error instanceof DisciplineApiError) {
-        showToast(error.message);
+      if (error instanceof DisciplineApiError && (error.status === 409 || error.status === 404)) {
+        showToast(t('bk_conflict'));
+        await loadData(setRecords, setStudents, setSelectedStudentId);
+      } else {
+        showToast(t('toast_write_failed'));
       }
     }
   };
@@ -306,14 +324,17 @@ export function DisciplineCounselingView() {
                       <span className="rounded bg-surface-container-low px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
                         Kelas {rec.nama_kelas ?? '-'} • NIS: {rec.nis ?? '-'}
                       </span>
-                      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.className}`}>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.className}`}
+                      >
                         {meta.label}
                       </span>
                     </div>
                     <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
                       <Clock className="size-3 text-pine-deep" />
                       <span>
-                        Tanggal: {rec.tanggal} • Konselor: {rec.counselor_name ?? 'Petugas BK / Kesiswaan'}
+                        Tanggal: {rec.tanggal} • Konselor:{' '}
+                        {rec.counselor_name ?? 'Petugas BK / Kesiswaan'}
                       </span>
                     </p>
                   </div>
@@ -405,8 +426,11 @@ export function DisciplineCounselingView() {
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <label className="block font-bold">Pilih Siswa *</label>
+                  <label htmlFor="disciplinecounselingview-pilih-siswa" className="block font-bold">
+                    Pilih Siswa *
+                  </label>
                   <select
+                    id="disciplinecounselingview-pilih-siswa"
                     value={selectedStudentId}
                     onChange={(e) => {
                       setSelectedStudentId(Number(e.target.value));
@@ -424,8 +448,11 @@ export function DisciplineCounselingView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block font-bold">Tanggal *</label>
+                  <label htmlFor="disciplinecounselingview-tanggal" className="block font-bold">
+                    Tanggal *
+                  </label>
                   <input
+                    id="disciplinecounselingview-tanggal"
                     type="date"
                     value={tanggal}
                     onChange={(e) => {
@@ -435,11 +462,20 @@ export function DisciplineCounselingView() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-bold">Status Pembinaan</label>
+                  <label
+                    htmlFor="disciplinecounselingview-status-pembinaan"
+                    className="block font-bold"
+                  >
+                    Status Pembinaan
+                  </label>
                   <select
+                    id="disciplinecounselingview-status-pembinaan"
                     value={status}
                     onChange={(e) => {
-                      setStatus(e.target.value as CounselingStatus);
+                      const { value } = e.target;
+                      if (value === 'scheduled' || value === 'ongoing' || value === 'completed') {
+                        setStatus(value);
+                      }
                     }}
                     className="w-full rounded-xl border border-border bg-surface-container-low p-2"
                   >
@@ -451,8 +487,14 @@ export function DisciplineCounselingView() {
               </div>
 
               <div className="space-y-1">
-                <label className="block font-bold">Topik Pembinaan *</label>
+                <label
+                  htmlFor="disciplinecounselingview-topik-pembinaan"
+                  className="block font-bold"
+                >
+                  Topik Pembinaan *
+                </label>
                 <input
+                  id="disciplinecounselingview-topik-pembinaan"
                   type="text"
                   value={topik}
                   onChange={(e) => {
@@ -464,8 +506,14 @@ export function DisciplineCounselingView() {
               </div>
 
               <div className="space-y-1">
-                <label className="block font-bold">Catatan Konseling & Komitmen Siswa</label>
+                <label
+                  htmlFor="disciplinecounselingview-catatan-konseling-komitmen-siswa"
+                  className="block font-bold"
+                >
+                  Catatan Konseling & Komitmen Siswa
+                </label>
                 <textarea
+                  id="disciplinecounselingview-catatan-konseling-komitmen-siswa"
                   rows={3}
                   value={catatan}
                   onChange={(e) => {
@@ -476,8 +524,14 @@ export function DisciplineCounselingView() {
               </div>
 
               <div className="space-y-1">
-                <label className="block font-bold">Rencana Tindak Lanjut</label>
+                <label
+                  htmlFor="disciplinecounselingview-rencana-tindak-lanjut"
+                  className="block font-bold"
+                >
+                  Rencana Tindak Lanjut
+                </label>
                 <input
+                  id="disciplinecounselingview-rencana-tindak-lanjut"
                   type="text"
                   value={tindakLanjut}
                   onChange={(e) => {
@@ -488,6 +542,11 @@ export function DisciplineCounselingView() {
                 />
               </div>
 
+              {editConflict && (
+                <p role="alert" className="text-sm font-semibold">
+                  {t('bk_conflict')}
+                </p>
+              )}
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -500,6 +559,7 @@ export function DisciplineCounselingView() {
                 </button>
                 <button
                   type="submit"
+                  disabled={editConflict}
                   className="rounded-xl bg-pine-deep px-4 py-2 font-bold text-white hover:bg-pine-hover"
                 >
                   {editingRecord ? 'Simpan Perubahan' : 'Simpan Sesi Bimbingan'}

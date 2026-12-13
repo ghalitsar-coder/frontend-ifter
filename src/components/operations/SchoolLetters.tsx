@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { operation } from './api';
+
 type Student = { student_id: number; class_id: number; nama: string; nama_kelas: string };
 type Letter = {
   id: number;
@@ -16,22 +17,120 @@ type Letter = {
   decision_reason: string | null;
 };
 type Page = { items: Letter[]; next_before_id: number | null };
-function readDocument(file: File, errorMessage: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const encoded = typeof reader.result === 'string' ? reader.result.split(',')[1] : undefined;
-      if (!encoded) {
-        reject(new Error(errorMessage));
-        return;
-      }
-      resolve(encoded);
-    };
-    reader.onerror = () => reject(new Error(errorMessage));
-    reader.readAsDataURL(file);
-  });
+async function readDocument(file: File, errorMessage: string): Promise<string> {
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return btoa(Array.from(bytes, (byte) => String.fromCodePoint(byte)).join(''));
+  } catch {
+    throw new Error(errorMessage);
+  }
 }
-export function SchoolLetters({ roles, schoolId, accountId }: { roles: string[]; schoolId?: number; accountId?: string }) {
+function LetterRow({
+  letter,
+  teacher,
+  refresh,
+}: {
+  letter: Letter;
+  teacher: boolean;
+  refresh: () => Promise<unknown>;
+}) {
+  const t = useTranslations('SchoolLettersPage');
+  const [reason, setReason] = useState('');
+  const decide = useMutation({
+    mutationFn: async (status: string) =>
+      await operation(`letters/${letter.id}/decision`, 'PUT', { status, reason }),
+    onSuccess: refresh,
+  });
+  const download = useMutation({
+    mutationFn: async () => {
+      const doc = await operation<{ filename: string; content: string; mime_type: string }>(
+        `letters/${letter.id}/document`,
+      );
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(
+        new Blob([Uint8Array.from(atob(doc.content), (c) => c.codePointAt(0) ?? 0)], {
+          type: doc.mime_type,
+        }),
+      );
+      link.href = url;
+      link.download = doc.filename;
+      link.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    },
+  });
+  return (
+    <article className="space-y-2 rounded-lg border p-3">
+      <strong>
+        {letter.student_name} - {letter.class_name}
+      </strong>
+      <p>
+        {t('record_period', {
+          category: letter.category === 'sakit' ? t('category_sick') : t('category_leave'),
+          from: letter.starts_on,
+          to: letter.ends_on,
+        })}
+      </p>
+      <p>{letter.note}</p>
+      <p>{letter.decision_reason}</p>
+      <button
+        disabled={download.isPending}
+        onClick={() => {
+          download.mutate();
+        }}
+        type="button"
+      >
+        {t('download')}
+      </button>
+      {teacher && letter.status === 'pending' && (
+        <div className="flex gap-3">
+          <label>
+            {t('reason')}{' '}
+            <input
+              value={reason}
+              maxLength={1000}
+              onChange={(e) => {
+                setReason(e.target.value);
+              }}
+            />
+          </label>
+          <button
+            disabled={decide.isPending}
+            onClick={() => {
+              decide.mutate('approved');
+            }}
+            type="button"
+          >
+            {t('approve')}
+          </button>
+          <button
+            disabled={decide.isPending || !reason.trim()}
+            onClick={() => {
+              decide.mutate('rejected');
+            }}
+            type="button"
+          >
+            {t('reject')}
+          </button>
+        </div>
+      )}
+      {(decide.error ?? download.error) && (
+        <p role="alert">{(decide.error ?? download.error)?.message}</p>
+      )}
+    </article>
+  );
+}
+
+export function SchoolLetters({
+  roles,
+  schoolId,
+  accountId,
+}: {
+  roles: string[];
+  schoolId?: number;
+  accountId?: string;
+}) {
   const t = useTranslations('SchoolLettersPage');
   const tu = roles.includes('tu');
   const teacher = roles.includes('guru');
@@ -44,23 +143,28 @@ export function SchoolLetters({ roles, schoolId, accountId }: { roles: string[];
   const students = useQuery({
     queryKey: ['letter-students', schoolId],
     enabled: tu,
-    queryFn: () => operation<Student[]>('letters/students'),
+    queryFn: async () => await operation<Student[]>('letters/students'),
   });
   const list = useQuery({
     queryKey: ['letters', schoolId, accountId, status, cursor],
-    queryFn: () =>
-      operation<Page>('letters?status=' + status + (cursor ? '&before=' + cursor : '')),
+    queryFn: async () =>
+      await operation<Page>(`letters?status=${status}${cursor ? `&before=${cursor}` : ''}`),
   });
-  const refresh = () => client.invalidateQueries({ queryKey: ['letters', schoolId] });
+  const refresh = async () => {
+    await client.invalidateQueries({ queryKey: ['letters', schoolId] });
+  };
   const submit = useMutation({
     mutationFn: async (data: FormData) => {
       const file = data.get('file');
-      if (!(file instanceof File) || file.size === 0 || file.size > 524288)
+      if (!(file instanceof File) || file.size === 0 || file.size > 524_288) {
         throw new Error(t('invalid_document'));
+      }
       const student = students.data?.find((st) => String(st.student_id) === data.get('student'));
-      if (!student) throw new Error(t('invalid_student'));
+      if (!student) {
+        throw new Error(t('invalid_student'));
+      }
       key.current ||= crypto.randomUUID();
-      return operation('letters', 'POST', {
+      return await operation('letters', 'POST', {
         class_id: student.class_id,
         student_id: student.student_id,
         request_id: key.current,
@@ -109,11 +213,8 @@ export function SchoolLetters({ roles, schoolId, accountId }: { roles: string[];
                 ))}
               </select>
             </label>
-            {students.isError ? (
-              <p role="alert">{students.error.message}</p>
-            ) : students.isSuccess && !students.data.length ? (
-              <p>{t('empty_students')}</p>
-            ) : null}
+            {students.isError && <p role="alert">{students.error.message}</p>}
+            {students.isSuccess && !students.data.length && <p>{t('empty_students')}</p>}
             <label>
               {t('category')}{' '}
               <select name="category">
@@ -134,13 +235,12 @@ export function SchoolLetters({ roles, schoolId, accountId }: { roles: string[];
               {t('attachment')}{' '}
               <input required name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" />
             </label>
-            <button disabled={!students.data?.length} type="submit">{t('submit')}</button>
+            <button disabled={!students.data?.length} type="submit">
+              {t('submit')}
+            </button>
           </fieldset>
-          {submit.isError ? (
-            <p role="alert">{submit.error.message}</p>
-          ) : submit.isSuccess ? (
-            <p role="status">{t('submitted')}</p>
-          ) : null}
+          {submit.isError && <p role="alert">{submit.error.message}</p>}
+          {submit.isSuccess && <output className="block">{t('submitted')}</output>}
         </form>
       )}
       <label>
@@ -157,99 +257,33 @@ export function SchoolLetters({ roles, schoolId, accountId }: { roles: string[];
           <option value="rejected">{t('status_rejected')}</option>
         </select>
       </label>
-      {list.isError ? (
-        <p role="alert">{list.error.message}</p>
-      ) : list.isPending ? (
-        <p>{t('loading')}</p>
-      ) : list.data.items.length ? (
+      {list.isError && <p role="alert">{list.error.message}</p>}
+      {list.isPending && <p>{t('loading')}</p>}
+      {list.isSuccess &&
         list.data.items.map((letter) => (
           <LetterRow key={letter.id} letter={letter} teacher={teacher} refresh={refresh} />
-        ))
-      ) : (
-        <p>{t('empty')}</p>
-      )}
-      <button disabled={before.length === 1} onClick={() => setBefore(before.slice(0, -1))} type="button">
+        ))}
+      {list.isSuccess && list.data.items.length === 0 && <p>{t('empty')}</p>}
+      <button
+        disabled={before.length === 1}
+        onClick={() => {
+          setBefore(before.slice(0, -1));
+        }}
+        type="button"
+      >
         {t('previous')}
       </button>
       <button
         type="button"
         disabled={!list.data?.next_before_id}
         onClick={() => {
-          if (list.data?.next_before_id) setBefore([...before, list.data.next_before_id]);
+          if (list.data?.next_before_id) {
+            setBefore([...before, list.data.next_before_id]);
+          }
         }}
       >
         {t('next')}
       </button>
     </section>
-  );
-}
-function LetterRow({
-  letter,
-  teacher,
-  refresh,
-}: {
-  letter: Letter;
-  teacher: boolean;
-  refresh: () => Promise<unknown>;
-}) {
-  const t = useTranslations('SchoolLettersPage');
-  const [reason, setReason] = useState('');
-  const decide = useMutation({
-    mutationFn: (status: string) =>
-      operation('letters/' + letter.id + '/decision', 'PUT', { status, reason }),
-    onSuccess: refresh,
-  });
-  const download = useMutation({
-    mutationFn: async () => {
-      const doc = await operation<{ filename: string; content: string; mime_type: string }>(
-        'letters/' + letter.id + '/document',
-      );
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(
-        new Blob([Uint8Array.from(atob(doc.content), (c) => c.charCodeAt(0))], {
-          type: doc.mime_type,
-        }),
-      );
-      link.href = url;
-      link.download = doc.filename;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    },
-  });
-  return (
-    <article className="space-y-2 rounded-lg border p-3">
-      <strong>
-        {letter.student_name} - {letter.class_name}
-      </strong>
-      <p>
-        {t('record_period', { category: letter.category === 'sakit' ? t('category_sick') : t('category_leave'), from: letter.starts_on, to: letter.ends_on })}
-      </p>
-      <p>{letter.note}</p>
-      <p>{letter.decision_reason}</p>
-      <button disabled={download.isPending} onClick={() => download.mutate()} type="button">
-        {t('download')}
-      </button>
-      {teacher && letter.status === 'pending' && (
-        <div className="flex gap-3">
-          <label>
-            {t('reason')}{' '}
-            <input value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          <button disabled={decide.isPending} onClick={() => decide.mutate('approved')} type="button">
-            {t('approve')}
-          </button>
-          <button
-            disabled={decide.isPending || !reason.trim()}
-            onClick={() => decide.mutate('rejected')}
-            type="button"
-          >
-            {t('reject')}
-          </button>
-        </div>
-      )}
-      {(decide.error || download.error) && (
-        <p role="alert">{(decide.error || download.error)?.message}</p>
-      )}
-    </article>
   );
 }

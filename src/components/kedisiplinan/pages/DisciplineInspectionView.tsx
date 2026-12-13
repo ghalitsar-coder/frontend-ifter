@@ -38,6 +38,7 @@ import type {
 } from '@/services/disciplineApi';
 import { getClasses } from '@/services/presensiApi';
 import type { ClassRecord } from '@/services/presensiApi';
+import { schoolDate } from '@/utils/schoolDate';
 
 type CategoryFilterKey = 'pagi' | 'atribut' | 'kerapihan' | 'perilaku' | 'semua';
 
@@ -49,9 +50,16 @@ const categoryFilterOptions: { value: CategoryFilterKey; label: string }[] = [
   { value: 'semua', label: 'Semua Kategori Aktif' },
 ];
 
+function saveCaption(submitting: boolean, editingId: number | null) {
+  if (submitting) {
+    return 'Menyimpan...';
+  }
+  return editingId === null ? 'Simpan Hasil Pemeriksaan' : 'Simpan Perubahan';
+}
+
 function syncChecksFromInspection(
   students: ClassStudentRecord[],
-  inspection: DisciplineInspectionRecord | undefined,
+  inspection?: DisciplineInspectionRecord,
 ): Record<number, number[]> {
   const next: Record<number, number[]> = {};
   for (const s of students) {
@@ -69,6 +77,138 @@ function syncChecksFromInspection(
   return next;
 }
 
+async function loadMeta(
+  setClasses: (items: ClassRecord[]) => void,
+  setSelectedClassId: React.Dispatch<React.SetStateAction<number>>,
+  setViolationTypes: (items: ViolationTypeRecord[]) => void,
+  setSavedInspections: (items: DisciplineInspectionRecord[]) => void,
+  setMetaStatus: (status: 'ready' | 'error') => void,
+) {
+  try {
+    const [cls, vts, insList] = await Promise.all([
+      getClasses(),
+      fetchViolationTypes(true),
+      fetchInspections(),
+    ]);
+    setClasses(cls);
+    setSelectedClassId((current) =>
+      cls.some((c) => c.id === current) ? current : (cls[0]?.id ?? 0),
+    );
+    setViolationTypes(vts);
+    setSavedInspections(insList);
+    setMetaStatus('ready');
+  } catch {
+    setMetaStatus('error');
+  }
+}
+
+function InspectionPreview({
+  previewInspection,
+  onClose,
+  onOpen,
+}: {
+  previewInspection: DisciplineInspectionRecord;
+  onClose: () => void;
+  onOpen: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl">
+        <div className="flex items-start justify-between border-b border-border pb-3">
+          <div>
+            <h3 className="text-base font-bold text-foreground">
+              Pratinjau Hasil Pemeriksaan — Kelas {previewInspection.nama_kelas}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Tanggal: {previewInspection.tanggal} • Petugas: {previewInspection.inspector_name}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+            }}
+            className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <div className="mt-4 space-y-3 text-xs">
+          <div className="rounded-xl border border-border bg-surface-container-low p-3">
+            <p className="font-semibold text-foreground">
+              Catatan Kelas: {previewInspection.catatan ?? 'Tidak ada catatan tambahan.'}
+            </p>
+          </div>
+
+          {(previewInspection.violations ?? []).length === 0 ? (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center font-semibold text-emerald-900">
+              Seluruh {previewInspection.jumlah_diperiksa} siswa pada kelas ini tercatat tertib &
+              lengkap.
+            </div>
+          ) : (
+            <div className="max-h-64 space-y-2 overflow-y-auto">
+              {(previewInspection.violations ?? []).map((v) => (
+                <div
+                  key={v.id}
+                  className="flex items-center justify-between rounded-xl border border-border bg-surface-container-low px-3 py-2"
+                >
+                  <div>
+                    <p className="font-bold text-foreground">{v.student_name}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      <span className="font-mono font-bold text-pine-deep">{v.violation_code}</span>{' '}
+                      • {v.violation_name}
+                    </p>
+                  </div>
+                  <span className="rounded-md bg-red-100 px-2 py-0.5 font-bold text-red-700">
+                    +{v.poin} Poin
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 border-t border-border pt-3">
+            <button
+              type="button"
+              onClick={() => {
+                onOpen();
+              }}
+              className="inline-flex items-center gap-1 rounded-xl bg-pine-deep px-4 py-2 font-bold text-white hover:bg-pine-hover"
+            >
+              <Pencil className="size-3.5 text-amber-gold" />
+              <span>Buka di Checklist Atas</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+              }}
+              className="rounded-xl border border-border px-4 py-2 font-semibold"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function checklistAvailability(
+  metaStatus: 'ready' | 'error' | 'loading',
+  rosterStatus: { key: string; loaded: boolean } | null,
+  selectionKey: string,
+  submitting: boolean,
+) {
+  const currentRoster = rosterStatus?.key === selectionKey ? rosterStatus : null;
+  return {
+    rosterReady: currentRoster?.loaded === true,
+    canChangeChecklist: metaStatus === 'ready' && currentRoster?.loaded === true && !submitting,
+    loadFailed: metaStatus === 'error' || currentRoster?.loaded === false,
+  };
+}
+
 /**
  * Clean tabular daily class inspection page with category dropdown selector,
  * inline per-row CRUD actions right inside the checklist, and read-only History Preview.
@@ -79,9 +219,7 @@ export function DisciplineInspectionView() {
   const t = useTranslations('DisciplinePage');
   const [classes, setClasses] = useState<ClassRecord[]>([]);
   const [selectedClassId, setSelectedClassId] = useState(0);
-  const [inspectionDate, setInspectionDate] = useState<string>(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [inspectionDate, setInspectionDate] = useState<string>(() => schoolDate());
   const [generalNotes, setGeneralNotes] = useState('');
   const [students, setStudents] = useState<ClassStudentRecord[]>([]);
   const [violationTypes, setViolationTypes] = useState<ViolationTypeRecord[]>([]);
@@ -101,8 +239,13 @@ export function DisciplineInspectionView() {
   const [metaStatus, setMetaStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [rosterStatus, setRosterStatus] = useState<{ key: string; loaded: boolean } | null>(null);
   const selectionKey = `${selectedClassId}:${inspectionDate}`;
-  const rosterReady = metaStatus === 'ready' && rosterStatus?.key === selectionKey && rosterStatus.loaded;
-  const canChangeChecklist = rosterReady && !submitting;
+  const { canChangeChecklist, loadFailed, rosterReady } = checklistAvailability(
+    metaStatus,
+    rosterStatus,
+    selectionKey,
+    submitting,
+  );
+  const canSaveChecklist = canChangeChecklist && students.length > 0;
 
   const showToast = (text: string, error = false) => {
     setToastMessage({ text, error });
@@ -111,27 +254,14 @@ export function DisciplineInspectionView() {
     }, 3500);
   };
 
-  const loadMeta = async () => {
-    try {
-      const [cls, vts, insList] = await Promise.all([
-        getClasses(),
-        fetchViolationTypes(true),
-        fetchInspections(),
-      ]);
-      setClasses(cls);
-      setSelectedClassId((current) =>
-        cls.some((c) => c.id === current) ? current : (cls[0]?.id ?? 0),
-      );
-      setViolationTypes(vts);
-      setSavedInspections(insList);
-      setMetaStatus('ready');
-    } catch {
-      setMetaStatus('error');
-    }
-  };
-
   useEffect(() => {
-    void loadMeta();
+    void loadMeta(
+      setClasses,
+      setSelectedClassId,
+      setViolationTypes,
+      setSavedInspections,
+      setMetaStatus,
+    );
   }, []);
 
   useEffect(() => {
@@ -158,7 +288,7 @@ export function DisciplineInspectionView() {
         } else {
           setEditingInspectionId(null);
           setGeneralNotes('');
-          setSelectedTypeIdsByStudent(syncChecksFromInspection(list, undefined));
+          setSelectedTypeIdsByStudent(syncChecksFromInspection(list));
         }
         setRosterStatus({ key: selectionKey, loaded: true });
       } catch {
@@ -179,7 +309,9 @@ export function DisciplineInspectionView() {
   const savedInspection = savedInspections.find((item) => item.id === editingInspectionId);
   const savedViolations = savedInspection?.violations ?? [];
   const savedViolation = (studentId: number, typeId: number) =>
-    savedViolations.find((item) => item.student_id === studentId && item.violation_type_id === typeId);
+    savedViolations.find(
+      (item) => item.student_id === studentId && item.violation_type_id === typeId,
+    );
   const getColumnsForPreset = (): ViolationTypeRecord[] => {
     if (categoryPreset === 'pagi') {
       const mainCodes = ['ATR-01', 'ATR-02', 'KRP-01', 'PRL-01'];
@@ -207,10 +339,12 @@ export function DisciplineInspectionView() {
   };
 
   const calcStudentPoints = (studentId: number, typeIds: number[]): number => {
-    return typeIds.reduce((sum, id) => {
-      const vt = violationTypes.find((item) => item.id === id);
-      return sum + (savedViolation(studentId, id)?.poin ?? vt?.poin_default ?? 0);
-    }, 0);
+    let points = 0;
+    for (const id of typeIds) {
+      const vt = violationTypes.find((type) => type.id === id);
+      points += savedViolation(studentId, id)?.poin ?? vt?.poin_default ?? 0;
+    }
+    return points;
   };
 
   const buildViolationItems = (
@@ -225,7 +359,7 @@ export function DisciplineInspectionView() {
           items.push(item);
           continue;
         }
-        const vt = violationTypes.find((item) => item.id === typeId);
+        const vt = violationTypes.find((type) => type.id === typeId);
         items.push({
           ...item,
           keterangan: vt
@@ -237,11 +371,14 @@ export function DisciplineInspectionView() {
     return items;
   };
 
+  const selectedClassName =
+    classes.find((c) => c.id === selectedClassId)?.nama_kelas ?? `${selectedClassId}`;
+
   const persistChecklist = async (
     overrideMap?: Record<number, number[]>,
     successMessage?: string,
   ) => {
-    if (!canChangeChecklist || students.length === 0) {
+    if (!canSaveChecklist) {
       return;
     }
     setSubmitting(true);
@@ -256,12 +393,13 @@ export function DisciplineInspectionView() {
       const checklistChanged =
         items.length !== savedViolations.length ||
         items.some((item) => !savedViolation(item.student_id, item.violation_type_id));
-      const saved = editingInspectionId === null
-        ? await postCreateInspection({ ...payload, class_id: selectedClassId, violations: items })
-        : await updateInspection(editingInspectionId, {
-            ...payload,
-            violations: checklistChanged ? items : undefined,
-          });
+      const saved =
+        editingInspectionId === null
+          ? await postCreateInspection({ ...payload, class_id: selectedClassId, violations: items })
+          : await updateInspection(editingInspectionId, {
+              ...payload,
+              violations: checklistChanged ? items : undefined,
+            });
       setEditingInspectionId(saved.id);
       setEditingStudentId(null);
       setGeneralNotes(saved.catatan ?? '');
@@ -279,7 +417,13 @@ export function DisciplineInspectionView() {
               ? t('inspection_followup_conflict')
               : error.message;
           showToast(message, true);
-          await loadMeta();
+          await loadMeta(
+            setClasses,
+            setSelectedClassId,
+            setViolationTypes,
+            setSavedInspections,
+            setMetaStatus,
+          );
         } else {
           showToast(error.message, true);
         }
@@ -292,15 +436,18 @@ export function DisciplineInspectionView() {
   };
 
   const handleMarkAllOrderly = () => {
-    const cleared = { ...selectedTypeIdsByStudent, ...syncChecksFromInspection(students, undefined) };
-    if (editingInspectionId !== null) {
+    const cleared = {
+      ...selectedTypeIdsByStudent,
+      ...syncChecksFromInspection(students),
+    };
+    if (editingInspectionId === null) {
+      setSelectedTypeIdsByStudent(cleared);
+      showToast('Semua siswa pada checklist ditandai tertib.');
+    } else {
       void persistChecklist(
         cleared,
         `Semua siswa Kelas ${selectedClassName} ditandai tertib & disimpan.`,
       );
-    } else {
-      setSelectedTypeIdsByStudent(cleared);
-      showToast('Semua siswa pada checklist ditandai tertib.');
     }
   };
 
@@ -309,14 +456,11 @@ export function DisciplineInspectionView() {
       ...selectedTypeIdsByStudent,
       [student.id]: [],
     };
-    if (editingInspectionId !== null) {
-      void persistChecklist(
-        nextMap,
-        `Catatan ${student.nama} dihapus (menjadi Tertib & Lengkap).`,
-      );
-    } else {
+    if (editingInspectionId === null) {
       setSelectedTypeIdsByStudent(nextMap);
       showToast(`Centang ${student.nama} direset.`);
+    } else {
+      void persistChecklist(nextMap, `Catatan ${student.nama} dihapus (menjadi Tertib & Lengkap).`);
     }
   };
 
@@ -329,7 +473,7 @@ export function DisciplineInspectionView() {
       await deleteInspection(editingInspectionId);
       setEditingInspectionId(null);
       setEditingStudentId(null);
-      setSelectedTypeIdsByStudent(syncChecksFromInspection(students, undefined));
+      setSelectedTypeIdsByStudent(syncChecksFromInspection(students));
       setSavedInspections((prev) => prev.filter((item) => item.id !== editingInspectionId));
       showToast(`Pemeriksaan Kelas ${selectedClassName} (${inspectionDate}) dihapus.`);
     } catch (error) {
@@ -343,8 +487,6 @@ export function DisciplineInspectionView() {
     }
   };
 
-  const selectedClassName =
-    classes.find((c) => c.id === selectedClassId)?.nama_kelas ?? `${selectedClassId}`;
   const violationStudentsCount = students.filter(
     (s) => (selectedTypeIdsByStudent[s.id] ?? []).length > 0,
   ).length;
@@ -366,7 +508,7 @@ export function DisciplineInspectionView() {
           <span role={toastMessage.error ? 'alert' : 'status'}>{toastMessage.text}</span>
         </div>
       )}
-      {(metaStatus === 'error' || (rosterStatus?.key === selectionKey && !rosterStatus.loaded)) && (
+      {loadFailed && (
         <p role="alert" className="rounded-xl bg-error-container p-3 text-sm text-error">
           {t('inspection_load_failed')}
         </p>
@@ -409,7 +551,7 @@ export function DisciplineInspectionView() {
 
           <button
             type="button"
-            disabled={!canChangeChecklist || students.length === 0}
+            disabled={!canSaveChecklist}
             onClick={handleMarkAllOrderly}
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xs transition-colors hover:bg-muted"
           >
@@ -419,20 +561,14 @@ export function DisciplineInspectionView() {
 
           <button
             type="button"
-            disabled={!canChangeChecklist || students.length === 0}
+            disabled={!canSaveChecklist}
             onClick={() => {
               void persistChecklist();
             }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-pine-hover disabled:opacity-60"
           >
             <Save className="size-3.5 text-amber-gold" />
-            <span>
-              {submitting
-                ? 'Menyimpan...'
-                : editingInspectionId !== null
-                  ? 'Simpan Perubahan'
-                  : 'Simpan Hasil Pemeriksaan'}
-            </span>
+            <span>{saveCaption(submitting, editingInspectionId)}</span>
           </button>
         </div>
       </div>
@@ -442,7 +578,11 @@ export function DisciplineInspectionView() {
         <HelpCircle className="mt-0.5 size-4 shrink-0 text-pine-deep" />
         <p>
           <strong className="text-pine-deep">Cara Pakai:</strong> Pilih <strong>Kelas</strong> &{' '}
-          <strong>Tanggal</strong>, ganti <strong>Kategori Pemeriksaan</strong> lewat dropdown panah jika ingin mengecek kategori lain, lalu centang kotak pelanggaran siswa dan simpan. Gunakan tombol <strong>Edit / Simpan / Hapus</strong> di kolom <strong>Aksi</strong> per siswa; tabel <strong>Riwayat</strong> di bawah otomatis terupdate sebagai pratinjau hasil tersimpan.
+          <strong>Tanggal</strong>, ganti <strong>Kategori Pemeriksaan</strong> lewat dropdown panah
+          jika ingin mengecek kategori lain, lalu centang kotak pelanggaran siswa dan simpan.
+          Gunakan tombol <strong>Edit / Simpan / Hapus</strong> di kolom <strong>Aksi</strong> per
+          siswa; tabel <strong>Riwayat</strong> di bawah otomatis terupdate sebagai pratinjau hasil
+          tersimpan.
         </p>
       </div>
 
@@ -558,7 +698,12 @@ export function DisciplineInspectionView() {
                 aria-label="Pilih Kategori Pemeriksaan"
                 value={categoryPreset}
                 onChange={(e) => {
-                  setCategoryPreset(e.target.value as CategoryFilterKey);
+                  const option = categoryFilterOptions.find(
+                    (item) => item.value === e.target.value,
+                  );
+                  if (option) {
+                    setCategoryPreset(option.value);
+                  }
                 }}
                 className="appearance-none rounded-xl border border-border bg-card py-2 pr-9 pl-3.5 text-xs font-bold text-foreground shadow-2xs focus:border-pine-deep focus:outline-hidden"
               >
@@ -584,8 +729,10 @@ export function DisciplineInspectionView() {
                     className="px-3 py-3.5 text-center whitespace-nowrap"
                     title={vt.nama}
                   >
-                    <div>{vt.kode} (+{vt.poin_default})</div>
-                    <div className="max-w-[120px] truncate text-[10px] font-medium normal-case text-muted-foreground">
+                    <div>
+                      {vt.kode} (+{vt.poin_default})
+                    </div>
+                    <div className="max-w-[120px] truncate text-[10px] font-medium text-muted-foreground normal-case">
                       {vt.nama}
                     </div>
                   </th>
@@ -716,7 +863,10 @@ export function DisciplineInspectionView() {
                     </td>
 
                     {/* CRUD langsung di samping Status/Catatan */}
-                    <td className="px-5 py-3.5 text-center whitespace-nowrap">
+                    <td
+                      aria-label="Tindakan pemeriksaan"
+                      className="px-5 py-3.5 text-center whitespace-nowrap"
+                    >
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -787,7 +937,8 @@ export function DisciplineInspectionView() {
               Riwayat Pemeriksaan Kelas Tersimpan ({savedInspections.length})
             </h2>
             <p className="text-xs text-muted-foreground">
-              Pratinjau hasil pemeriksaan yang sudah tersimpan — otomatis berubah saat checklist di atas diedit & disimpan.
+              Pratinjau hasil pemeriksaan yang sudah tersimpan — otomatis berubah saat checklist di
+              atas diedit & disimpan.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1 text-xs font-semibold text-pine-deep">
@@ -820,9 +971,7 @@ export function DisciplineInspectionView() {
                 return (
                   <tr key={ins.id} className="hover:bg-surface-container-low/60">
                     <td className="px-6 py-3.5 font-semibold text-foreground">{ins.tanggal}</td>
-                    <td className="px-4 py-3.5 font-bold text-pine-deep">
-                      Kelas {ins.nama_kelas}
-                    </td>
+                    <td className="px-4 py-3.5 font-bold text-pine-deep">Kelas {ins.nama_kelas}</td>
                     <td className="px-4 py-3.5">{ins.jumlah_diperiksa} Siswa</td>
                     <td className="px-4 py-3.5 font-semibold text-emerald-800">
                       {orderlyCount} Siswa
@@ -867,90 +1016,18 @@ export function DisciplineInspectionView() {
 
       {/* Modal Pratinjau Riwayat (Read-Only Detail + Pintasan Buka di Checklist) */}
       {previewInspection && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-border pb-3">
-              <div>
-                <h3 className="text-base font-bold text-foreground">
-                  Pratinjau Hasil Pemeriksaan — Kelas {previewInspection.nama_kelas}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Tanggal: {previewInspection.tanggal} • Petugas: {previewInspection.inspector_name}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setPreviewInspection(null);
-                }}
-                className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3 text-xs">
-              <div className="rounded-xl border border-border bg-surface-container-low p-3">
-                <p className="font-semibold text-foreground">
-                  Catatan Kelas: {previewInspection.catatan ?? 'Tidak ada catatan tambahan.'}
-                </p>
-              </div>
-
-              {(previewInspection.violations ?? []).length === 0 ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center font-semibold text-emerald-900">
-                  Seluruh {previewInspection.jumlah_diperiksa} siswa pada kelas ini tercatat tertib & lengkap.
-                </div>
-              ) : (
-                <div className="max-h-64 space-y-2 overflow-y-auto">
-                  {(previewInspection.violations ?? []).map((v) => (
-                    <div
-                      key={v.id}
-                      className="flex items-center justify-between rounded-xl border border-border bg-surface-container-low px-3 py-2"
-                    >
-                      <div>
-                        <p className="font-bold text-foreground">{v.student_name}</p>
-                        <p className="text-[11px] text-muted-foreground">
-                          <span className="font-mono font-bold text-pine-deep">
-                            {v.violation_code}
-                          </span>{' '}
-                          • {v.violation_name}
-                        </p>
-                      </div>
-                      <span className="rounded-md bg-red-100 px-2 py-0.5 font-bold text-red-700">
-                        +{v.poin} Poin
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 border-t border-border pt-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedClassId(previewInspection.class_id);
-                    setInspectionDate(previewInspection.tanggal);
-                    setPreviewInspection(null);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-1 rounded-xl bg-pine-deep px-4 py-2 font-bold text-white hover:bg-pine-hover"
-                >
-                  <Pencil className="size-3.5 text-amber-gold" />
-                  <span>Buka di Checklist Atas</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewInspection(null);
-                  }}
-                  className="rounded-xl border border-border px-4 py-2 font-semibold"
-                >
-                  Tutup
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <InspectionPreview
+          previewInspection={previewInspection}
+          onClose={() => {
+            setPreviewInspection(null);
+          }}
+          onOpen={() => {
+            setSelectedClassId(previewInspection.class_id);
+            setInspectionDate(previewInspection.tanggal);
+            setPreviewInspection(null);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
       )}
 
       {/* Modal Kelola Kategori & Kode Pelanggaran */}
@@ -961,7 +1038,13 @@ export function DisciplineInspectionView() {
           setIsManageTypesOpen(false);
         }}
         onChanged={() => {
-          void loadMeta();
+          void loadMeta(
+            setClasses,
+            setSelectedClassId,
+            setViolationTypes,
+            setSavedInspections,
+            setMetaStatus,
+          );
         }}
         onNotify={showToast}
       />

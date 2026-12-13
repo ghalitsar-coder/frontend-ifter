@@ -10,9 +10,7 @@ import type { StudentRecap } from '@/types/recap';
  * @returns Tailwind classes for the percentage pill.
  */
 function percentageTone(rate: number) {
-  return rate >= 90
-    ? 'bg-status-present text-pine-deep'
-    : 'bg-amber-surface text-amber-dark';
+  return rate >= 90 ? 'bg-status-present text-pine-deep' : 'bg-amber-surface text-amber-dark';
 }
 
 /**
@@ -33,9 +31,13 @@ function lockTone(statusKunci: StudentRecap['status_kunci']) {
  * @param props - Row props holding the student and the calendar opener.
  * @returns A table row describing one student's recap.
  */
-function RecapRow(props: { student: StudentRecap; onOpenCalendar: (student: StudentRecap) => void }) {
+function RecapRow(props: {
+  student: StudentRecap;
+  onOpenCalendar: (student: StudentRecap) => void;
+}) {
   const { student } = props;
-  const needsAttention = student.total_alpa > 1 || (student.total_dijadwalkan > 0 && student.persentase_hadir < 90);
+  const needsAttention =
+    student.total_alpa > 1 || (student.total_dijadwalkan > 0 && student.persentase_hadir < 90);
   const initials = student.student_name
     .split(' ')
     .map((part) => part[0])
@@ -44,51 +46,61 @@ function RecapRow(props: { student: StudentRecap; onOpenCalendar: (student: Stud
     .toUpperCase();
 
   return (
-    <tr className={`hover:bg-canvas-base/50 transition-colors ${needsAttention ? 'bg-amber-surface/30' : ''}`}>
-      <th scope='row' aria-label={`Siswa ${student.student_name}`} className='py-4 px-6 text-left font-normal'>
-        <div className='flex items-center gap-3'>
-          <div className='w-10 h-10 rounded-full bg-pine-light text-pine-deep flex items-center justify-center font-bold text-sm shadow-inner shrink-0'>
+    <tr
+      className={`transition-colors hover:bg-canvas-base/50 ${needsAttention ? 'bg-amber-surface/30' : ''}`}
+    >
+      <th
+        scope="row"
+        aria-label={`Siswa ${student.student_name}`}
+        className="px-6 py-4 text-left font-normal"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine-light text-sm font-bold text-pine-deep shadow-inner">
             {initials}
           </div>
           <div>
-            <div className='font-label-md text-label-md font-bold text-text-primary flex items-center gap-2'>
+            <div className="flex items-center gap-2 font-label-md text-label-md font-bold text-text-primary">
               <span>{student.student_name}</span>
-              {needsAttention && <span className='w-2 h-2 rounded-full bg-error' />}
+              {needsAttention && <span className="h-2 w-2 rounded-full bg-error" />}
             </div>
-            <div className='font-caption text-caption text-text-muted'>
+            <div className="font-caption text-caption text-text-muted">
               ID: {student.student_id} • Kelas {student.class_name}
             </div>
           </div>
         </div>
       </th>
-      <td className='py-4 px-4 text-center font-medium text-text-primary'>{student.total_hadir}</td>
-      <td className='py-4 px-4 text-center font-medium text-text-primary'>{student.total_sakit}</td>
-      <td className='py-4 px-4 text-center font-medium text-text-primary'>{student.total_izin}</td>
-      <td className='py-4 px-4 text-center font-bold text-error bg-error-container/20'>{student.total_alpa}</td>
-      <td className='py-4 px-4 text-center font-medium text-text-primary'>{student.total_belum_tercatat}</td>
-      <td className='py-4 px-4 text-center'>
+      <td className="px-4 py-4 text-center font-medium text-text-primary">{student.total_hadir}</td>
+      <td className="px-4 py-4 text-center font-medium text-text-primary">{student.total_sakit}</td>
+      <td className="px-4 py-4 text-center font-medium text-text-primary">{student.total_izin}</td>
+      <td className="bg-error-container/20 px-4 py-4 text-center font-bold text-error">
+        {student.total_alpa}
+      </td>
+      <td className="px-4 py-4 text-center font-medium text-text-primary">
+        {student.total_belum_tercatat}
+      </td>
+      <td className="px-4 py-4 text-center">
         <div
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-caption text-caption font-semibold ${percentageTone(student.persentase_hadir)}`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-caption text-caption font-semibold ${percentageTone(student.persentase_hadir)}`}
         >
           {student.total_dijadwalkan > 0 ? `${student.persentase_hadir}%` : '—'}
         </div>
       </td>
-      <td className='py-4 px-4 text-center'>
+      <td className="px-4 py-4 text-center">
         <span
-          className={`inline-flex items-center px-2.5 py-1 rounded-lg font-caption text-caption font-semibold ${lockTone(student.status_kunci)}`}
+          className={`inline-flex items-center rounded-lg px-2.5 py-1 font-caption text-caption font-semibold ${lockTone(student.status_kunci)}`}
         >
           {student.status_kunci === 'dikunci' ? 'Dikunci (Verified)' : 'Draft'}
         </span>
       </td>
-      <td className='py-4 px-6 text-right'>
+      <td className="px-6 py-4 text-right">
         <button
           onClick={() => {
             props.onOpenCalendar(student);
           }}
-          className='px-3.5 py-2 rounded-xl bg-pine-deep text-on-primary hover:bg-pine-hover font-label-md text-label-md font-semibold shadow-sm transition-all inline-flex items-center gap-1.5'
-          type='button'
+          className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-3.5 py-2 font-label-md text-label-md font-semibold text-on-primary shadow-sm transition-all hover:bg-pine-hover"
+          type="button"
         >
-          <span className='material-symbols-outlined text-[16px]'>calendar_month</span>
+          <span className="material-symbols-outlined text-[16px]">calendar_month</span>
           Kalender &amp; Koreksi
         </button>
       </td>
@@ -108,21 +120,21 @@ export function PresensiRecapTable(props: {
 }) {
   const t = useTranslations('PresensiHistoriPage');
   return (
-    <table className='w-full text-left border-collapse'>
+    <table className="w-full border-collapse text-left">
       <thead>
-        <tr className='bg-canvas-base/70 border-b border-border-subtle text-text-muted font-eyebrow text-eyebrow uppercase tracking-wider'>
-          <th className='py-3 px-6 font-semibold'>{t('col_name')}</th>
-          <th className='py-3 px-4 font-semibold text-center'>{t('legend_hadir')}</th>
-          <th className='py-3 px-4 font-semibold text-center'>{t('legend_sakit')}</th>
-          <th className='py-3 px-4 font-semibold text-center'>{t('legend_izin')}</th>
-          <th className='py-3 px-4 font-semibold text-center'>{t('legend_alpa')}</th>
-          <th className='py-3 px-4 font-semibold text-center'>{t('legend_missing')}</th>
-          <th className='py-3 px-4 font-semibold text-center'>{t('col_rate')}</th>
-          <th className='py-3 px-4 font-semibold text-center'>{t('col_lock')}</th>
-          <th className='py-3 px-6 font-semibold text-right'>{t('col_action')}</th>
+        <tr className="border-b border-border-subtle bg-canvas-base/70 font-eyebrow text-eyebrow tracking-wider text-text-muted uppercase">
+          <th className="px-6 py-3 font-semibold">{t('col_name')}</th>
+          <th className="px-4 py-3 text-center font-semibold">{t('legend_hadir')}</th>
+          <th className="px-4 py-3 text-center font-semibold">{t('legend_sakit')}</th>
+          <th className="px-4 py-3 text-center font-semibold">{t('legend_izin')}</th>
+          <th className="px-4 py-3 text-center font-semibold">{t('legend_alpa')}</th>
+          <th className="px-4 py-3 text-center font-semibold">{t('legend_missing')}</th>
+          <th className="px-4 py-3 text-center font-semibold">{t('col_rate')}</th>
+          <th className="px-4 py-3 text-center font-semibold">{t('col_lock')}</th>
+          <th className="px-6 py-3 text-right font-semibold">{t('col_action')}</th>
         </tr>
       </thead>
-      <tbody className='divide-y divide-border-subtle font-body-md text-body-md'>
+      <tbody className="divide-y divide-border-subtle font-body-md text-body-md">
         {props.students.map((student) => (
           <RecapRow
             key={`${student.class_id}:${student.student_id}`}

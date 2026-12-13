@@ -35,16 +35,12 @@ function getBarColor(totalPoints: number) {
  * @param props - Component properties.
  * @returns Rendered category badge.
  */
-function CategoryBadge(props: {
-  categoryLabel: string;
-  points: number;
-  violationCode: string;
-}) {
+function CategoryBadge(props: { categoryLabel: string; points: number; violationCode: string }) {
   if (props.points >= 25) {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">
         <AlertTriangle className="size-3.5 shrink-0" />
-        <span className="rounded bg-red-700 px-1.5 py-0.2 font-mono text-[10px] text-white">
+        <span className="py-0.2 rounded bg-red-700 px-1.5 font-mono text-[10px] text-white">
           {props.violationCode}
         </span>
         <span>{props.categoryLabel}</span>
@@ -55,7 +51,7 @@ function CategoryBadge(props: {
   if (props.points >= 5) {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-gold/40 bg-amber-surface px-2.5 py-1 text-xs font-bold text-amber-dark">
-        <span className="rounded bg-amber-dark px-1.5 py-0.2 font-mono text-[10px] text-white">
+        <span className="py-0.2 rounded bg-amber-dark px-1.5 font-mono text-[10px] text-white">
           {props.violationCode}
         </span>
         <span>{props.categoryLabel}</span>
@@ -65,7 +61,7 @@ function CategoryBadge(props: {
 
   return (
     <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-container-low px-2.5 py-1 text-xs font-semibold text-foreground">
-      <span className="rounded bg-pine-deep/10 px-1.5 py-0.2 font-mono text-[10px] font-bold text-pine-deep">
+      <span className="py-0.2 rounded bg-pine-deep/10 px-1.5 font-mono text-[10px] font-bold text-pine-deep">
         {props.violationCode}
       </span>
       <span>{props.categoryLabel}</span>

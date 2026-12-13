@@ -1,7 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { StudentAttendanceStatus, StudentDailyAttendance, StudentDailyStatus, StudentRecap } from '@/types/recap';
+import type {
+  StudentAttendanceStatus,
+  StudentDailyAttendance,
+  StudentDailyStatus,
+  StudentRecap,
+} from '@/types/recap';
 
 const ALL_STATUSES = ['hadir', 'sakit', 'izin', 'alpa'] as const;
 
@@ -27,7 +32,7 @@ const STATUS_DOT: Record<(typeof ALL_STATUSES)[number], string> = {
  * @param status - Attendance status shown in the cell.
  * @returns Class names for the day cell and its badge.
  */
-function dayTone(status: StudentDailyStatus | undefined) {
+function dayTone(status?: StudentDailyStatus) {
   if (status === undefined || status === 'belum_tercatat') {
     return {
       cell: 'bg-slate-100 border-slate-200/80',
@@ -98,7 +103,7 @@ function buildMonthCells(props: {
     cells.push(
       <div
         key={`blank-${blank}`}
-        className='bg-slate-50/50 border border-slate-200/40 rounded-xl p-2 min-h-[74px] opacity-30'
+        className="min-h-[74px] rounded-xl border border-slate-200/40 bg-slate-50/50 p-2 opacity-30"
       />,
     );
   }
@@ -107,18 +112,18 @@ function buildMonthCells(props: {
     const date = `${props.year}-${String(props.month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const record = props.dailyData.find((entry) => entry.tanggal === date);
     const statusTone = dayTone(record?.status);
-    const tone = record?.is_locked ? statusTone : dayTone(undefined);
-    const recordedLabel = record?.status === 'belum_tercatat' ? props.labels.missing : statusTone.label;
-    const label = record === undefined
-      ? props.labels.unscheduled
-      : record.is_locked
-        ? recordedLabel
-        : `${recordedLabel} · ${props.labels.unconfirmed}`;
+    const tone = record?.is_locked ? statusTone : dayTone();
+    const recordedLabel =
+      record?.status === 'belum_tercatat' ? props.labels.missing : statusTone.label;
+    let label = props.labels.unscheduled;
+    if (record) {
+      label = record.is_locked ? recordedLabel : `${recordedLabel} · ${props.labels.unconfirmed}`;
+    }
 
     cells.push(
       <button
         key={day}
-        type='button'
+        type="button"
         disabled={record === undefined || record.is_locked || record.period_locked}
         aria-label={`Tanggal ${day}, ${label}`}
         onClick={() => {
@@ -126,10 +131,12 @@ function buildMonthCells(props: {
             props.onPickDay(record);
           }
         }}
-        className={`border rounded-xl p-2 min-h-[74px] transition flex flex-col justify-between text-left ${tone.cell}`}
+        className={`flex min-h-[74px] flex-col justify-between rounded-xl border p-2 text-left transition ${tone.cell}`}
       >
         <span className={`text-xs font-semibold ${dayNumberTone(record?.status)}`}>{day}</span>
-        <span className={`text-[10px] font-medium py-1 px-1 rounded text-center w-full ${tone.badge}`}>
+        <span
+          className={`w-full rounded px-1 py-1 text-center text-[10px] font-medium ${tone.badge}`}
+        >
           {label}
         </span>
       </button>,
@@ -160,56 +167,56 @@ function CorrectionPopover(props: {
   saving: boolean;
 }) {
   return (
-    <div className='absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[390px] sm:w-[430px] bg-white rounded-2xl shadow-2xl border border-slate-300/90 text-left z-50 p-4'>
-      <div className='flex items-start justify-between border-b border-slate-100 pb-3 mb-3 relative z-10'>
+    <div className="absolute top-1/2 left-1/2 z-50 w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-slate-300/90 bg-white p-4 text-left shadow-2xl sm:w-[430px]">
+      <div className="relative z-10 mb-3 flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
-          <div className='flex items-center gap-2'>
-            <span className='w-2 h-2 rounded-full bg-amber-500 animate-pulse' />
-            <h3 className='text-sm font-bold text-slate-900 tracking-tight'>
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
               Koreksi Presensi — {props.dateLabel}
             </h3>
           </div>
-          <p className='text-[11px] text-slate-500 mt-0.5 font-medium'>
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500">
             {props.student.student_name} • ID: {props.student.student_id}
           </p>
         </div>
         <button
           onClick={props.onCancel}
-          type='button'
-          className='text-slate-400 hover:text-slate-700 p-1 rounded-md hover:bg-slate-100 transition-colors'
-          aria-label='Tutup Popover'
+          type="button"
+          className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          aria-label="Tutup Popover"
         >
-          <span className='material-symbols-outlined text-[16px]'>close</span>
+          <span className="material-symbols-outlined text-[16px]">close</span>
         </button>
       </div>
 
-      <div className='mb-3.5'>
-        <div className='flex items-center justify-between mb-1.5'>
-          <span className='text-[11px] font-bold text-slate-700 uppercase tracking-wider'>
+      <div className="mb-3.5">
+        <div className="mb-1.5 flex items-center justify-between">
+          <span className="text-[11px] font-bold tracking-wider text-slate-700 uppercase">
             Pilih Status Baru
           </span>
-          <span className='text-[10px] text-slate-500'>
+          <span className="text-[10px] text-slate-500">
             Status asal:{' '}
-            <strong className='text-rose-600 font-semibold uppercase'>{props.originStatus}</strong>
+            <strong className="font-semibold text-rose-600 uppercase">{props.originStatus}</strong>
           </span>
         </div>
-        <div className='grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200'>
+        <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1">
           {ALL_STATUSES.map((option) => {
             const isChosen = props.status === option;
             return (
               <button
                 key={option}
-                type='button'
+                type="button"
                 onClick={() => {
                   props.onStatusChange(option);
                 }}
-                className={`py-1.5 px-1 rounded-lg text-[10px] font-semibold transition-all flex flex-col items-center gap-1 ${
+                className={`flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-[10px] font-semibold transition-all ${
                   isChosen
-                    ? 'bg-[#173F36] text-white shadow-sm ring-1 ring-[#173F36] font-bold'
+                    ? 'bg-[#173F36] font-bold text-white shadow-sm ring-1 ring-[#173F36]'
                     : 'text-slate-600 hover:bg-white/80'
                 }`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[option]}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[option]}`} />
                 {option.charAt(0).toUpperCase() + option.slice(1)}
               </button>
             );
@@ -217,20 +224,20 @@ function CorrectionPopover(props: {
         </div>
       </div>
 
-      <div className='mb-3'>
+      <div className="mb-3">
         <label
-          htmlFor='correction-reason'
-          className='block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1'
+          htmlFor="correction-reason"
+          className="mb-1 block text-[11px] font-bold tracking-wider text-slate-700 uppercase"
         >
           Alasan Koreksi Presensi
         </label>
         <select
-          id='correction-reason'
+          id="correction-reason"
           value={props.reason}
           onChange={(event) => {
             props.onReasonChange(event.target.value);
           }}
-          className='w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#173F36]/40 cursor-pointer'
+          className="w-full cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-[#173F36]/40 focus:outline-none"
         >
           {CORRECTION_REASONS.map((reason) => (
             <option key={reason}>{reason}</option>
@@ -238,41 +245,41 @@ function CorrectionPopover(props: {
         </select>
       </div>
 
-      <div className='mb-3'>
-        <div className='flex items-center justify-between mb-1'>
+      <div className="mb-3">
+        <div className="mb-1 flex items-center justify-between">
           <label
-            htmlFor='correction-notes'
-            className='text-[11px] font-bold text-slate-700 uppercase tracking-wider'
+            htmlFor="correction-notes"
+            className="text-[11px] font-bold tracking-wider text-slate-700 uppercase"
           >
             Catatan / Keterangan
           </label>
-          <span className='text-[10px] text-slate-400'>Opsional</span>
+          <span className="text-[10px] text-slate-400">Opsional</span>
         </div>
         <textarea
-          id='correction-notes'
+          id="correction-notes"
           rows={2}
           value={props.notes}
           onChange={(event) => {
             props.onNotesChange(event.target.value);
           }}
-          className='w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#173F36]/40 leading-relaxed font-normal'
-          placeholder='Tambahkan keterangan koreksi...'
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2 text-xs leading-relaxed font-normal text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#173F36]/40 focus:outline-none"
+          placeholder="Tambahkan keterangan koreksi..."
         />
       </div>
 
-      <div className='flex items-center justify-end gap-2 pt-2 border-t border-slate-100'>
+      <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
         <button
           onClick={props.onCancel}
-          type='button'
-          className='px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-xs'
+          type="button"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-xs transition hover:bg-slate-50 hover:text-slate-800"
         >
           Batal
         </button>
         <button
           disabled={props.saving}
           onClick={props.onSave}
-          type='button'
-          className='px-3.5 py-1.5 text-xs font-semibold text-white bg-[#173F36] hover:bg-[#12322b] rounded-lg shadow-sm transition inline-flex items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-60'
+          type="button"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#173F36] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#12322b] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {props.saving ? 'Menyimpan...' : 'Simpan Koreksi'}
         </button>
@@ -320,83 +327,91 @@ export function PresensiRecapCalendarModal(props: {
     .toUpperCase();
 
   return (
-    <div className='fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto'>
-      <div className='w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-8 relative'>
-        <header className='bg-[#173F36] text-white px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4'>
-          <div className='flex items-center gap-3.5'>
-            <div className='w-12 h-12 rounded-full bg-[#E57373] text-white flex items-center justify-center font-bold text-lg shadow-inner flex-shrink-0'>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs">
+      <div className="relative my-8 flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+        <header className="flex flex-col justify-between gap-4 bg-[#173F36] px-6 py-4 text-white md:flex-row md:items-center">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-[#E57373] text-lg font-bold text-white shadow-inner">
               {initials}
             </div>
             <div>
-              <div className='flex items-center gap-2.5 flex-wrap'>
-                <h2 className='text-xl font-bold tracking-tight text-white leading-tight'>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-xl leading-tight font-bold tracking-tight text-white">
                   {student.student_name}
                 </h2>
-                <span className='inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-400 text-amber-950'>
+                <span className="inline-flex items-center rounded bg-amber-400 px-2 py-0.5 text-xs font-semibold text-amber-950">
                   {student.total_alpa > 1 ? 'Perlu Perhatian' : 'Normal'}
                 </span>
               </div>
-              <p className='text-xs text-slate-300 mt-1 flex items-center gap-2'>
+              <p className="mt-1 flex items-center gap-2 text-xs text-slate-300">
                 <span>
-                  ID Siswa: <strong className='text-white font-medium'>{student.student_id}</strong>
+                  ID Siswa: <strong className="font-medium text-white">{student.student_id}</strong>
                 </span>
                 <span>•</span>
                 <span>Kelas {student.class_name}</span>
                 <span>•</span>
-                <span className='bg-[#245248] text-white px-2 py-0.5 rounded text-[11px] font-medium'>
+                <span className="rounded bg-[#245248] px-2 py-0.5 text-[11px] font-medium text-white">
                   Bulan {props.month} • {props.year}
                 </span>
               </p>
             </div>
           </div>
-          <div className='flex items-center gap-2 flex-wrap sm:flex-nowrap'>
-            <div className='flex items-center gap-1.5 bg-[#102d27] p-1.5 rounded-lg border border-[#23584c]'>
-              <span className='px-2 py-1 bg-white text-slate-800 text-xs font-semibold rounded shadow-sm'>
+          <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+            <div className="flex items-center gap-1.5 rounded-lg border border-[#23584c] bg-[#102d27] p-1.5">
+              <span className="rounded bg-white px-2 py-1 text-xs font-semibold text-slate-800 shadow-sm">
                 Hadir: {student.total_hadir}
               </span>
-              <span className='px-2 py-1 bg-sky-200 text-sky-900 text-xs font-semibold rounded shadow-sm'>
+              <span className="rounded bg-sky-200 px-2 py-1 text-xs font-semibold text-sky-900 shadow-sm">
                 Izin: {student.total_izin}
               </span>
-              <span className='px-2 py-1 bg-yellow-200 text-yellow-900 text-xs font-semibold rounded shadow-sm'>
+              <span className="rounded bg-yellow-200 px-2 py-1 text-xs font-semibold text-yellow-900 shadow-sm">
                 Sakit: {student.total_sakit}
               </span>
-              <span className='px-2 py-1 bg-rose-300 text-rose-950 text-xs font-semibold rounded shadow-sm'>
+              <span className="rounded bg-rose-300 px-2 py-1 text-xs font-semibold text-rose-950 shadow-sm">
                 Alpa: {student.total_alpa}
               </span>
             </div>
             <button
               onClick={props.onClose}
-              aria-label='Tutup Dialog'
-              className='w-9 h-9 rounded-lg bg-[#245248] hover:bg-[#2c6357] text-slate-200 hover:text-white flex items-center justify-center transition-colors ml-1'
-              type='button'
+              aria-label="Tutup Dialog"
+              className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg bg-[#245248] text-slate-200 transition-colors hover:bg-[#2c6357] hover:text-white"
+              type="button"
             >
-              <span className='material-symbols-outlined text-[20px]'>close</span>
+              <span className="material-symbols-outlined text-[20px]">close</span>
             </button>
           </div>
         </header>
 
-        <main className='p-6 bg-slate-50/50 max-h-[60vh] overflow-y-auto relative'>
-          {props.isLoadingDaily ? (
-            <div className='py-12 text-center text-slate-500 text-sm'>
+        <main className="relative max-h-[60vh] overflow-y-auto bg-slate-50/50 p-6">
+          {props.isLoadingDaily && (
+            <div className="py-12 text-center text-sm text-slate-500">
               Memuat kalender harian siswa...
             </div>
-          ) : props.dailyError ? (
-            <p className='p-8 text-center text-sm text-error' role='alert'>{t('history_load_failed')}</p>
-          ) : (
+          )}
+          {!props.isLoadingDaily && props.dailyError && (
+            <p className="p-8 text-center text-sm text-error" role="alert">
+              {t('history_load_failed')}
+            </p>
+          )}
+          {!props.isLoadingDaily && !props.dailyError && (
             <div>
-              <div className='mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs text-emerald-900'>
-                <span>{props.dailyData.length === 0 ? t('detail_no_daily') : t('history_correction_scope')}</span>
+              <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                <span>
+                  {props.dailyData.length === 0
+                    ? t('detail_no_daily')
+                    : t('history_correction_scope')}
+                </span>
               </div>
 
-              <div className='grid grid-cols-7 gap-2 mb-2 text-center'>
+              <div className="mb-2 grid grid-cols-7 gap-2 text-center">
                 {DAY_LABELS.map((label) => (
-                  <div key={label} className='text-[11px] font-bold text-slate-600 uppercase py-1'>
+                  <div key={label} className="py-1 text-[11px] font-bold text-slate-600 uppercase">
                     {label}
                   </div>
                 ))}
               </div>
 
-              <div className='grid grid-cols-7 gap-2.5'>
+              <div className="grid grid-cols-7 gap-2.5">
                 {buildMonthCells({
                   year: props.year,
                   month: props.month,
@@ -430,28 +445,36 @@ export function PresensiRecapCalendarModal(props: {
           )}
         </main>
 
-        <footer className='px-6 py-4 bg-white border-t border-slate-200 flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-3 text-xs text-slate-600'>
-            <span className='font-semibold text-slate-800'>Status Rekap:</span>
-            <span className='px-2 py-1 bg-slate-100 rounded-md font-mono font-medium'>
+        <footer className="flex items-center justify-between gap-4 border-t border-slate-200 bg-white px-6 py-4">
+          <div className="flex items-center gap-3 text-xs text-slate-600">
+            <span className="font-semibold text-slate-800">Status Rekap:</span>
+            <span className="rounded-md bg-slate-100 px-2 py-1 font-mono font-medium">
               {student.status_kunci}
             </span>
           </div>
-          <div className='flex items-center gap-2'>
-            {props.canVerify && student.status_kunci !== 'dikunci' && student.id > 0 && student.source_revision && (
-              <button
-                disabled={props.verifying || props.isLoadingDaily || props.dailyError || props.dailyData.some((record) => !record.is_locked)}
-                onClick={props.onVerify}
-                className='px-4 py-2 text-xs font-semibold text-white bg-[#173F36] hover:bg-[#12322b] rounded-lg transition shadow-sm'
-                type='button'
-              >
-                Verifikasi &amp; Kunci Rekap
-              </button>
-            )}
+          <div className="flex items-center gap-2">
+            {props.canVerify &&
+              student.status_kunci !== 'dikunci' &&
+              student.id > 0 &&
+              student.source_revision && (
+                <button
+                  disabled={
+                    props.verifying ||
+                    props.isLoadingDaily ||
+                    props.dailyError ||
+                    props.dailyData.some((record) => !record.is_locked)
+                  }
+                  onClick={props.onVerify}
+                  className="rounded-lg bg-[#173F36] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#12322b]"
+                  type="button"
+                >
+                  Verifikasi &amp; Kunci Rekap
+                </button>
+              )}
             <button
               onClick={props.onClose}
-              className='px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition shadow-sm'
-              type='button'
+              className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-200"
+              type="button"
             >
               Tutup
             </button>

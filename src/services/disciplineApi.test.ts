@@ -68,10 +68,11 @@ describe('Discipline queries & mutations', () => {
   it('calls CRUD endpoints for violation types, violations, watchlist, and summons', async () => {
     const fetcher = vi
       .fn<typeof fetch>()
-      .mockImplementation((_input, init) =>
-        Promise.resolve(
-          Response.json({ data: init?.method === 'DELETE' ? { deleted: true } : { id: 1 } }),
-        ),
+      .mockImplementation(
+        async (_input, init) =>
+          await Promise.resolve(
+            Response.json({ data: init?.method === 'DELETE' ? { deleted: true } : { id: 1 } }),
+          ),
       );
     vi.stubGlobal('fetch', fetcher);
 

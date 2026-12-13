@@ -12,6 +12,7 @@ export type PresensiFilter = 'all' | 'unrecorded' | Exclude<PresensiStatus, 'non
  * Single student row on the attendance roster.
  */
 export type PresensiStudent = {
+  approvedLetter?: 'izin' | 'sakit';
   id: string;
   name: string;
   nisn: string;

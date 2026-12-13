@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import { readBackendToken } from '@/libs/BackendSession';
 import { dashboardRoleForRoles, decodeBackendToken } from '@/libs/DashboardAccess';
+import { readDashboardProfile } from '@/libs/DashboardSession';
 
 type DashboardLayoutProps = {
   children: React.ReactNode;
@@ -25,7 +26,13 @@ export async function generateMetadata(props: DashboardLayoutProps): Promise<Met
 export default async function DashboardLayout(props: DashboardLayoutProps) {
   const { locale } = await props.params;
   setRequestLocale(locale);
-  const session = decodeBackendToken(await readBackendToken());
+  const token = await readBackendToken();
+  const session = decodeBackendToken(token);
+  const profile = await readDashboardProfile(token);
   const role = dashboardRoleForRoles(session?.roles ?? []) ?? 'admin';
-  return <DashboardShell role={role}>{props.children}</DashboardShell>;
+  return (
+    <DashboardShell role={role} profile={profile}>
+      {props.children}
+    </DashboardShell>
+  );
 }
