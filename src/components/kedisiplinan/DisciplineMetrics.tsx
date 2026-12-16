@@ -1,5 +1,6 @@
 import { AlertCircle, Award, CheckCircle2, Clock, TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { schoolMonthYear } from '@/utils/schoolDate';
 
 /**
  * Bento summary metric cards showing key discipline indicators.
@@ -46,7 +47,9 @@ export function DisciplineMetrics(props: {
             <TrendingUp className="mr-0.5 size-3.5" />
             {t('metric_total_trend')}
           </span>
-          <span className="text-muted-foreground">{t('metric_total_period')}</span>
+          <span className="text-muted-foreground">
+            {t('metric_total_period', { period: schoolMonthYear() })}
+          </span>
         </div>
       </div>
 

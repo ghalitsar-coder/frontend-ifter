@@ -364,6 +364,7 @@ export function DisciplineManager() {
 
         <div className="lg:col-span-1">
           <DisciplineSidebar
+            violationTypes={violationTypes}
             watchlist={watchlist}
             onSendParentCall={() => {
               router.push('/dashboard/kedisiplinan/panggilan');

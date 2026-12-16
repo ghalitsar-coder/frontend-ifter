@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { DisciplineFilterState, DisciplineQuickTab } from '@/types/discipline';
+import { schoolMonthYear } from '@/utils/schoolDate';
 
 const defaultSDClasses = ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B', '5A', '5B', '6A', '6B'];
 
@@ -133,7 +134,9 @@ export function DisciplineFilterBar(props: {
             }}
             className="h-10 w-full rounded-xl border border-border bg-surface-container-low px-3 text-xs font-medium text-foreground focus:border-pine-deep focus:outline-hidden"
           >
-            <option value="bulan">{t('filter_period_month')}</option>
+            <option value="bulan">
+              {t('filter_period_month', { period: schoolMonthYear() })}
+            </option>
             <option value="7hari">{t('filter_period_week')}</option>
             <option value="semester">{t('filter_period_semester')}</option>
           </select>

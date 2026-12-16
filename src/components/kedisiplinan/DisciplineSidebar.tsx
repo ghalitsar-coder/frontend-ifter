@@ -1,6 +1,6 @@
 import { AlertOctagon, Calendar, Download, Eye, Headphones, Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { WatchlistStudentRecord } from '@/services/disciplineApi';
+import type { ViolationTypeRecord, WatchlistStudentRecord } from '@/services/disciplineApi';
 import type { DisciplineWatchStudent } from '@/types/discipline';
 
 /**
@@ -110,22 +110,50 @@ function WatchlistActionButton(props: {
 }
 
 /**
- * Trigger download of discipline handbook file.
+ * Trigger download of discipline handbook PDF file.
  *
  * @param e - Click event.
+ * @param violationTypes - Optional active rule catalog rows to include in PDF.
  */
-function handleHandbookDownload(e: React.MouseEvent) {
+async function handleHandbookDownload(
+  e: React.MouseEvent,
+  violationTypes?: ViolationTypeRecord[],
+) {
   e.preventDefault();
-  const handbookContent =
-    'Buku Panduan Tata Tertib & Sanksi SD Islam Bakti Asih\nPanggilan Ortu: >=30 poin | SP1: >=50 poin | SP2: >=75 poin | SP3: >=100 poin';
-  const blob = new Blob([handbookContent], { type: 'text/plain;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', 'Buku_Pedoman_Disiplin_SD_Bakti_Asih.txt');
-  document.body.append(link);
-  link.click();
-  link.remove();
+  const [{ jsPDF }, autoTableModule] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
+  const doc = new jsPDF({ format: 'a4', orientation: 'portrait', unit: 'mm' });
+  doc.setFontSize(14);
+  doc.setTextColor(23, 63, 54);
+  doc.text('Buku Pedoman Tata Tertib & Sanksi', 14, 18);
+  doc.setFontSize(10);
+  doc.setTextColor(71, 85, 105);
+  doc.text('SD Islam Bakti Asih • Kesiswaan & Bimbingan Konseling', 14, 24);
+  doc.text(
+    'Ambang Batas: Panggilan Ortu >=30 poin | SP1 >=50 poin | SP2 >=75 poin | SP3 >=100 poin',
+    14,
+    31,
+  );
+
+  const activeRules = (violationTypes ?? []).filter((item) => item.is_active);
+  if (activeRules.length > 0) {
+    autoTableModule.default(doc, {
+      startY: 37,
+      head: [['Kode', 'Kategori', 'Jenis Pelanggaran', 'Poin']],
+      body: activeRules.map((item) => [
+        item.kode,
+        item.kategori.toUpperCase(),
+        item.nama,
+        `+${item.poin_default}`,
+      ]),
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [23, 63, 54] },
+    });
+  }
+
+  doc.save('Buku_Pedoman_Disiplin_SD_Bakti_Asih.pdf');
 }
 
 function mapWatchlist(records?: WatchlistStudentRecord[]): DisciplineWatchStudent[] {
@@ -165,6 +193,7 @@ export function DisciplineSidebar(props: {
   onReviewHistory: (studentName: string) => void;
   onScheduleBk: (studentName: string) => void;
   onSendParentCall: (studentName: string) => void;
+  violationTypes?: ViolationTypeRecord[];
   watchlist?: WatchlistStudentRecord[];
 }) {
   const t = useTranslations('DisciplinePage');
@@ -254,7 +283,9 @@ export function DisciplineSidebar(props: {
         <div className="border-t border-border pt-2">
           <a
             href="#download-handbook"
-            onClick={handleHandbookDownload}
+            onClick={(e) => {
+              void handleHandbookDownload(e, props.violationTypes);
+            }}
             className="flex items-center justify-between text-xs font-semibold text-pine-deep hover:underline"
           >
             <span>{t('btn_download_handbook')}</span>
