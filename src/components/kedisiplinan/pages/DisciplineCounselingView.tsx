@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { DisciplineReadOnlyBanner } from '@/components/kedisiplinan/DisciplineReadOnlyBanner';
 import { Link } from '@/libs/I18nNavigation';
 import {
   createCounselingRecord,
@@ -49,8 +50,10 @@ async function loadData(
   setRecords: (items: CounselingRecord[]) => void,
   setStudents: (items: SchoolStudentRecord[]) => void,
   setSelectedStudentId: React.Dispatch<React.SetStateAction<number>>,
+  setLoadError: (hasError: boolean) => void,
 ) {
   try {
+    setLoadError(false);
     const [counselings, studentList] = await Promise.all([
       fetchCounselingRecords(),
       fetchSchoolStudents(),
@@ -62,7 +65,7 @@ async function loadData(
       setSelectedStudentId((current) => (current === 1 ? firstStudent.id : current));
     }
   } catch {
-    // Keep current state when offline.
+    setLoadError(true);
   }
 }
 
@@ -71,10 +74,11 @@ async function loadData(
  *
  * @returns Rendered counseling journal page.
  */
-export function DisciplineCounselingView() {
+export function DisciplineCounselingView({ readOnly = false }: { readOnly?: boolean } = {}) {
   const t = useTranslations('DisciplinePage');
   const [records, setRecords] = useState<CounselingRecord[]>([]);
   const [students, setStudents] = useState<SchoolStudentRecord[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | CounselingStatus>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -98,7 +102,7 @@ export function DisciplineCounselingView() {
   };
 
   useEffect(() => {
-    void loadData(setRecords, setStudents, setSelectedStudentId);
+    void loadData(setRecords, setStudents, setSelectedStudentId, setLoadError);
   }, []);
 
   const filtered = records.filter((rec) => {
@@ -175,7 +179,7 @@ export function DisciplineCounselingView() {
     } catch (error) {
       if (error instanceof DisciplineApiError && (error.status === 409 || error.status === 404)) {
         setEditConflict(true);
-        await loadData(setRecords, setStudents, setSelectedStudentId);
+        await loadData(setRecords, setStudents, setSelectedStudentId, setLoadError);
       } else {
         showToast(t('toast_write_failed'));
       }
@@ -190,7 +194,7 @@ export function DisciplineCounselingView() {
     } catch (error) {
       if (error instanceof DisciplineApiError && (error.status === 409 || error.status === 404)) {
         showToast(t('bk_conflict'));
-        await loadData(setRecords, setStudents, setSelectedStudentId);
+        await loadData(setRecords, setStudents, setSelectedStudentId, setLoadError);
       } else {
         showToast(t('toast_write_failed'));
       }
@@ -203,7 +207,7 @@ export function DisciplineCounselingView() {
   return (
     <div className="space-y-6">
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 flex animate-in items-center gap-2 rounded-xl bg-pine-deep px-4 py-3 text-sm font-semibold text-white shadow-xl duration-200 slide-in-from-top-4">
+        <div className="fixed top-6 right-6 z-50 flex animate-in items-center gap-2 rounded-xl bg-pine-deep px-4 py-3 text-sm font-semibold text-white shadow-xl duration-200 slide-in-from-top-4 print:hidden">
           <CheckCircle2 className="size-4.5 text-amber-gold" />
           <span>{toastMessage}</span>
         </div>
@@ -232,17 +236,38 @@ export function DisciplineCounselingView() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-pine-hover"
-        >
-          <PlusCircle className="size-4 text-amber-gold" />
-          <span>+ Tambah Sesi Bimbingan</span>
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-pine-hover"
+          >
+            <PlusCircle className="size-4 text-amber-gold" />
+            <span>+ Tambah Sesi Bimbingan</span>
+          </button>
+        )}
       </div>
 
+      {readOnly && <DisciplineReadOnlyBanner />}
+
       {/* Summary Cards */}
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 print:hidden"
+        >
+          <span>Gagal memuat data bimbingan BK dari server.</span>
+          <button
+            type="button"
+            onClick={() => {
+              void loadData(setRecords, setStudents, setSelectedStudentId, setLoadError);
+            }}
+            className="rounded-lg border border-red-300 bg-white px-3 py-1 font-bold text-red-700 hover:bg-red-100"
+          >
+            Muat ulang
+          </button>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
           <span className="text-xs font-medium text-muted-foreground">Total Sesi Bimbingan</span>
@@ -340,28 +365,30 @@ export function DisciplineCounselingView() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      openEditModal(rec);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted"
-                  >
-                    <Pencil className="size-3.5" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleDelete(rec);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
-                  >
-                    <Trash2 className="size-3.5" />
-                    <span>Hapus</span>
-                  </button>
-                </div>
+                {!readOnly && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        openEditModal(rec);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted"
+                    >
+                      <Pencil className="size-3.5" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleDelete(rec);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="size-3.5" />
+                      <span>Hapus</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-4 text-xs md:grid-cols-3">
@@ -393,7 +420,7 @@ export function DisciplineCounselingView() {
       </div>
 
       {/* Create / Edit Counseling Modal */}
-      {isModalOpen && (
+      {!readOnly && isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border pb-3">

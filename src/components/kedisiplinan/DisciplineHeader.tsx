@@ -18,6 +18,7 @@ export function DisciplineHeader(props: {
   onOpenCategoryRules: () => void;
   onOpenClassInspection: () => void;
   onOpenRecordModal: () => void;
+  readOnly?: boolean;
 }) {
   const t = useTranslations('DisciplinePage');
 
@@ -45,14 +46,16 @@ export function DisciplineHeader(props: {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={props.onOpenCategoryRules}
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-muted"
-          >
-            <SlidersHorizontal className="size-4 text-pine-deep" />
-            <span>{t('btn_add_category')}</span>
-          </button>
+          {!props.readOnly && (
+            <button
+              type="button"
+              onClick={props.onOpenCategoryRules}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-muted"
+            >
+              <SlidersHorizontal className="size-4 text-pine-deep" />
+              <span>{t('btn_add_category')}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -63,24 +66,28 @@ export function DisciplineHeader(props: {
             <span>{t('btn_export_excel')}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={props.onOpenClassInspection}
-            className="inline-flex items-center gap-2 rounded-xl border border-pine-deep/30 bg-pine-light/60 px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-xs transition-colors hover:bg-pine-light"
-          >
-            <ClipboardCheck className="size-4.5 text-pine-deep" />
-            <span>{t('btn_class_inspection')}</span>
-          </button>
+          {!props.readOnly && (
+            <>
+              <button
+                type="button"
+                onClick={props.onOpenClassInspection}
+                className="inline-flex items-center gap-2 rounded-xl border border-pine-deep/30 bg-pine-light/60 px-4 py-2.5 text-sm font-semibold text-pine-deep shadow-xs transition-colors hover:bg-pine-light"
+              >
+                <ClipboardCheck className="size-4.5 text-pine-deep" />
+                <span>{t('btn_class_inspection')}</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={props.onOpenRecordModal}
-            className="group inline-flex items-center gap-2 rounded-xl bg-pine-deep px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-pine-hover active:scale-[0.99]"
-          >
-            <span className="size-2 rounded-full bg-amber-gold ring-2 ring-pine-deep/40 transition-transform group-hover:scale-125" />
-            <PlusCircle className="size-5" />
-            <span>{t('btn_record_violation')}</span>
-          </button>
+              <button
+                type="button"
+                onClick={props.onOpenRecordModal}
+                className="group inline-flex items-center gap-2 rounded-xl bg-pine-deep px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-pine-hover active:scale-[0.99]"
+              >
+                <span className="size-2 rounded-full bg-amber-gold ring-2 ring-pine-deep/40 transition-transform group-hover:scale-125" />
+                <PlusCircle className="size-5" />
+                <span>{t('btn_record_violation')}</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </section>

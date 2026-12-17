@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { DisciplineManager } from '@/components/kedisiplinan/DisciplineManager';
+import { canManageDiscipline } from '@/libs/DashboardAccess';
+import { requireDashboardRoles } from '@/libs/DashboardSession';
 
 export type DisciplinePageProps = {
   params: Promise<{ locale: string }>;
@@ -34,6 +36,7 @@ export async function generateMetadata(props: DisciplinePageProps): Promise<Meta
 export default async function DisciplinePage(props: DisciplinePageProps) {
   const { locale } = await props.params;
   setRequestLocale(locale);
+  const roles = await requireDashboardRoles({ locale, page: 'kedisiplinan' });
 
-  return <DisciplineManager />;
+  return <DisciplineManager readOnly={!canManageDiscipline(roles)} />;
 }

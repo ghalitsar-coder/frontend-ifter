@@ -120,6 +120,23 @@ export function DisciplineClassInspectionModal(props: {
     });
   };
 
+  const updateStudentNote = (studentId: number, notes: string) => {
+    const current = checkMap[studentId] ?? {
+      uniformAttr: false,
+      grooming: false,
+      socksShoes: false,
+      conduct: false,
+      notes: '',
+    };
+    setCheckMap({
+      ...checkMap,
+      [studentId]: {
+        ...current,
+        notes,
+      },
+    });
+  };
+
   const markAllOrderly = () => {
     const cleared: Record<number, StudentCheckState> = {};
     for (const s of students) {
@@ -165,7 +182,7 @@ export function DisciplineClassInspectionModal(props: {
         violationsToSubmit.push({
           student_id: student.id,
           violation_type_id: type.id,
-          keterangan: check.detail,
+          keterangan: c.notes.trim() || check.detail,
         });
       }
     }
@@ -335,6 +352,7 @@ export function DisciplineClassInspectionModal(props: {
                   <th className="p-3 text-center">{t('col_grooming')}</th>
                   <th className="p-3 text-center">{t('col_socks_shoes')}</th>
                   <th className="p-3 text-center">{t('col_conduct')}</th>
+                  <th className="min-w-[180px] p-3">Catatan Siswa</th>
                   <th className="p-3 text-right">{t('col_inspection_status')}</th>
                 </tr>
               </thead>
@@ -434,6 +452,21 @@ export function DisciplineClassInspectionModal(props: {
                         >
                           {c.conduct ? '⚠️ Gaduh/HP' : '✓ Tertib'}
                         </button>
+                      </td>
+
+                      {/* Catatan khusus per siswa */}
+                      <td className="p-3">
+                        <input
+                          type="text"
+                          disabled={isSubmitting}
+                          aria-label={`Catatan siswa ${student.nama}`}
+                          value={c.notes}
+                          onChange={(e) => {
+                            updateStudentNote(student.id, e.target.value);
+                          }}
+                          placeholder="Catatan pelanggaran siswa..."
+                          className="h-8 w-full rounded-lg border border-border bg-surface-container-low px-2.5 text-[11px] text-foreground placeholder:text-muted-foreground focus:border-pine-deep focus:bg-card focus:outline-hidden"
+                        />
                       </td>
 
                       {/* Status */}

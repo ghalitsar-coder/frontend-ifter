@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { DisciplineReadOnlyBanner } from '@/components/kedisiplinan/DisciplineReadOnlyBanner';
 import { normalizeSummonsPhone } from '@/components/kedisiplinan/summonsPhone';
 import {
   AlertDialog,
@@ -60,8 +61,10 @@ function formatMeetingDisplay(letter: ParentSummonsRecord): string {
 async function loadData(
   setLetters: (items: ParentSummonsRecord[]) => void,
   setStudents: (items: SchoolStudentRecord[]) => void,
+  setLoadError: (hasError: boolean) => void,
 ) {
   try {
+    setLoadError(false);
     const [summonsList, studentList] = await Promise.all([
       fetchParentSummons(),
       fetchSchoolStudents(),
@@ -69,7 +72,7 @@ async function loadData(
     setLetters(summonsList);
     setStudents(studentList);
   } catch {
-    // Keep current state when offline.
+    setLoadError(true);
   }
 }
 
@@ -77,10 +80,12 @@ function SummonsPreview({
   previewLetter,
   confirmRecipient,
   onClose,
+  readOnly = false,
 }: {
   previewLetter: ParentSummonsRecord;
   confirmRecipient: (letter: ParentSummonsRecord) => void;
   onClose: () => void;
+  readOnly?: boolean;
 }) {
   const t = useTranslations('DisciplinePage');
   const canPrint = Boolean(
@@ -106,16 +111,18 @@ function SummonsPreview({
               <Printer className="size-3.5 text-amber-gold" />
               <span>Cetak / Simpan PDF</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                confirmRecipient(previewLetter);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
-            >
-              <MessageCircle className="size-3.5" />
-              <span>{t('summons_whatsapp_button')}</span>
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={() => {
+                  confirmRecipient(previewLetter);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
+              >
+                <MessageCircle className="size-3.5" />
+                <span>{t('summons_whatsapp_button')}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -244,10 +251,11 @@ function SummonsPreview({
   );
 }
 
-export function DisciplineSummonsView() {
+export function DisciplineSummonsView({ readOnly = false }: { readOnly?: boolean } = {}) {
   const t = useTranslations('DisciplinePage');
   const [letters, setLetters] = useState<ParentSummonsRecord[]>([]);
   const [students, setStudents] = useState<SchoolStudentRecord[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | ParentSummonsStatus>('all');
   const [previewLetter, setPreviewLetter] = useState<ParentSummonsRecord | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -279,7 +287,7 @@ export function DisciplineSummonsView() {
   };
 
   useEffect(() => {
-    void loadData(setLetters, setStudents);
+    void loadData(setLetters, setStudents, setLoadError);
   }, []);
 
   const filtered = letters.filter((l) => {
@@ -471,15 +479,37 @@ export function DisciplineSummonsView() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-pine-hover"
-        >
-          <PlusCircle className="size-4 text-amber-gold" />
-          <span>+ Buat Surat Panggilan Baru</span>
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-pine-hover"
+          >
+            <PlusCircle className="size-4 text-amber-gold" />
+            <span>+ Buat Surat Panggilan Baru</span>
+          </button>
+        )}
       </div>
+
+      {readOnly && <DisciplineReadOnlyBanner />}
+
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 print:hidden"
+        >
+          <span>Gagal memuat daftar surat pemanggilan orang tua dari server.</span>
+          <button
+            type="button"
+            onClick={() => {
+              void loadData(setLetters, setStudents, setLoadError);
+            }}
+            className="rounded-lg border border-red-300 bg-white px-3 py-1 font-bold text-red-700 hover:bg-red-100"
+          >
+            Muat ulang
+          </button>
+        </div>
+      )}
 
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 print:hidden">
@@ -600,55 +630,59 @@ export function DisciplineSummonsView() {
                         <span>Surat</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          confirmRecipient(letter);
-                        }}
-                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-700 px-2.5 text-[11px] font-bold text-white transition-colors hover:bg-emerald-800"
-                        title={t('summons_whatsapp_button')}
-                      >
-                        <MessageCircle className="size-3.5" />
-                        <span>{t('summons_whatsapp_button')}</span>
-                      </button>
+                      {!readOnly && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              confirmRecipient(letter);
+                            }}
+                            className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-700 px-2.5 text-[11px] font-bold text-white transition-colors hover:bg-emerald-800"
+                            title={t('summons_whatsapp_button')}
+                          >
+                            <MessageCircle className="size-3.5" />
+                            <span>{t('summons_whatsapp_button')}</span>
+                          </button>
 
-                      {letter.status !== 'completed' && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void handleMarkCompleted(letter);
-                          }}
-                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-pine-deep px-2.5 text-[11px] font-bold text-white transition-colors hover:bg-pine-hover"
-                          title="Tandai Wali Hadir & Selesai"
-                        >
-                          <UserCheck className="size-3.5 text-amber-gold" />
-                          <span>Selesai</span>
-                        </button>
+                          {letter.status !== 'completed' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void handleMarkCompleted(letter);
+                              }}
+                              className="inline-flex h-7 items-center gap-1 rounded-lg bg-pine-deep px-2.5 text-[11px] font-bold text-white transition-colors hover:bg-pine-hover"
+                              title="Tandai Wali Hadir & Selesai"
+                            >
+                              <UserCheck className="size-3.5 text-amber-gold" />
+                              <span>Selesai</span>
+                            </button>
+                          )}
+
+                          <span className="mx-0.5 h-4 w-px bg-border" />
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              openEditModal(letter);
+                            }}
+                            className="inline-flex size-7 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            title="Edit Surat"
+                          >
+                            <Pencil className="size-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void handleDelete(letter);
+                            }}
+                            className="inline-flex size-7 items-center justify-center rounded-lg border border-red-200 text-red-600 transition-colors hover:bg-red-50"
+                            title="Hapus Surat"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </>
                       )}
-
-                      <span className="mx-0.5 h-4 w-px bg-border" />
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          openEditModal(letter);
-                        }}
-                        className="inline-flex size-7 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                        title="Edit Surat"
-                      >
-                        <Pencil className="size-3.5" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void handleDelete(letter);
-                        }}
-                        className="inline-flex size-7 items-center justify-center rounded-lg border border-red-200 text-red-600 transition-colors hover:bg-red-50"
-                        title="Hapus Surat"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
                     </div>
                   </td>
                 </tr>
@@ -666,7 +700,7 @@ export function DisciplineSummonsView() {
       </div>
 
       <AlertDialog
-        open={whatsappRecipient !== null}
+        open={!readOnly && whatsappRecipient !== null}
         onOpenChange={(open) => {
           if (!open && !savingLetter) {
             setWhatsappRecipient(null);
@@ -717,6 +751,7 @@ export function DisciplineSummonsView() {
       {/* Official letter preview */}
       {previewLetter && (
         <SummonsPreview
+          readOnly={readOnly}
           previewLetter={previewLetter}
           confirmRecipient={confirmRecipient}
           onClose={() => {
@@ -726,7 +761,7 @@ export function DisciplineSummonsView() {
       )}
 
       {/* Create / Edit Summons Modal */}
-      {isModalOpen && (
+      {!readOnly && isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs print:hidden">
           <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border pb-3">

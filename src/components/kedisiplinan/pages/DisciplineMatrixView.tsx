@@ -14,7 +14,12 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import {
+  exportDisciplineClassExcel,
+  exportDisciplineMatrixExcel,
+} from '@/components/kedisiplinan/disciplineExcel';
 import { Link } from '@/libs/I18nNavigation';
+import { schoolDate } from '@/utils/schoolDate';
 import { fetchSchoolStudents, fetchStudentViolations } from '@/services/disciplineApi';
 import type { SchoolStudentRecord, StudentViolationRecord } from '@/services/disciplineApi';
 import { getClasses } from '@/services/presensiApi';
@@ -137,6 +142,22 @@ export function DisciplineMatrixView() {
     showToast('Matriks kedisiplinan SD Islam Bakti Asih berhasil diekspor (.csv).');
   };
 
+  const handleExportExcel = async () => {
+    const filterLabel = selectedTingkat === 'all' ? 'Semua Tingkat (1–6)' : `Kelas ${selectedTingkat}`;
+    await exportDisciplineMatrixExcel(rows, {
+      exportDate: schoolDate(),
+      filterLabel,
+    });
+    showToast('Matriks kedisiplinan SD Islam Bakti Asih berhasil diekspor (.xlsx).');
+  };
+
+  const handleExportClassExcel = async (row: ClassMatrixRow) => {
+    await exportDisciplineClassExcel(row, {
+      exportDate: schoolDate(),
+    });
+    showToast(`Laporan kedisiplinan Kelas ${row.className} berhasil diekspor (.xlsx).`);
+  };
+
   const handleExportClassCsv = (row: ClassMatrixRow) => {
     downloadCsv(
       classDetailCsv(row),
@@ -203,10 +224,22 @@ export function DisciplineMatrixView() {
               type="button"
               disabled={rows.length === 0}
               onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-2xs hover:bg-muted"
+            >
+              <FileSpreadsheet className="size-3.5 text-pine-deep" />
+              <span>Ekspor CSV</span>
+              <Download className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              disabled={rows.length === 0}
+              onClick={() => {
+                void handleExportExcel();
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-pine-hover"
             >
               <FileSpreadsheet className="size-3.5 text-amber-gold" />
-              <span>Ekspor CSV</span>
+              <span>Ekspor Excel (.xlsx)</span>
               <Download className="size-3.5" />
             </button>
           </div>
@@ -403,6 +436,16 @@ export function DisciplineMatrixView() {
                 >
                   <Download className="size-3.5 text-pine-deep" />
                   <span>Ekspor CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void handleExportClassExcel(selectedClassRow);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted"
+                >
+                  <FileSpreadsheet className="size-3.5 text-pine-deep" />
+                  <span>Ekspor Excel (.xlsx)</span>
                 </button>
                 <button
                   type="button"

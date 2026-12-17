@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { DisciplineReadOnlyBanner } from '@/components/kedisiplinan/DisciplineReadOnlyBanner';
 import { normalizeSummonsPhone } from '@/components/kedisiplinan/summonsPhone';
 import { Link } from '@/libs/I18nNavigation';
 import {
@@ -24,12 +25,16 @@ import {
 import type { CounselingStatus, WatchlistStudentRecord } from '@/services/disciplineApi';
 import { schoolDate } from '@/utils/schoolDate';
 
-async function loadWatchlist(setStudents: (items: WatchlistStudentRecord[]) => void) {
+async function loadWatchlist(
+  setStudents: (items: WatchlistStudentRecord[]) => void,
+  setLoadError: (hasError: boolean) => void,
+) {
   try {
+    setLoadError(false);
     const data = await fetchWatchlist(1);
     setStudents(data);
   } catch {
-    // Keep current state when offline.
+    setLoadError(true);
   }
 }
 
@@ -46,9 +51,10 @@ function pointBadgeClass(points: number) {
  *
  * @returns Rendered Pembinaan & SP page.
  */
-export function DisciplineWatchlistView() {
+export function DisciplineWatchlistView({ readOnly = false }: { readOnly?: boolean } = {}) {
   const t = useTranslations('DisciplinePage');
   const [students, setStudents] = useState<WatchlistStudentRecord[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const [filterTab, setFilterTab] = useState<'all' | 'panggilan' | 'sp1'>('all');
   const [bkModalStudent, setBkModalStudent] = useState<WatchlistStudentRecord | null>(null);
   const [summonsModalStudent, setSummonsModalStudent] = useState<WatchlistStudentRecord | null>(
@@ -80,7 +86,7 @@ export function DisciplineWatchlistView() {
   };
 
   useEffect(() => {
-    void loadWatchlist(setStudents);
+    void loadWatchlist(setStudents, setLoadError);
   }, []);
 
   const filtered = students.filter((s) => {
@@ -180,7 +186,7 @@ export function DisciplineWatchlistView() {
   return (
     <div className="space-y-6">
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 flex animate-in items-center gap-2 rounded-xl bg-pine-deep px-4 py-3 text-sm font-semibold text-white shadow-xl duration-200 slide-in-from-top-4">
+        <div className="fixed top-6 right-6 z-50 flex animate-in items-center gap-2 rounded-xl bg-pine-deep px-4 py-3 text-sm font-semibold text-white shadow-xl duration-200 slide-in-from-top-4 print:hidden">
           <CheckCircle2 className="size-4.5 text-amber-gold" />
           <span>{toastMessage}</span>
         </div>
@@ -227,7 +233,26 @@ export function DisciplineWatchlistView() {
         </div>
       </div>
 
+      {readOnly && <DisciplineReadOnlyBanner />}
+
       {/* Summary Cards */}
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 print:hidden"
+        >
+          <span>Gagal memuat daftar pembinaan & status SP siswa dari server.</span>
+          <button
+            type="button"
+            onClick={() => {
+              void loadWatchlist(setStudents, setLoadError);
+            }}
+            className="rounded-lg border border-red-300 bg-white px-3 py-1 font-bold text-red-700 hover:bg-red-100"
+          >
+            Muat ulang
+          </button>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
           <span className="text-xs font-medium text-muted-foreground">Siswa Dalam Pembinaan</span>
@@ -295,7 +320,7 @@ export function DisciplineWatchlistView() {
                 <th className="px-4 py-3.5">Akumulasi Poin</th>
                 <th className="px-4 py-3.5">Status Pembinaan / SP</th>
                 <th className="px-4 py-3.5">Pelanggaran Terakhir</th>
-                <th className="px-6 py-3.5 text-center">Buat Tindak Lanjut</th>
+                {!readOnly && <th className="px-6 py-3.5 text-center">Buat Tindak Lanjut</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -320,35 +345,37 @@ export function DisciplineWatchlistView() {
                   </td>
                   <td className="px-4 py-4 font-semibold text-foreground">{s.status_sp}</td>
                   <td className="px-4 py-4 text-muted-foreground">{s.last_violation_date}</td>
-                  <td aria-label="Tindakan siswa" className="px-6 py-4 text-center">
-                    <div className="inline-flex flex-wrap items-center justify-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          openCreateBk(s);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] font-semibold text-pine-deep hover:bg-muted"
-                      >
-                        <UserCheck className="size-3.5" />
-                        <span>+ Daftar Bimbingan</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          openCreateSummons(s);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-pine-deep px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-pine-hover"
-                      >
-                        <Mail className="size-3.5 text-amber-gold" />
-                        <span>+ Surat Panggilan</span>
-                      </button>
-                    </div>
-                  </td>
+                  {!readOnly && (
+                    <td aria-label="Tindakan siswa" className="px-6 py-4 text-center">
+                      <div className="inline-flex flex-wrap items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            openCreateBk(s);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] font-semibold text-pine-deep hover:bg-muted"
+                        >
+                          <UserCheck className="size-3.5" />
+                          <span>+ Daftar Bimbingan</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            openCreateSummons(s);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-pine-deep px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-pine-hover"
+                        >
+                          <Mail className="size-3.5 text-amber-gold" />
+                          <span>+ Surat Panggilan</span>
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-muted-foreground">
+                  <td colSpan={readOnly ? 5 : 6} className="py-10 text-center text-muted-foreground">
                     Tidak ada siswa dalam daftar pembinaan pada kategori ini.
                   </td>
                 </tr>
@@ -359,7 +386,7 @@ export function DisciplineWatchlistView() {
       </div>
 
       {/* Quick Create Counseling Modal */}
-      {bkModalStudent && (
+      {!readOnly && bkModalStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border pb-3">

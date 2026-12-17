@@ -192,6 +192,16 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             label: 'Evaluasi Kehadiran & Guru',
             href: '/dashboard/rekap',
           },
+          {
+            icon: 'gavel',
+            label: 'Pantauan Kedisiplinan & SP',
+            href: '/dashboard/kedisiplinan?role=kepsek',
+          },
+          {
+            icon: 'table_view',
+            label: 'Matriks Kedisiplinan Kelas',
+            href: '/dashboard/kedisiplinan/matriks?role=kepsek',
+          },
         ],
       },
     ],
@@ -236,12 +246,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             dot: 'amber',
           },
           {
-            icon: 'qr_code_scanner',
-            label: '',
-            labelKey: 'nav_staff_attendance',
-            href: '/dashboard/absen',
-          },
-          {
             icon: 'checklist_rtl',
             label: 'Pemeriksaan Harian',
             href: '/dashboard/kedisiplinan/pemeriksaan',
@@ -251,6 +255,17 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             icon: 'menu_book',
             label: 'Buku Pedoman Tata Tertib',
             href: '/dashboard/kedisiplinan/pedoman',
+          },
+        ],
+      },
+      {
+        title: 'Presensi',
+        items: [
+          {
+            icon: 'qr_code_scanner',
+            label: '',
+            labelKey: 'nav_staff_attendance',
+            href: '/dashboard/absen',
           },
         ],
       },
@@ -287,10 +302,5 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
         ],
       },
     ],
-    callout: {
-      kind: 'mandate',
-      title: 'Mandat Kesiswaan',
-      text: 'Bertanggung jawab penuh atas penegakan tata tertib sekolah, checklist atribut kelas, dan pemanggilan orang tua siswa.',
-    },
   },
 };

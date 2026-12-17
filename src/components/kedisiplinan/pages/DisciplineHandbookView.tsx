@@ -11,6 +11,8 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { downloadHandbookPdf } from '@/components/kedisiplinan/disciplinePdf';
+import { DisciplineReadOnlyBanner } from '@/components/kedisiplinan/DisciplineReadOnlyBanner';
 import { DisciplineViolationTypesModal } from '@/components/kedisiplinan/DisciplineViolationTypesModal';
 import { Link } from '@/libs/I18nNavigation';
 import { fetchViolationTypes } from '@/services/disciplineApi';
@@ -36,12 +38,16 @@ function getBadgeStyle(points: number): string {
   return 'bg-surface-card text-pine-deep border border-border';
 }
 
-async function loadTypes(setViolationTypes: (items: ViolationTypeRecord[]) => void) {
+async function loadTypes(
+  setViolationTypes: (items: ViolationTypeRecord[]) => void,
+  setLoadError: (hasError: boolean) => void,
+) {
   try {
+    setLoadError(false);
     const data = await fetchViolationTypes(true);
     setViolationTypes(data);
   } catch {
-    // Keep current list if offline.
+    setLoadError(true);
   }
 }
 
@@ -50,10 +56,11 @@ async function loadTypes(setViolationTypes: (items: ViolationTypeRecord[]) => vo
  *
  * @returns Rendered handbook page.
  */
-export function DisciplineHandbookView() {
+export function DisciplineHandbookView({ readOnly = false }: { readOnly?: boolean } = {}) {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [violationTypes, setViolationTypes] = useState<ViolationTypeRecord[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const [isManageOpen, setIsManageOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -65,7 +72,7 @@ export function DisciplineHandbookView() {
   };
 
   useEffect(() => {
-    void loadTypes(setViolationTypes);
+    void loadTypes(setViolationTypes, setLoadError);
   }, []);
 
   const filteredRules = violationTypes.filter((rule) => {
@@ -83,38 +90,30 @@ export function DisciplineHandbookView() {
     return true;
   });
 
-  const handleDownloadHandbook = () => {
-    const lines = [
-      'BUKU PEDOMAN TATA TERTIB & POIN KEDISIPLINAN SISWA',
-      'SD ISLAM BAKTI ASIH',
-      '======================================================',
-      '',
-      ...violationTypes.map(
-        (r) => `[${r.kode}] ${r.nama} | Kategori: ${r.kategori} | Bobot: +${r.poin_default} Poin`,
-      ),
-    ].join('\n');
-    const blob = new Blob([lines], { type: 'text/plain;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', 'Buku_Pedoman_Tata_Tertib_SD_Islam_Bakti_Asih.txt');
-    document.body.append(link);
-    link.click();
-    link.remove();
-    showToast('Buku pedoman tata tertib SD Islam Bakti Asih berhasil diunduh.');
+  const handleDownloadHandbook = async () => {
+    await downloadHandbookPdf(violationTypes, 'Buku_Pedoman_Tata_Tertib_SD_Islam_Bakti_Asih.pdf');
+    showToast('Buku pedoman tata tertib SD Islam Bakti Asih berhasil diunduh (.pdf).');
   };
 
   return (
     <div className="space-y-6">
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 flex animate-in items-center gap-2 rounded-xl bg-pine-deep px-4 py-3 text-sm font-semibold text-white shadow-xl duration-200 slide-in-from-top-4">
+        <div className="fixed top-6 right-6 z-50 flex animate-in items-center gap-2 rounded-xl bg-pine-deep px-4 py-3 text-sm font-semibold text-white shadow-xl duration-200 slide-in-from-top-4 print:hidden">
           <CheckCircle2 className="size-4.5 text-amber-gold" />
           <span>{toastMessage}</span>
         </div>
       )}
 
+      {/* Print-only formal letterhead */}
+      <div className="hidden border-b-2 border-slate-800 pb-3 text-center print:block">
+        <p className="text-base font-black tracking-wider uppercase">SD Islam Bakti Asih</p>
+        <p className="text-xs font-bold text-slate-700">
+          Buku Pedoman Tata Tertib, Sanksi & Bobot Poin Kedisiplinan Siswa
+        </p>
+      </div>
+
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center print:hidden">
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/kedisiplinan"
@@ -137,16 +136,18 @@ export function DisciplineHandbookView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setIsManageOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-pine-hover"
-          >
-            <SlidersHorizontal className="size-3.5 text-amber-gold" />
-            <span>+ Kelola Kategori & Kode</span>
-          </button>
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsManageOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-pine-hover"
+            >
+              <SlidersHorizontal className="size-3.5 text-amber-gold" />
+              <span>+ Kelola Kategori & Kode</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -161,14 +162,36 @@ export function DisciplineHandbookView() {
 
           <button
             type="button"
-            onClick={handleDownloadHandbook}
+            onClick={() => {
+              void handleDownloadHandbook();
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-2xs transition-colors hover:bg-muted"
           >
             <Download className="size-3.5 text-pine-deep" />
-            <span>Unduh (.TXT)</span>
+            <span>Unduh (.PDF)</span>
           </button>
         </div>
       </div>
+
+      {readOnly && <DisciplineReadOnlyBanner />}
+
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 print:hidden"
+        >
+          <span>Gagal memuat daftar aturan tata tertib dari server.</span>
+          <button
+            type="button"
+            onClick={() => {
+              void loadTypes(setViolationTypes, setLoadError);
+            }}
+            className="rounded-lg border border-red-300 bg-white px-3 py-1 font-bold text-red-700 hover:bg-red-100"
+          >
+            Muat ulang
+          </button>
+        </div>
+      )}
 
       {/* Threshold Summary */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
@@ -201,7 +224,7 @@ export function DisciplineHandbookView() {
       </div>
 
       {/* Search & Category Tabs */}
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs sm:flex-row sm:items-center print:hidden">
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: 'all', label: 'Semua' },
@@ -242,8 +265,8 @@ export function DisciplineHandbookView() {
       </div>
 
       {/* Rules Table */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-        <div className="flex items-center justify-between border-b border-border bg-surface-container-low px-6 py-4">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs print:rounded-none print:border-slate-300 print:shadow-none">
+        <div className="flex items-center justify-between border-b border-border bg-surface-container-low px-6 py-4 print:hidden">
           <div className="flex items-center gap-2">
             <BookOpen className="size-4 text-pine-deep" />
             <h2 className="text-sm font-bold text-foreground">
@@ -307,17 +330,19 @@ export function DisciplineHandbookView() {
         </div>
       </div>
 
-      <DisciplineViolationTypesModal
-        isOpen={isManageOpen}
-        violationTypes={violationTypes}
-        onClose={() => {
-          setIsManageOpen(false);
-        }}
-        onChanged={() => {
-          void loadTypes(setViolationTypes);
-        }}
-        onNotify={showToast}
-      />
+      {!readOnly && (
+        <DisciplineViolationTypesModal
+          isOpen={isManageOpen}
+          violationTypes={violationTypes}
+          onClose={() => {
+            setIsManageOpen(false);
+          }}
+          onChanged={() => {
+            void loadTypes(setViolationTypes, setLoadError);
+          }}
+          onNotify={showToast}
+        />
+      )}
     </div>
   );
 }

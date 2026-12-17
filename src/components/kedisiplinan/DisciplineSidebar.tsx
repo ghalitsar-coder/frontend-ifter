@@ -1,5 +1,6 @@
 import { AlertOctagon, Calendar, Download, Eye, Headphones, Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { downloadHandbookPdf } from '@/components/kedisiplinan/disciplinePdf';
 import type { ViolationTypeRecord, WatchlistStudentRecord } from '@/services/disciplineApi';
 import type { DisciplineWatchStudent } from '@/types/discipline';
 
@@ -120,40 +121,7 @@ async function handleHandbookDownload(
   violationTypes?: ViolationTypeRecord[],
 ) {
   e.preventDefault();
-  const [{ jsPDF }, autoTableModule] = await Promise.all([
-    import('jspdf'),
-    import('jspdf-autotable'),
-  ]);
-  const doc = new jsPDF({ format: 'a4', orientation: 'portrait', unit: 'mm' });
-  doc.setFontSize(14);
-  doc.setTextColor(23, 63, 54);
-  doc.text('Buku Pedoman Tata Tertib & Sanksi', 14, 18);
-  doc.setFontSize(10);
-  doc.setTextColor(71, 85, 105);
-  doc.text('SD Islam Bakti Asih • Kesiswaan & Bimbingan Konseling', 14, 24);
-  doc.text(
-    'Ambang Batas: Panggilan Ortu >=30 poin | SP1 >=50 poin | SP2 >=75 poin | SP3 >=100 poin',
-    14,
-    31,
-  );
-
-  const activeRules = (violationTypes ?? []).filter((item) => item.is_active);
-  if (activeRules.length > 0) {
-    autoTableModule.default(doc, {
-      startY: 37,
-      head: [['Kode', 'Kategori', 'Jenis Pelanggaran', 'Poin']],
-      body: activeRules.map((item) => [
-        item.kode,
-        item.kategori.toUpperCase(),
-        item.nama,
-        `+${item.poin_default}`,
-      ]),
-      styles: { fontSize: 9 },
-      headStyles: { fillColor: [23, 63, 54] },
-    });
-  }
-
-  doc.save('Buku_Pedoman_Disiplin_SD_Bakti_Asih.pdf');
+  await downloadHandbookPdf(violationTypes);
 }
 
 function mapWatchlist(records?: WatchlistStudentRecord[]): DisciplineWatchStudent[] {
@@ -190,6 +158,7 @@ function mapWatchlist(records?: WatchlistStudentRecord[]): DisciplineWatchStuden
  * @returns Rendered discipline sidebar.
  */
 export function DisciplineSidebar(props: {
+  layout?: 'stack' | 'grid';
   onReviewHistory: (studentName: string) => void;
   onScheduleBk: (studentName: string) => void;
   onSendParentCall: (studentName: string) => void;
@@ -198,11 +167,16 @@ export function DisciplineSidebar(props: {
 }) {
   const t = useTranslations('DisciplinePage');
   const displayList = mapWatchlist(props.watchlist);
+  const isGrid = props.layout === 'grid';
 
   return (
-    <aside className="space-y-5">
+    <aside className={isGrid ? 'grid grid-cols-1 gap-5 lg:grid-cols-3' : 'space-y-5'}>
       {/* Card 1: High Risk Watchlist */}
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
+      <div
+        className={`space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs ${
+          isGrid ? 'lg:col-span-2' : ''
+        }`}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertOctagon className="size-4.5 text-amber-dark" />
@@ -217,7 +191,7 @@ export function DisciplineSidebar(props: {
           {t('watchlist_description')}
         </p>
 
-        <div className="space-y-3">
+        <div className={isGrid ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'space-y-3'}>
           {displayList.map((student) => (
             <div
               key={student.id}
@@ -255,8 +229,9 @@ export function DisciplineSidebar(props: {
         </div>
       </div>
 
-      {/* Card 2: Alur Penanganan BK */}
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-xs">
+      <div className="space-y-5">
+        {/* Card 2: Alur Penanganan BK */}
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-xs">
         <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-pine-deep uppercase">
           <Headphones className="size-4" />
           <span>{t('counseling_flow_title')}</span>
@@ -305,6 +280,7 @@ export function DisciplineSidebar(props: {
         <p className="text-xs leading-relaxed font-medium text-emerald-100">
           {t('sync_banner_desc')}
         </p>
+      </div>
       </div>
     </aside>
   );

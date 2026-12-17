@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canManageDiscipline,
   canManageRecaps,
   dashboardHrefForRoles,
   decodeBackendToken,
@@ -90,12 +91,23 @@ describe(isAllowedPage, () => {
     },
   );
 
-  it.each(['guru', 'admin', 'school_admin', 'kepsek', 'tu'])(
+  it.each(['guru', 'admin', 'school_admin', 'tu'])(
     'denies %s access to kedisiplinan',
     (role) => {
       expect(isAllowedPage([role], 'kedisiplinan')).toBeFalsy();
     },
   );
+
+  it.each(['kepala_sekolah', 'kepsek'])('allows %s read-only access to kedisiplinan', (role) => {
+    expect(isAllowedPage([role], 'kedisiplinan')).toBeTruthy();
+    expect(canManageDiscipline([role])).toBeFalsy();
+  });
+
+  it('permits only kesiswaan to manage discipline records', () => {
+    expect(canManageDiscipline(['kesiswaan'])).toBeTruthy();
+    expect(canManageDiscipline(['kepala_sekolah'])).toBeFalsy();
+    expect(canManageDiscipline(['guru'])).toBeFalsy();
+  });
 
   it('matches the backend administrator role exactly', () => {
     expect(isAllowedPage(['admin'], 'master-data')).toBeTruthy();

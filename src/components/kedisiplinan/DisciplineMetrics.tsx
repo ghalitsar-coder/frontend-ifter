@@ -10,16 +10,24 @@ import { schoolMonthYear } from '@/utils/schoolDate';
  */
 export function DisciplineMetrics(props: {
   accumulatedPoints?: number;
+  counselorFollowupCount?: number;
+  inReviewCount?: number;
+  monthTrendDelta?: number;
   needActionCount?: number;
   resolvedCount?: number;
   totalIncidents?: number;
 }) {
   const t = useTranslations('DisciplinePage');
 
-  const total = props.totalIncidents ?? 42;
-  const points = props.accumulatedPoints ?? 186;
-  const needAction = props.needActionCount ?? 7;
-  const resolved = props.resolvedCount ?? 35;
+  const total = props.totalIncidents ?? 0;
+  const points = props.accumulatedPoints ?? 0;
+  const needAction = props.needActionCount ?? 0;
+  const resolved = props.resolvedCount ?? 0;
+  const inReview = props.inReviewCount ?? 0;
+  const counselorFollowup = props.counselorFollowupCount ?? 0;
+  const delta = props.monthTrendDelta ?? 0;
+  const deltaLabel = delta >= 0 ? `+${delta}` : `${delta}`;
+  const completionRate = total > 0 ? ((resolved / total) * 100).toFixed(1) : '0.0';
 
   return (
     <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -43,9 +51,9 @@ export function DisciplineMetrics(props: {
         </div>
 
         <div className="mt-4 flex items-center justify-between border-t border-border/80 pt-3 text-xs">
-          <span className="inline-flex items-center font-semibold text-red-600">
+          <span className="inline-flex items-center font-semibold text-pine-deep">
             <TrendingUp className="mr-0.5 size-3.5" />
-            {t('metric_total_trend')}
+            {t('metric_total_trend', { delta: deltaLabel })}
           </span>
           <span className="text-muted-foreground">
             {t('metric_total_period', { period: schoolMonthYear() })}
@@ -100,9 +108,11 @@ export function DisciplineMetrics(props: {
         </div>
 
         <div className="mt-4 flex items-center justify-between border-t border-border/80 pt-3 text-xs">
-          <span className="font-medium text-foreground">{t('metric_followup_review')}</span>
+          <span className="font-medium text-foreground">
+            {t('metric_followup_review', { count: inReview })}
+          </span>
           <span className="inline-flex items-center font-bold text-pine-deep">
-            {t('metric_followup_counselor')}
+            {t('metric_followup_counselor', { count: counselorFollowup })}
           </span>
         </div>
       </div>
@@ -129,7 +139,7 @@ export function DisciplineMetrics(props: {
         <div className="mt-4 flex items-center justify-between border-t border-border/80 pt-3 text-xs">
           <span className="inline-flex items-center font-semibold text-pine-deep">
             <CheckCircle2 className="mr-1 size-3.5" />
-            {t('metric_resolved_rate')}
+            {t('metric_resolved_rate', { rate: completionRate })}
           </span>
           <span className="text-muted-foreground">{t('metric_resolved_status')}</span>
         </div>

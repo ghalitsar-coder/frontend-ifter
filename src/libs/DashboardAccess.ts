@@ -7,7 +7,7 @@ const RECAP_MANAGERS = ['admin', 'tu'];
 // The Go backend enforces the same permissions on data reads and writes.
 const RESTRICTED_PAGES = new Map<string, readonly string[]>([
   ['absen', ['admin', 'guru', 'kesiswaan']],
-  ['kedisiplinan', ['kesiswaan']],
+  ['kedisiplinan', ['kesiswaan', 'kepala_sekolah', 'kepsek']],
   ['surat', ['guru']],
   ['status-staf', ['tu']],
   ['riwayat-presensi', ['guru']],
@@ -86,6 +86,15 @@ export function isAllowedPage(roles: string[], page: string): boolean {
  */
 export function canManageRecaps(roles: string[]): boolean {
   return roles.some((role) => RECAP_MANAGERS.includes(role));
+}
+
+/**
+ * Determine whether the account can create, edit, or delete student discipline records.
+ * @param roles - Roles from the backend session.
+ * @returns True for an account with the kesiswaan role.
+ */
+export function canManageDiscipline(roles: string[]): boolean {
+  return roles.includes('kesiswaan');
 }
 
 /**

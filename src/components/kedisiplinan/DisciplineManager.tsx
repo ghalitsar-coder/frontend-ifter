@@ -5,15 +5,20 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DisciplineClassInspectionModal } from '@/components/kedisiplinan/DisciplineClassInspectionModal';
+import { exportDisciplineIncidentsExcel } from '@/components/kedisiplinan/disciplineExcel';
 import { DisciplineFilterBar } from '@/components/kedisiplinan/DisciplineFilterBar';
 import { DisciplineHeader } from '@/components/kedisiplinan/DisciplineHeader';
 import { DisciplineIncidentTable } from '@/components/kedisiplinan/DisciplineIncidentTable';
 import { DisciplineMetrics } from '@/components/kedisiplinan/DisciplineMetrics';
+import { DisciplineReadOnlyBanner } from '@/components/kedisiplinan/DisciplineReadOnlyBanner';
 import { DisciplineRecordModal } from '@/components/kedisiplinan/DisciplineRecordModal';
 import { DisciplineRuleCatalog } from '@/components/kedisiplinan/DisciplineRuleCatalog';
 import { DisciplineSidebar } from '@/components/kedisiplinan/DisciplineSidebar';
+import { DisciplineStudentHistoryModal } from '@/components/kedisiplinan/DisciplineStudentHistoryModal';
+import type { StudentProfileTarget } from '@/components/kedisiplinan/DisciplineStudentHistoryModal';
 import { DisciplineViolationTypesModal } from '@/components/kedisiplinan/DisciplineViolationTypesModal';
 import { filterDisciplineIncidents } from '@/data/mockDiscipline';
+import { schoolDate } from '@/utils/schoolDate';
 import {
   deleteViolationRecord,
   DisciplineApiError,
@@ -149,7 +154,7 @@ async function refreshData<T>(request: Promise<T>, update: (data: T) => void) {
  *
  * @returns Rendered discipline management workspace.
  */
-export function DisciplineManager() {
+export function DisciplineManager({ readOnly = false }: { readOnly?: boolean } = {}) {
   const t = useTranslations('DisciplinePage');
   const router = useRouter();
 
@@ -165,7 +170,7 @@ export function DisciplineManager() {
     selectedClass: '',
     selectedCategory: '',
     selectedStatus: '',
-    selectedPeriod: 'bulan',
+    selectedPeriod: 'semester',
     quickTab: 'all',
   });
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
@@ -173,6 +178,7 @@ export function DisciplineManager() {
   const [isInspectionModalOpen, setIsInspectionModalOpen] = useState(false);
   const [isTypesModalOpen, setIsTypesModalOpen] = useState(false);
   const [detailIncident, setDetailIncident] = useState<DisciplineIncident | null>(null);
+  const [profileTarget, setProfileTarget] = useState<StudentProfileTarget | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   const showToast = (text: string, error = false) => {
@@ -203,8 +209,19 @@ export function DisciplineManager() {
     loadData();
   }, []);
 
+  const today = schoolDate();
+  const [curYear = 2026, curMonth = 1] = today.split('-').map(Number);
+  const curMonthPrefix = today.slice(0, 7);
+  const prevMonthDate = new Date(Date.UTC(curYear, curMonth - 2, 1));
+  const prevMonthPrefix = prevMonthDate.toISOString().slice(0, 7);
+
   const incidents = mapRecordsToIncidents(records);
-  const filtered = filterDisciplineIncidents(incidents, filter);
+  const filtered = filterDisciplineIncidents(incidents, filter, today);
+
+  const curMonthCount = incidents.filter((i) => i.date.startsWith(curMonthPrefix)).length;
+  const prevMonthCount = incidents.filter((i) => i.date.startsWith(prevMonthPrefix)).length;
+  const inReviewCount = incidents.filter((i) => i.status === 'tinjau' || i.status === 'baru').length;
+  const counselorFollowupCount = incidents.filter((i) => i.status === 'tindak').length;
 
   const counts = {
     all: incidents.length,
@@ -276,22 +293,16 @@ export function DisciplineManager() {
     }
   };
 
-  const handleExportExcel = () => {
-    const headers = 'ID,Tanggal,Waktu,Nama,NIS,Kelas,Kode,Pelanggaran,Poin,Deskripsi,Status\n';
-    const rows = incidents
-      .map(
-        (i) =>
-          `"${i.id}","${i.date}","${i.time}","${i.studentName}","${i.studentNis}","${i.studentClass}","${i.violationCode}","${i.violationName}",${i.points},"${i.description}","${i.status}"`,
-      )
-      .join('\n');
-    const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Rekap_Kedisiplinan_SD_Islam_Bakti_Asih_${Date.now()}.csv`);
-    document.body.append(link);
-    link.click();
-    link.remove();
+  const handleExportExcel = async () => {
+    const scopeParts = [
+      filter.selectedClass ? `Kelas ${filter.selectedClass}` : 'Semua Kelas',
+      filter.selectedCategory ? `Kategori ${filter.selectedCategory}` : 'Semua Kategori',
+      filter.selectedPeriod === 'month' ? 'Bulan Ini' : 'Semester Aktif',
+    ];
+    await exportDisciplineIncidentsExcel(filtered, {
+      exportDate: today,
+      filterLabel: scopeParts.join(' • '),
+    });
 
     showToast(t('toast_exported'));
   };
@@ -310,18 +321,29 @@ export function DisciplineManager() {
       )}
 
       <DisciplineHeader
+        readOnly={readOnly}
         onOpenRecordModal={() => {
-          setEditingIncident(null);
-          setIsRecordModalOpen(true);
+          if (!readOnly) {
+            setEditingIncident(null);
+            setIsRecordModalOpen(true);
+          }
         }}
         onOpenClassInspection={() => {
-          setIsInspectionModalOpen(true);
+          if (!readOnly) {
+            setIsInspectionModalOpen(true);
+          }
         }}
-        onExportExcel={handleExportExcel}
+        onExportExcel={() => {
+          void handleExportExcel();
+        }}
         onOpenCategoryRules={() => {
-          setIsTypesModalOpen(true);
+          if (!readOnly) {
+            setIsTypesModalOpen(true);
+          }
         }}
       />
+
+      {readOnly && <DisciplineReadOnlyBanner />}
 
       {incidentsUnavailable && (
         <p role="alert" className="rounded-xl bg-error-container p-3 text-sm text-error">
@@ -334,12 +356,15 @@ export function DisciplineManager() {
         accumulatedPoints={totalPoints}
         needActionCount={counts.needAction}
         resolvedCount={counts.resolved}
+        inReviewCount={inReviewCount}
+        counselorFollowupCount={counselorFollowupCount}
+        monthTrendDelta={curMonthCount - prevMonthCount}
       />
 
       <DisciplineRuleCatalog violationTypes={violationTypes} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-        <div className="space-y-4 lg:col-span-3">
+      <div className="space-y-6">
+        <div className="min-w-0 space-y-4">
           <DisciplineFilterBar
             classes={classes}
             filter={filter}
@@ -348,7 +373,18 @@ export function DisciplineManager() {
           />
 
           <DisciplineIncidentTable
+            readOnly={readOnly}
             incidents={filtered}
+            onViewStudent={(incident) => {
+              setProfileTarget({
+                studentId: incident.studentId,
+                studentName: incident.studentName,
+                studentNis: incident.studentNis,
+                studentClass: incident.studentClass,
+                totalPoints: incident.studentTotalPoints,
+                pointStatus: incident.studentPointStatus,
+              });
+            }}
             onViewDetail={(incident) => {
               setDetailIncident(incident);
             }}
@@ -362,62 +398,72 @@ export function DisciplineManager() {
           />
         </div>
 
-        <div className="lg:col-span-1">
-          <DisciplineSidebar
-            violationTypes={violationTypes}
-            watchlist={watchlist}
-            onSendParentCall={() => {
-              router.push('/dashboard/kedisiplinan/panggilan');
-            }}
-            onScheduleBk={() => {
-              router.push('/dashboard/kedisiplinan/bimbingan');
-            }}
-            onReviewHistory={() => {
-              router.push('/dashboard/kedisiplinan/waspada');
-            }}
-          />
-        </div>
+        <DisciplineSidebar
+          layout="grid"
+          violationTypes={violationTypes}
+          watchlist={watchlist}
+          onSendParentCall={() => {
+            router.push('/dashboard/kedisiplinan/panggilan');
+          }}
+          onScheduleBk={() => {
+            router.push('/dashboard/kedisiplinan/bimbingan');
+          }}
+          onReviewHistory={() => {
+            router.push('/dashboard/kedisiplinan/waspada');
+          }}
+        />
       </div>
 
-      {/* Record / Edit Violation Modal */}
-      <DisciplineRecordModal
-        isOpen={isRecordModalOpen}
-        isSubmitting={savingIncident}
-        editingIncident={editingIncident}
-        classes={classes}
-        students={students}
-        violationTypes={violationTypes}
-        onClose={() => {
-          setIsRecordModalOpen(false);
-          setEditingIncident(null);
-        }}
-        onSubmit={(data) => {
-          void handleSaveIncident(data);
-        }}
-      />
+      {!readOnly && (
+        <>
+          {/* Record / Edit Violation Modal */}
+          <DisciplineRecordModal
+            isOpen={isRecordModalOpen}
+            isSubmitting={savingIncident}
+            editingIncident={editingIncident}
+            classes={classes}
+            students={students}
+            violationTypes={violationTypes}
+            onClose={() => {
+              setIsRecordModalOpen(false);
+              setEditingIncident(null);
+            }}
+            onSubmit={(data) => {
+              void handleSaveIncident(data);
+            }}
+          />
 
-      {/* Violation Types & Codes CRUD Modal */}
-      <DisciplineViolationTypesModal
-        isOpen={isTypesModalOpen}
-        violationTypes={violationTypes}
-        onClose={() => {
-          setIsTypesModalOpen(false);
-        }}
-        onChanged={loadData}
-        onNotify={showToast}
-      />
+          {/* Violation Types & Codes CRUD Modal */}
+          <DisciplineViolationTypesModal
+            isOpen={isTypesModalOpen}
+            violationTypes={violationTypes}
+            onClose={() => {
+              setIsTypesModalOpen(false);
+            }}
+            onChanged={loadData}
+            onNotify={showToast}
+          />
 
-      {/* Class Daily Inspection Checklist Modal */}
-      <DisciplineClassInspectionModal
-        isOpen={isInspectionModalOpen}
-        classes={classes}
-        violationTypes={violationTypes}
+          {/* Class Daily Inspection Checklist Modal */}
+          <DisciplineClassInspectionModal
+            isOpen={isInspectionModalOpen}
+            classes={classes}
+            violationTypes={violationTypes}
+            onClose={() => {
+              setIsInspectionModalOpen(false);
+            }}
+            onSaved={() => {
+              showToast(t('toast_inspection_saved'));
+              loadData();
+            }}
+          />
+        </>
+      )}
+
+      <DisciplineStudentHistoryModal
+        student={profileTarget}
         onClose={() => {
-          setIsInspectionModalOpen(false);
-        }}
-        onSaved={() => {
-          showToast(t('toast_inspection_saved'));
-          loadData();
+          setProfileTarget(null);
         }}
       />
 

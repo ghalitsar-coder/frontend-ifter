@@ -1,6 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { readBackendToken } from '@/libs/BackendSession';
-import { dashboardHrefForRoles, decodeBackendToken } from '@/libs/DashboardAccess';
+import { dashboardHrefForRoles, decodeBackendToken, isAllowedPage } from '@/libs/DashboardAccess';
 import { redirect } from '@/libs/I18nNavigation';
 
 type DisciplineLayoutProps = {
@@ -24,7 +24,7 @@ export default async function DisciplineLayout(props: DisciplineLayoutProps) {
 
   if (session === null || session.expired) {
     redirect({ href: '/sign-in', locale });
-  } else if (!session.roles.includes('kesiswaan')) {
+  } else if (!isAllowedPage(session.roles, 'kedisiplinan')) {
     redirect({ href: dashboardHrefForRoles(session.roles), locale });
   }
 

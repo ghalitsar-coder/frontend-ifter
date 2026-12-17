@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import type { DisciplineIncident, IncidentStatus } from '@/types/discipline';
 
 /**
@@ -122,8 +123,17 @@ export function DisciplineIncidentTable(props: {
   onDeleteIncident: (incident: DisciplineIncident) => void;
   onEditIncident: (incident: DisciplineIncident) => void;
   onViewDetail: (incident: DisciplineIncident) => void;
+  onViewStudent?: (incident: DisciplineIncident) => void;
+  readOnly?: boolean;
 }) {
   const t = useTranslations('DisciplinePage');
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(props.incidents.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const visibleIncidents = props.incidents.slice(startIndex, startIndex + pageSize);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
@@ -131,35 +141,35 @@ export function DisciplineIncidentTable(props: {
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-border bg-surface-container-low text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-              <th scope="col" className="px-4 py-3.5">
+              <th scope="col" className="px-3 py-3">
                 {t('table_col_datetime')}
               </th>
-              <th scope="col" className="px-4 py-3.5">
+              <th scope="col" className="px-3 py-3">
                 {t('table_col_student')}
               </th>
-              <th scope="col" className="px-4 py-3.5">
+              <th scope="col" className="px-3 py-3">
                 {t('table_col_category')}
               </th>
-              <th scope="col" className="min-w-[220px] px-4 py-3.5">
+              <th scope="col" className="min-w-[170px] px-3 py-3">
                 {t('table_col_description')}
               </th>
-              <th scope="col" className="px-4 py-3.5">
+              <th scope="col" className="hidden px-3 py-3 2xl:table-cell">
                 {t('table_col_recorder')}
               </th>
-              <th scope="col" className="px-4 py-3.5">
+              <th scope="col" className="px-3 py-3">
                 {t('table_col_total_points')}
               </th>
-              <th scope="col" className="px-4 py-3.5">
+              <th scope="col" className="px-3 py-3">
                 {t('table_col_status')}
               </th>
-              <th scope="col" className="px-4 py-3.5 text-center">
+              <th scope="col" className="px-3 py-3 text-center">
                 {t('table_col_actions')}
               </th>
             </tr>
           </thead>
 
           <tbody className="divide-y divide-border text-foreground">
-            {props.incidents.length === 0 ? (
+            {visibleIncidents.length === 0 ? (
               <tr>
                 <td
                   colSpan={8}
@@ -176,7 +186,7 @@ export function DisciplineIncidentTable(props: {
                 </td>
               </tr>
             ) : (
-              props.incidents.map((incident) => {
+              visibleIncidents.map((incident) => {
                 const barColor = getBarColor(incident.studentTotalPoints);
 
                 return (
@@ -185,7 +195,7 @@ export function DisciplineIncidentTable(props: {
                     className="transition-colors hover:bg-surface-container-low/60"
                   >
                     {/* Waktu */}
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <div className="font-semibold text-foreground">{incident.date}</div>
                       <div className="flex items-center text-[11px] text-muted-foreground">
                         <Clock className="mr-1 size-3 text-pine-deep" />
@@ -194,24 +204,33 @@ export function DisciplineIncidentTable(props: {
                     </td>
 
                     {/* Siswa */}
-                    <td aria-label={incident.studentName} className="px-4 py-3.5 whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
+                    <td aria-label={incident.studentName} className="px-3 py-3 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          props.onViewStudent?.(incident);
+                        }}
+                        title="Lihat profil & riwayat lengkap siswa"
+                        className="flex items-center gap-2 text-left transition-opacity hover:opacity-80"
+                      >
                         <div
                           className={`flex size-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${incident.studentAvatarBg}`}
                         >
                           {incident.studentInitials}
                         </div>
                         <div>
-                          <div className="font-bold text-foreground">{incident.studentName}</div>
+                          <div className="font-bold text-foreground underline-offset-2 hover:underline">
+                            {incident.studentName}
+                          </div>
                           <div className="text-[11px] text-muted-foreground">
                             {incident.studentClass} • NIS: {incident.studentNis}
                           </div>
                         </div>
-                      </div>
+                      </button>
                     </td>
 
                     {/* Kategori Pelanggaran */}
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-3 py-3">
                       <CategoryBadge
                         violationCode={incident.violationCode}
                         categoryLabel={`${incident.violationName} (+${incident.points})`}
@@ -220,17 +239,14 @@ export function DisciplineIncidentTable(props: {
                     </td>
 
                     {/* Deskripsi & Lokasi */}
-                    <td className="max-w-[260px] px-4 py-3.5">
+                    <td className="max-w-[210px] px-3 py-3">
                       <p className="line-clamp-2 leading-relaxed text-foreground">
                         {incident.description}
-                      </p>
-                      <p className="mt-0.5 flex items-center text-[11px] text-muted-foreground">
-                        <span className="truncate">Lokasi: {incident.location}</span>
                       </p>
                     </td>
 
                     {/* Pencatat */}
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="hidden px-3 py-3 whitespace-nowrap 2xl:table-cell">
                       <div className="font-medium text-foreground">{incident.recorderName}</div>
                       <div className="text-[11px] text-muted-foreground">
                         {incident.recorderRole}
@@ -240,10 +256,10 @@ export function DisciplineIncidentTable(props: {
                     {/* Akumulasi Poin */}
                     <td
                       aria-label={`${incident.studentTotalPoints} Poin`}
-                      className="px-4 py-3.5 whitespace-nowrap"
+                      className="px-3 py-3 whitespace-nowrap"
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
+                      <div className="min-w-[88px] space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="font-extrabold text-foreground">
                             {incident.studentTotalPoints} Poin
                           </span>
@@ -267,12 +283,12 @@ export function DisciplineIncidentTable(props: {
                     </td>
 
                     {/* Status */}
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <StatusBadge status={incident.status} />
                     </td>
 
                     {/* Aksi */}
-                    <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                    <td className="px-3 py-3 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center gap-1">
                         <button
                           type="button"
@@ -286,29 +302,33 @@ export function DisciplineIncidentTable(props: {
                           <Eye className="size-4" />
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            props.onEditIncident(incident);
-                          }}
-                          className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:p-1.5"
-                          title="Edit Rekam Data"
-                          aria-label="Edit Rekam Data"
-                        >
-                          <Pencil className="size-4" />
-                        </button>
+                        {!props.readOnly && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                props.onEditIncident(incident);
+                              }}
+                              className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:p-1.5"
+                              title="Edit Rekam Data"
+                              aria-label="Edit Rekam Data"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            props.onDeleteIncident(incident);
-                          }}
-                          className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 md:p-1.5"
-                          title="Hapus Catatan Pelanggaran"
-                          aria-label="Hapus Catatan Pelanggaran"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                props.onDeleteIncident(incident);
+                              }}
+                              className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 md:p-1.5"
+                              title="Hapus Catatan Pelanggaran"
+                              aria-label="Hapus Catatan Pelanggaran"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -325,16 +345,21 @@ export function DisciplineIncidentTable(props: {
           <span>{t('rows_per_page')}</span>
           <select
             aria-label={t('rows_per_page')}
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
             className="rounded-lg border border-border bg-card px-2 py-1 text-xs text-foreground focus:ring-1 focus:ring-pine-deep"
           >
-            <option>10</option>
-            <option>25</option>
-            <option>50</option>
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
           </select>
           <span>
             {t('showing_count', {
-              count: props.incidents.length,
-              total: 42,
+              count: visibleIncidents.length,
+              total: props.incidents.length,
             })}
           </span>
         </div>
@@ -342,40 +367,39 @@ export function DisciplineIncidentTable(props: {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            disabled
+            disabled={safePage <= 1}
             aria-label="Previous Page"
-            className="rounded-lg border border-border bg-card p-1 text-muted-foreground opacity-50 shadow-2xs"
+            onClick={() => {
+              setPage(Math.max(1, safePage - 1));
+            }}
+            className="rounded-lg border border-border bg-card p-1 text-muted-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50"
           >
             <ChevronLeft className="size-4" />
           </button>
+          {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
+            <button
+              key={pageNumber}
+              type="button"
+              onClick={() => {
+                setPage(pageNumber);
+              }}
+              className={`rounded-lg px-3 py-1 transition-colors ${
+                pageNumber === safePage
+                  ? 'bg-pine-deep font-bold text-white shadow-2xs'
+                  : 'border border-border bg-card text-foreground hover:bg-muted'
+              }`}
+            >
+              {pageNumber}
+            </button>
+          ))}
           <button
             type="button"
-            className="rounded-lg bg-pine-deep px-3 py-1 font-bold text-white shadow-2xs"
-          >
-            1
-          </button>
-          <button
-            type="button"
-            className="rounded-lg border border-border bg-card px-3 py-1 text-foreground transition-colors hover:bg-muted"
-          >
-            2
-          </button>
-          <button
-            type="button"
-            className="rounded-lg border border-border bg-card px-3 py-1 text-foreground transition-colors hover:bg-muted"
-          >
-            3
-          </button>
-          <button
-            type="button"
-            className="rounded-lg border border-border bg-card px-3 py-1 text-foreground transition-colors hover:bg-muted"
-          >
-            4
-          </button>
-          <button
-            type="button"
+            disabled={safePage >= totalPages}
             aria-label="Next Page"
-            className="rounded-lg border border-border bg-card p-1 text-muted-foreground shadow-2xs transition-colors hover:bg-muted"
+            onClick={() => {
+              setPage(Math.min(totalPages, safePage + 1));
+            }}
+            className="rounded-lg border border-border bg-card p-1 text-muted-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50"
           >
             <ChevronRight className="size-4" />
           </button>

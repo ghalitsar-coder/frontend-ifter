@@ -333,6 +333,11 @@ body:has(.attendly-landing) .demo-badge {
   display: none;
 }
 
+@page {
+  size: A4;
+  margin: 0;
+}
+
 @media print {
   nextjs-portal,
   .demo-badge {
@@ -340,6 +345,7 @@ body:has(.attendly-landing) .demo-badge {
   }
 
   body {
+    padding: 12mm !important;
     background: #ffffff !important;
   }
 }

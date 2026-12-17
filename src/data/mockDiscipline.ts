@@ -196,18 +196,42 @@ export const mockDisciplineIncidents: DisciplineIncident[] = [
   },
 ];
 
+function shiftCalendarDays(isoDate: string, deltaDays: number): string {
+  const [year = 2026, month = 1, day = 1] = isoDate.split('-').map(Number);
+  const utc = new Date(Date.UTC(year, month - 1, day + deltaDays));
+  return utc.toISOString().slice(0, 10);
+}
+
 /**
- * Filter incident list based on search query, class, category, status, and quick tab.
+ * Filter incident list based on search query, class, category, status, period, and quick tab.
  *
  * @param incidents - List of incidents to filter.
  * @param filter - Active filter state.
+ * @param referenceDate - Optional YYYY-MM-DD anchor date for period filtering.
  * @returns Filtered incidents array.
  */
 export function filterDisciplineIncidents(
   incidents: DisciplineIncident[],
   filter: DisciplineFilterState,
+  referenceDate?: string,
 ): DisciplineIncident[] {
+  const weekStart = referenceDate ? shiftCalendarDays(referenceDate, -6) : undefined;
+  const monthPrefix = referenceDate?.slice(0, 7);
+
   return incidents.filter((item) => {
+    if (referenceDate) {
+      if (filter.selectedPeriod === 'bulan' && monthPrefix && !item.date.startsWith(monthPrefix)) {
+        return false;
+      }
+      if (
+        filter.selectedPeriod === '7hari' &&
+        weekStart &&
+        (item.date < weekStart || item.date > referenceDate)
+      ) {
+        return false;
+      }
+    }
+
     if (filter.quickTab === 'need_action' && item.status === 'selesai') {
       return false;
     }

@@ -82,5 +82,22 @@ describe('mockDiscipline', () => {
       expect(result.every((item) => item.studentTotalPoints >= 30)).toBeTruthy();
       expect(result).toHaveLength(1);
     });
+
+    it('filters incidents by calendar month and 7-day window when referenceDate is provided', () => {
+      const monthOnly = filterDisciplineIncidents(
+        mockDisciplineIncidents,
+        { ...baseFilter, selectedPeriod: 'bulan' },
+        '2026-11-27',
+      );
+      expect(monthOnly).toHaveLength(4);
+
+      const recentWeek = filterDisciplineIncidents(
+        mockDisciplineIncidents,
+        { ...baseFilter, selectedPeriod: '7hari' },
+        '2026-11-27',
+      );
+      expect(recentWeek.every((item) => item.date >= '2026-11-21')).toBeTruthy();
+      expect(recentWeek).toHaveLength(3);
+    });
   });
 });
