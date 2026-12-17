@@ -29,12 +29,12 @@ async function setActor(page: Page, baseURL: string, actor: Actor) {
     ]);
 }
 
-test('retains a TU submission through a lost response and shows the wali decision after reload', async ({
+test('records the homeroom upload as approved and preserves decisions on older letters', async ({
   page,
   baseURL,
 }) => {
   const origin = baseURL ?? 'http://localhost:3008';
-  let actor: Actor = { role: 'tu', schoolId: school, userId: 42 };
+  let actor: Actor = { role: 'guru', schoolId: school, userId: 43 };
   const submissions: Submission[] = [];
   const decisions: Decision[] = [];
   const letter = {
@@ -45,9 +45,10 @@ test('retains a TU submission through a lost response and shows the wali decisio
     starts_on: '2026-11-09',
     ends_on: '2026-11-10',
     note: 'Pemulihan',
-    status: 'pending',
+    status: 'approved',
     decision_reason: null as string | null,
   };
+  const olderLetter = { ...letter, id: 24, status: 'pending' };
   await page.route('**/api/auth/session', async (route) => {
     await route.fulfill({ json: { authenticated: true } });
   });
@@ -55,10 +56,10 @@ test('retains a TU submission through a lost response and shows the wali decisio
     const request = route.request();
     const url = new URL(request.url());
     const method = request.method();
-    const canSee = actor.schoolId === school && (actor.role === 'tu' || actor.userId === 43);
+    const canSee = actor.schoolId === school && actor.role === 'guru' && actor.userId === 43;
 
     if (url.pathname.endsWith('/students')) {
-      await route.fulfill({ json: { data: [student] } });
+      await route.fulfill({ json: { data: canSee ? [student] : [] } });
     } else if (url.pathname === routePrefix && method === 'POST') {
       const submission: Submission = request.postDataJSON();
       submissions.push(submission);
@@ -68,14 +69,15 @@ test('retains a TU submission through a lost response and shows the wali decisio
           : { json: { data: letter } },
       );
     } else if (url.pathname.endsWith('/decision')) {
+      expect(url.pathname).toBe(`${routePrefix}/${olderLetter.id}/decision`);
       const decision: Decision = request.postDataJSON();
       decisions.push(decision);
       if (decisions.length === 1) {
         await route.fulfill({ status: 503, json: { error: { code: 'unreachable' } } });
       } else {
-        letter.status = decision.status;
-        letter.decision_reason = decision.reason;
-        await route.fulfill({ json: { data: letter } });
+        olderLetter.status = decision.status;
+        olderLetter.decision_reason = decision.reason;
+        await route.fulfill({ json: { data: olderLetter } });
       }
     } else if (url.pathname.endsWith('/document')) {
       await route.fulfill({
@@ -84,17 +86,17 @@ test('retains a TU submission through a lost response and shows the wali decisio
         },
       });
     } else {
-      const items =
-        canSee && submissions.length > 0 && url.searchParams.get('status') === letter.status
-          ? [letter]
-          : [];
+      const records = submissions.length ? [letter, olderLetter] : [olderLetter];
+      const items = records.filter(
+        (row) => canSee && row.status === url.searchParams.get('status'),
+      );
       await route.fulfill({ json: { data: { items, next_before_id: null } } });
     }
   });
 
   await setActor(page, origin, actor);
   await page.goto('/dashboard/surat');
-  await expect(page.getByRole('link', { name: 'Legalisir Surat Sakit' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Surat izin dan sakit' })).toBeVisible();
   await page
     .getByRole('combobox', { name: 'Siswa', exact: true })
     .selectOption(String(student.student_id));
@@ -105,14 +107,14 @@ test('retains a TU submission through a lost response and shows the wali decisio
   await page
     .getByLabel(/Lampiran/u)
     .setInputFiles({ name: filename, mimeType: 'application/pdf', buffer: document });
-  const submit = page.getByRole('button', { name: 'Ajukan ke wali kelas' });
+  const submit = page.getByRole('button', { name: 'Unggah dan setujui surat' });
   await submit.click();
   const form = page.locator('form');
   await expect(form.getByRole('alert')).toBeVisible();
-  await expect(form.getByText('Surat tersimpan.')).toHaveCount(0);
+  await expect(form.getByText('Surat tersimpan dengan status disetujui.')).toHaveCount(0);
   await expect(page.getByLabel('Keterangan', { exact: true })).toHaveValue('Pemulihan');
   await submit.click();
-  await expect(form.getByText('Surat tersimpan.')).toBeVisible();
+  await expect(form.getByText('Surat tersimpan dengan status disetujui.')).toBeVisible();
   expect(submissions).toHaveLength(2);
   expect(submissions[1]).toEqual(submissions[0]);
   expect(submissions[0]).toMatchObject({
@@ -122,7 +124,7 @@ test('retains a TU submission through a lost response and shows the wali decisio
   });
   await page.reload();
   await expect(page.getByText('Siswa Surat - 2A', { exact: true })).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Setujui' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Setujui', exact: true })).toHaveCount(0);
 
   const checkRestrictedReview = async (scopedActor: Actor) => {
     actor = scopedActor;
@@ -130,6 +132,7 @@ test('retains a TU submission through a lost response and shows the wali decisio
     await page.reload();
     await expect(page.getByText('Belum ada surat dengan status ini.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Unduh lampiran' })).toHaveCount(0);
+    await expect(submit).toBeDisabled();
   };
   await checkRestrictedReview({ role: 'guru', schoolId: school, userId: 52 });
   await checkRestrictedReview({ role: 'guru', schoolId: school + 1, userId: 43 });
@@ -137,8 +140,8 @@ test('retains a TU submission through a lost response and shows the wali decisio
   actor = { role: 'guru', schoolId: school, userId: 43 };
   await setActor(page, origin, actor);
   await page.reload();
-  await expect(page.getByRole('link', { name: 'Persetujuan Surat Siswa' })).toBeVisible();
-  await expect(submit).toHaveCount(0);
+  await expect(page.getByLabel('Status surat')).toHaveValue('approved');
+  await page.getByLabel('Status surat').selectOption('pending');
   const reject = page.getByRole('button', { name: 'Tolak' });
   await expect(reject).toBeDisabled();
   await page.getByLabel('Alasan keputusan').fill(reason);
@@ -162,16 +165,18 @@ test('retains a TU submission through a lost response and shows the wali decisio
   expect(file.suggestedFilename()).toBe(filename);
 });
 
-test('denies the school principal the letters page', async ({ page, baseURL }) => {
-  await setActor(page, baseURL ?? 'http://localhost:3008', {
-    role: 'kepala_sekolah',
-    schoolId: school,
-    userId: 53,
+for (const role of ['tu', 'kepala_sekolah'] as const) {
+  test(`denies ${role} the letters page`, async ({ page, baseURL }) => {
+    await setActor(page, baseURL ?? 'http://localhost:3008', {
+      role,
+      schoolId: school,
+      userId: 53,
+    });
+    await page.route('**/api/auth/session', async (route) => {
+      await route.fulfill({ json: { authenticated: true } });
+    });
+    await page.goto('/dashboard/surat');
+    await expect(page).toHaveURL(/\/dashboard(?:\?role=kepsek)?$/u);
+    await expect(page.getByRole('heading', { name: 'Surat izin dan sakit siswa' })).toHaveCount(0);
   });
-  await page.route('**/api/auth/session', async (route) => {
-    await route.fulfill({ json: { authenticated: true } });
-  });
-  await page.goto('/dashboard/surat');
-  await expect(page).toHaveURL(/\/dashboard(?:\?role=kepsek)?$/u);
-  await expect(page.getByRole('heading', { name: 'Surat izin dan sakit siswa' })).toHaveCount(0);
-});
+}

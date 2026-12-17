@@ -42,8 +42,7 @@ const NavItemRow = (props: {
     nav_master_students: t('nav_master_students'),
     nav_master_staff: t('nav_master_staff'),
     nav_master_subjects: t('nav_master_subjects'),
-    nav_letter_submission: letters('nav_submission'),
-    nav_letter_review: letters('nav_review'),
+    nav_student_letters: letters('nav_title'),
   };
   const label = props.item.labelKey === undefined ? props.item.label : labels[props.item.labelKey];
   const rowClassName = `flex items-center rounded-xl py-2 font-label-md text-label-md transition-colors active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-amber-gold/60 focus-visible:outline-none ${

@@ -102,6 +102,12 @@ describe(isAllowedPage, () => {
     expect(isAllowedPage(['school_admin'], 'master-data')).toBeFalsy();
   });
 
+  it('reserves student letters for accounts with the teacher role', () => {
+    expect(isAllowedPage(['guru'], 'surat')).toBeTruthy();
+    expect(isAllowedPage(['guru', 'tu'], 'surat')).toBeTruthy();
+    expect(isAllowedPage(['tu'], 'surat')).toBeFalsy();
+  });
+
   it('allows QR management only for accounts with the TU role', () => {
     expect(isAllowedPage(['tu'], 'qr')).toBeTruthy();
     expect(isAllowedPage(['admin'], 'qr')).toBeFalsy();

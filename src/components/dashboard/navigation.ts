@@ -20,8 +20,7 @@ export type NavItem = {
     | 'nav_master_data'
     | 'nav_master_students'
     | 'nav_master_staff'
-    | 'nav_letter_submission'
-    | 'nav_letter_review'
+    | 'nav_student_letters'
     | 'nav_master_subjects';
   href?: string;
 
@@ -123,7 +122,12 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
       {
         title: 'Aktivitas Mengajar',
         items: [
-          { icon: 'approval', label: '', labelKey: 'nav_letter_review', href: '/dashboard/surat' },
+          {
+            icon: 'description',
+            label: '',
+            labelKey: 'nav_student_letters',
+            href: '/dashboard/surat',
+          },
           { icon: 'history', label: 'Riwayat Presensi Saya', href: '/dashboard/riwayat-presensi' },
           { icon: 'co_present', label: 'Dashboard Guru', href: '/dashboard?role=guru' },
           {
@@ -209,17 +213,6 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
           { icon: 'summarize', label: 'Rekap Absensi Siswa', href: '/dashboard/rekap' },
           { icon: 'qr_code_2', label: 'Presensi Guru dengan QR', href: '/dashboard/qr' },
           { icon: 'qr_code_scanner', label: 'Scan QR Kehadiran', href: '/dashboard/scan-qr' },
-        ],
-      },
-      {
-        title: 'Dokumen & Arsip Cetak',
-        items: [
-          {
-            icon: 'description',
-            label: '',
-            labelKey: 'nav_letter_submission',
-            href: '/dashboard/surat',
-          },
         ],
       },
     ],

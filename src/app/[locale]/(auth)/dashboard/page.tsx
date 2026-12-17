@@ -26,10 +26,7 @@ export default async function DashboardPage(props: { params: Promise<{ locale: s
               ['Master data sekolah', '/dashboard/master-data'],
               ['Audit log', '/dashboard/audit-log'],
             ]
-          : [
-              ['Rekap absensi siswa', '/dashboard/rekap'],
-              ['Surat izin siswa', '/dashboard/surat'],
-            ];
+          : [['Rekap absensi siswa', '/dashboard/rekap']];
       return (
         <section className="space-y-5">
           <h1 className="text-2xl font-bold">

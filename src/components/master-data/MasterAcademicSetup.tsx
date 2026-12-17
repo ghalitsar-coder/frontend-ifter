@@ -134,7 +134,9 @@ export function MasterClasses(props: { data: MasterData }) {
       <MasterForm
         label={t('save_homeroom')}
         conflictMessage={t('homeroom_conflict')}
-        onSaved={() =>{  setClassId(''); }}
+        onSaved={() => {
+          setClassId('');
+        }}
         blocked={classes.length === 0 ? t('need_class') : undefined}
         action={async (data) =>
           await setHomeroomTeacher(

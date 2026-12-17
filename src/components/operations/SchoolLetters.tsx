@@ -132,17 +132,16 @@ export function SchoolLetters({
   accountId?: string;
 }) {
   const t = useTranslations('SchoolLettersPage');
-  const tu = roles.includes('tu');
   const teacher = roles.includes('guru');
-  const [status, setStatus] = useState('pending');
+  const [status, setStatus] = useState('approved');
   const [before, setBefore] = useState<number[]>([0]);
   const cursor = before.at(-1) ?? 0;
   const client = useQueryClient();
   const form = useRef<HTMLFormElement>(null);
   const key = useRef('');
   const students = useQuery({
-    queryKey: ['letter-students', schoolId],
-    enabled: tu,
+    queryKey: ['letter-students', schoolId, accountId],
+    enabled: teacher,
     queryFn: async () => await operation<Student[]>('letters/students'),
   });
   const list = useQuery({
@@ -151,7 +150,10 @@ export function SchoolLetters({
       await operation<Page>(`letters?status=${status}${cursor ? `&before=${cursor}` : ''}`),
   });
   const refresh = async () => {
-    await client.invalidateQueries({ queryKey: ['letters', schoolId] });
+    await Promise.all([
+      client.invalidateQueries({ queryKey: ['letters', schoolId] }),
+      client.invalidateQueries({ queryKey: ['presensi', 'session'] }),
+    ]);
   };
   const submit = useMutation({
     mutationFn: async (data: FormData) => {
@@ -179,7 +181,7 @@ export function SchoolLetters({
     onSuccess: async () => {
       key.current = '';
       form.current?.reset();
-      setStatus('pending');
+      setStatus('approved');
       setBefore([0]);
       await refresh();
     },
@@ -187,7 +189,7 @@ export function SchoolLetters({
   return (
     <section className="space-y-5 p-6">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
-      {tu && (
+      {teacher && (
         <form
           ref={form}
           className="grid max-w-xl gap-3 rounded-lg border p-4"

@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Env } from '@/libs/Env';
+import { Link } from '@/libs/I18nNavigation';
 import {
   AUTH_QUERY_KEY,
   createSession,
@@ -263,6 +264,7 @@ function attendanceActions(state: {
  * @returns The note form for the selected student.
  */
 function PresensiSessionNote(props: { request: NoteRequest | null; onClose: () => void }) {
+  const t = useTranslations('SchoolLettersPage');
   if (!props.request) {
     return null;
   }
@@ -278,13 +280,13 @@ function PresensiSessionNote(props: { request: NoteRequest | null; onClose: () =
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Surat siswa</AlertDialogTitle>
-          <AlertDialogDescription>
-            TU merekam surat izin atau sakit. Wali kelas memeriksa surat melalui menu Persetujuan
-            Surat Siswa.
-          </AlertDialogDescription>
+          <AlertDialogDescription>{t('attendance_help')}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Tutup</AlertDialogCancel>
+          <Link href="/dashboard/surat" className="rounded-lg bg-pine-deep px-4 py-2 text-white">
+            {t('nav_title')}
+          </Link>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
