@@ -1,4 +1,5 @@
 import type { ClassRecapSummary, StaffRecap, StudentRecap } from '@/types/recap';
+import { neutralizeFormula } from '@/utils/excelCell';
 
 type ReportRows =
   | { mode: 'classes'; rows: ClassRecapSummary[] }
@@ -139,6 +140,23 @@ function triggerDownload(blob: Blob, fileName: string) {
   }, 1000);
 }
 
+/**
+ * Prefix string cells that Excel would read as a formula, keeping numbers untouched.
+ *
+ * @param row - Row of cell values to neutralize.
+ * @returns The row with formula-like strings prefixed.
+ */
+function neutralizeRow(row: readonly CellValue[]): CellValue[] {
+  return row.map((cell) => (typeof cell === 'string' ? neutralizeFormula(cell) : cell));
+}
+
+/**
+ * Build a formatted `.xlsx` recap workbook with title, subtitle, header row,
+ * data rows and summary row, neutralizing formula-like strings.
+ *
+ * @param table - Recap table data and metadata.
+ * @returns The generated workbook as a blob.
+ */
 async function createRecapWorkbook(table: RecapExportTable) {
   const { default: writeXlsxFile } = await import('write-excel-file/universal');
   return await writeXlsxFile(
@@ -152,8 +170,8 @@ async function createRecapWorkbook(table: RecapExportTable) {
         textColor: '#FFFFFF',
         fontWeight: 'bold',
       })),
-      ...table.rows,
-      table.summaryRow,
+      ...table.rows.map(neutralizeRow),
+      neutralizeRow(table.summaryRow),
     ],
     {
       sheet: table.sheetName,

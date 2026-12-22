@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MasterData } from '@/services/masterDataApi';
-import { formats, importRow, isMasterKind, makeWorkbook, readWorkbook } from './masterWorkbook';
+import {
+  formats,
+  importRow,
+  isMasterKind,
+  makeWorkbook,
+  previewImport,
+  readWorkbook,
+} from './masterWorkbook';
 
 const school: MasterData = {
   school: { id: 1, nama: 'Sekolah', jenjang: 'SD' },
@@ -118,5 +125,28 @@ describe('master workbooks', () => {
     await expect(importRow('subjects', row, data)).resolves.toBeTruthy();
     await expect(importRow('subjects', row, data)).resolves.toBeFalsy();
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('previews every row without calling the API', () => {
+    const data = structuredClone(school);
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    vi.stubGlobal('fetch', fetch);
+    const preview = previewImport(
+      'subjects',
+      [
+        { number: 2, values: { id: '', kode: 'IPS', nama: 'Ilmu Sosial' } },
+        { number: 3, values: { id: '', kode: 'IPS', nama: 'Ilmu Sosial' } },
+        { number: 4, values: { id: '', kode: 'IPA', nama: 'IPA' } },
+        { number: 5, values: { id: '99', kode: 'MTK', nama: 'Matematika' } },
+      ],
+      data,
+    );
+    expect(preview).toStrictEqual({
+      toCreate: [2],
+      toSkip: [3, 4],
+      errors: [{ number: 5, reason: 'ID tidak ditemukan. Kosongkan id untuk menambah data.' }],
+    });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(data.subjects).toHaveLength(1);
   });
 });

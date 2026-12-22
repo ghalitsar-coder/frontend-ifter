@@ -1,9 +1,10 @@
 import type { Borders, Workbook } from 'exceljs';
 import type { DisciplineIncident } from '@/types/discipline';
+import { neutralizeFormula } from '@/utils/excelCell';
 import type { ClassMatrixRow } from './pages/disciplineMatrix';
 import { getStudentStatusLabel } from './pages/disciplineMatrix';
 
-export type StructuredColumn = {
+type StructuredColumn = {
   header: string;
   key: string;
   width: number;
@@ -12,18 +13,18 @@ export type StructuredColumn = {
   wrapText?: boolean;
 };
 
-export type CellHighlight = {
+type CellHighlight = {
   fillArgb?: string;
   fontArgb?: string;
   bold?: boolean;
 };
 
-export type StructuredSheetOptions = {
+type StructuredSheetOptions = {
   sheetName: string;
   title: string;
   subtitle: string;
   columns: StructuredColumn[];
-  rows: Array<Record<string, string | number>>;
+  rows: Record<string, string | number>[];
   summaryRow?: Record<string, string | number>;
   highlightCell?: (
     row: Record<string, string | number>,
@@ -48,8 +49,8 @@ const THIN_CELL_BORDER: Partial<Borders> = {
 };
 
 function sanitizeSheetName(name: string): string {
-  const cleaned = name.replace(/[\\/?*[\]:]/g, ' ').trim();
-  return (cleaned || 'Laporan').slice(0, 31);
+  const cleaned = name.replaceAll(/[\\/?*[\]:]/g, ' ').trim();
+  return (cleaned === '' ? 'Laporan' : cleaned).slice(0, 31);
 }
 
 function estimateRowHeight(
@@ -92,7 +93,7 @@ function formatIncidentStatusLabel(status: DisciplineIncident['status']): string
  * Populate an ExcelJS workbook with formatted letterhead, frozen pine headers,
  * auto-wrapped rows with dynamic heights, thin grid borders, summary footer, and print setup.
  */
-export function populateStructuredSheet(
+function populateStructuredSheet(
   workbook: Workbook,
   options: StructuredSheetOptions,
 ): Workbook {
@@ -186,7 +187,7 @@ export function populateStructuredSheet(
     options.columns.forEach((col, colIdx) => {
       const cell = excelRow.getCell(colIdx + 1);
       const val = rowData[col.key];
-      cell.value = val ?? '';
+      cell.value = typeof val === 'string' ? neutralizeFormula(val) : (val ?? '');
       if (col.numFmt) {
         cell.numFmt = col.numFmt;
       }
@@ -219,7 +220,7 @@ export function populateStructuredSheet(
     options.columns.forEach((col, colIdx) => {
       const cell = summaryExcelRow.getCell(colIdx + 1);
       const val = options.summaryRow?.[col.key];
-      cell.value = val ?? '';
+      cell.value = typeof val === 'string' ? neutralizeFormula(val) : (val ?? '');
       if (col.numFmt && typeof val === 'number') {
         cell.numFmt = col.numFmt;
       }
@@ -245,7 +246,7 @@ export function populateStructuredSheet(
 /**
  * Trigger browser `.xlsx` download from an ExcelJS Workbook.
  */
-export async function triggerExcelDownload(workbook: Workbook, filename: string): Promise<void> {
+async function triggerExcelDownload(workbook: Workbook, filename: string): Promise<void> {
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -490,7 +491,10 @@ export async function exportDisciplineMatrixExcel(
 ): Promise<void> {
   const { Workbook } = await import('exceljs');
   const wb = populateMatrixWorkbook(new Workbook(), classRows, meta);
-  await triggerExcelDownload(wb, `Matriks_Kedisiplinan_SD_Islam_Bakti_Asih_${meta.exportDate}.xlsx`);
+  await triggerExcelDownload(
+    wb,
+    `Matriks_Kedisiplinan_SD_Islam_Bakti_Asih_${meta.exportDate}.xlsx`,
+  );
 }
 
 /**

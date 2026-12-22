@@ -10,6 +10,7 @@ import {
   setHomeroomTeacher,
 } from '@/services/masterDataApi';
 import type { MasterData } from '@/services/masterDataApi';
+import { neutralizeFormula } from '@/utils/excelCell';
 import { academicYearOptions, classOptions, teacherOptions } from './masterDataOptions';
 
 export const formats = {
@@ -72,6 +73,10 @@ export function isMasterKind(kind: string): kind is MasterKind {
 
 type Row = Record<string, string>;
 
+/** Upload limit for one workbook; hundreds of students stay far below this. */
+export const MAX_IMPORT_MB = 5;
+const MAX_IMPORT_BYTES = MAX_IMPORT_MB * 1024 * 1024;
+
 export async function makeWorkbook(kind: MasterKind, data: MasterData, template: boolean) {
   const { default: ExcelJS } = await import('exceljs');
   const book = new ExcelJS.Workbook();
@@ -88,7 +93,9 @@ export async function makeWorkbook(kind: MasterKind, data: MasterData, template:
     for (const record of records) {
       const values = new Map(Object.entries(record));
       sheet.addRow(
-        fields.map((field) => (field === 'password' ? '' : String(values.get(field) ?? ''))),
+        fields.map((field) =>
+          field === 'password' ? '' : neutralizeFormula(String(values.get(field) ?? '')),
+        ),
       );
     }
   }
@@ -116,6 +123,9 @@ export async function makeWorkbook(kind: MasterKind, data: MasterData, template:
 }
 
 export async function readWorkbook(buffer: ArrayBuffer, kind: MasterKind, schoolId: number) {
+  if (buffer.byteLength > MAX_IMPORT_BYTES) {
+    throw new Error(`Berkas terlalu besar. Batas ukuran ${MAX_IMPORT_MB} MB.`);
+  }
   const { default: ExcelJS } = await import('exceljs');
   const book = new ExcelJS.Workbook();
   await book.xlsx.load(buffer);
@@ -195,24 +205,214 @@ function alreadyImported(
   return false;
 }
 
-async function importHomeroom(data: MasterData, id: (field: string) => number) {
+/**
+ * Validate one row against the current inventory and describe what saving it
+ * would do. Returns `null` when the row is already present and would be
+ * skipped. Throws with a user-facing reason when the row is invalid.
+ *
+ * Nothing is sent to the server here: the API call lives in `save`, so the
+ * preview can run the exact same checks as the real import. `mark()` records
+ * the new row in `data` without an API call, which is what makes a duplicate
+ * later in the same file detectable during a preview.
+ *
+ * @param kind - Master data kind the row belongs to.
+ * @param row - Field values read from the uploaded workbook.
+ * @param data - Inventory the row is validated against.
+ * @returns A save/mark plan, or `null` when the row is already present.
+ */
+type RowAccess = {
+  value: (field: string) => string;
+  id: (field: string) => number;
+};
+
+type RowPlan = { save: () => Promise<void>; mark: () => void };
+
+function academicYearPlan(data: MasterData, { value }: RowAccess): RowPlan {
+  if (value('is_active') === 'true') {
+    throw new Error('Aktifkan tahun ajaran melalui formulir admin.');
+  }
+  const input = {
+    nama: value('nama'),
+    semester: value('semester'),
+    tgl_mulai: value('tgl_mulai'),
+    tgl_selesai: value('tgl_selesai'),
+  };
+  return {
+    save: async () => {
+      data.academic_years.push(await createAcademicYear(input));
+    },
+    mark: () => {
+      data.academic_years.push({ id: 0, ...input, is_active: false });
+    },
+  };
+}
+
+function classPlan(data: MasterData, { value, id }: RowAccess): RowPlan {
+  const input = {
+    academic_year_id: id('academic_year_id'),
+    tingkat: id('tingkat'),
+    nama_kelas: value('nama_kelas'),
+  };
+  return {
+    save: async () => {
+      data.classes.push(await createMasterClass(input));
+    },
+    mark: () => {
+      data.classes.push({ id: 0, ...input, wali_kelas_id: null });
+    },
+  };
+}
+
+function studentPlan(data: MasterData, { value, id }: RowAccess): RowPlan {
+  const input = {
+    nis: value('nis'),
+    nisn: value('nisn'),
+    nama: value('nama'),
+    jenis_kelamin: value('jenis_kelamin'),
+    no_hp_ortu: value('no_hp_ortu'),
+    class_id: id('class_id'),
+    tgl_masuk: value('tgl_masuk'),
+  };
+  return {
+    save: async () => {
+      data.students.push(await createStudent(input));
+    },
+    mark: () => {
+      data.students.push({
+        id: 0,
+        nis: input.nis,
+        nisn: input.nisn ?? null,
+        nama: input.nama,
+        jenis_kelamin: input.jenis_kelamin,
+        no_hp_ortu: input.no_hp_ortu ?? null,
+        class_id: input.class_id,
+        tgl_masuk: input.tgl_masuk,
+        is_active: true,
+      });
+    },
+  };
+}
+
+function staffPlan(data: MasterData, { value }: RowAccess, row: Row): RowPlan {
+  const names = value('roles')
+    .split(',')
+    .map((r) => r.trim());
+  const roles = SCHOOL_STAFF_ROLES.filter((r) => names.includes(r));
+  if (!roles.length || roles.length !== names.length) {
+    throw new Error('Periksa daftar peran akun.');
+  }
+  const input = {
+    username: value('username'),
+    nama: value('nama'),
+    nip: value('nip'),
+    jabatan: value('jabatan'),
+    no_hp: value('no_hp'),
+    password: row.password ?? '',
+    roles,
+  };
+  return {
+    save: async () => {
+      data.staff.push(await createStaff(input));
+    },
+    mark: () => {
+      data.staff.push({
+        id: 0,
+        username: input.username,
+        nama: input.nama,
+        nip: input.nip ?? null,
+        jabatan: input.jabatan ?? null,
+        no_hp: input.no_hp ?? null,
+        roles: input.roles,
+        is_active: true,
+        auth_version: 1,
+      });
+    },
+  };
+}
+
+function subjectPlan(data: MasterData, { value }: RowAccess): RowPlan {
+  const input = { kode: value('kode'), nama: value('nama') };
+  return {
+    save: async () => {
+      data.subjects.push(await createSubject(input));
+    },
+    mark: () => {
+      data.subjects.push({ id: 0, ...input });
+    },
+  };
+}
+
+function holidayPlan(data: MasterData, { value, id }: RowAccess): RowPlan {
+  const input = {
+    academic_year_id: id('academic_year_id'),
+    tanggal: value('tanggal'),
+    keterangan: value('keterangan'),
+    jenis: value('jenis'),
+  };
+  return {
+    save: async () => {
+      data.holidays.push(await createHoliday(input));
+    },
+    mark: () => {
+      data.holidays.push({ id: 0, ...input });
+    },
+  };
+}
+
+function homeroomPlan(data: MasterData, { id }: RowAccess): RowPlan | null {
   const record = data.classes.find((c) => c.id === id('class_id'));
   const teacher = id('teacher_id');
   if (!record) {
     throw new Error('Kelas tidak ditemukan.');
   }
   if (record.wali_kelas_id === teacher) {
-    return false;
+    return null;
   }
   if (record.wali_kelas_id !== null) {
     throw new Error('Kelas sudah memiliki wali kelas.');
   }
-  const saved = await setHomeroomTeacher(record.id, teacher, true);
-  record.wali_kelas_id = saved.wali_kelas_id;
-  return true;
+  return {
+    save: async () => {
+      const saved = await setHomeroomTeacher(record.id, teacher, true);
+      record.wali_kelas_id = saved.wali_kelas_id;
+    },
+    mark: () => {
+      record.wali_kelas_id = teacher;
+    },
+  };
 }
 
-export async function importRow(kind: MasterKind, row: Row, data: MasterData) {
+function assignmentPlan(data: MasterData, { id }: RowAccess): RowPlan | null {
+  const classId = id('class_id');
+  const subjectId = id('subject_id');
+  const teacherId = id('teacher_id');
+  const existing = data.assignments.find(
+    (a) => a.class_id === classId && a.subject_id === subjectId,
+  );
+  if (existing?.teacher_id === teacherId) {
+    return null;
+  }
+  if (existing) {
+    throw new Error('Penugasan sudah memiliki guru.');
+  }
+  return {
+    save: async () => {
+      data.assignments.push(
+        await assignSubject({ classId, subjectId, teacherId, onlyIfEmpty: true }),
+      );
+    },
+    mark: () => {
+      data.assignments.push({
+        id: 0,
+        class_id: classId,
+        subject_id: subjectId,
+        teacher_id: teacherId,
+      });
+    },
+  };
+}
+
+function planRow(kind: MasterKind, row: Row, data: MasterData): RowPlan | null {
   const value = (field: string) => (row[field] ?? '').trim();
   const id = (field: string) => {
     const number = Number(value(field));
@@ -222,110 +422,106 @@ export async function importRow(kind: MasterKind, row: Row, data: MasterData) {
     return number;
   };
   if (alreadyImported(kind, data, value, id)) {
-    return false;
+    return null;
   }
   if (value('is_active') && kind !== 'academic_years' && value('is_active') !== 'true') {
     throw new Error('Data baru harus aktif.');
   }
+  const access: RowAccess = { value, id };
   switch (kind) {
     case 'academic_years': {
-      if (value('is_active') === 'true') {
-        throw new Error('Aktifkan tahun ajaran melalui formulir admin.');
-      }
-      data.academic_years.push(
-        await createAcademicYear({
-          nama: value('nama'),
-          semester: value('semester'),
-          tgl_mulai: value('tgl_mulai'),
-          tgl_selesai: value('tgl_selesai'),
-        }),
-      );
-      break;
+      return academicYearPlan(data, access);
     }
     case 'classes': {
-      data.classes.push(
-        await createMasterClass({
-          academic_year_id: id('academic_year_id'),
-          tingkat: id('tingkat'),
-          nama_kelas: value('nama_kelas'),
-        }),
-      );
-      break;
+      return classPlan(data, access);
     }
     case 'students': {
-      data.students.push(
-        await createStudent({
-          nis: value('nis'),
-          nisn: value('nisn'),
-          nama: value('nama'),
-          jenis_kelamin: value('jenis_kelamin'),
-          no_hp_ortu: value('no_hp_ortu'),
-          class_id: id('class_id'),
-          tgl_masuk: value('tgl_masuk'),
-        }),
-      );
-      break;
+      return studentPlan(data, access);
     }
     case 'staff': {
-      const names = value('roles')
-        .split(',')
-        .map((r) => r.trim());
-      const roles = SCHOOL_STAFF_ROLES.filter((r) => names.includes(r));
-      if (!roles.length || roles.length !== names.length) {
-        throw new Error('Periksa daftar peran akun.');
-      }
-      data.staff.push(
-        await createStaff({
-          username: value('username'),
-          nama: value('nama'),
-          nip: value('nip'),
-          jabatan: value('jabatan'),
-          no_hp: value('no_hp'),
-          password: row.password ?? '',
-          roles,
-        }),
-      );
-      break;
+      return staffPlan(data, access, row);
     }
     case 'subjects': {
-      data.subjects.push(await createSubject({ kode: value('kode'), nama: value('nama') }));
-      break;
+      return subjectPlan(data, access);
     }
     case 'holidays': {
-      data.holidays.push(
-        await createHoliday({
-          academic_year_id: id('academic_year_id'),
-          tanggal: value('tanggal'),
-          keterangan: value('keterangan'),
-          jenis: value('jenis'),
-        }),
-      );
-      break;
+      return holidayPlan(data, access);
     }
     case 'homerooms': {
-      return await importHomeroom(data, id);
+      return homeroomPlan(data, access);
     }
     case 'assignments': {
-      const classId = id('class_id'),
-        subjectId = id('subject_id'),
-        teacherId = id('teacher_id');
-      const existing = data.assignments.find(
-        (a) => a.class_id === classId && a.subject_id === subjectId,
-      );
-      if (existing?.teacher_id === teacherId) {
-        return false;
-      }
-      if (existing) {
-        throw new Error('Penugasan sudah memiliki guru.');
-      }
-      data.assignments.push(
-        await assignSubject({ classId, subjectId, teacherId, onlyIfEmpty: true }),
-      );
-      break;
+      return assignmentPlan(data, access);
     }
     default: {
       throw new Error('Jenis data tidak dikenal.');
     }
   }
+}
+
+/**
+ * Import a single row: validate, save it through the API and record it in the
+ * in-memory inventory.
+ *
+ * @param kind - Master data kind the row belongs to.
+ * @param row - Field values read from the uploaded workbook.
+ * @param data - Inventory that records the saved row for later rows.
+ * @returns True when the row was saved, false when it was already present.
+ */
+export async function importRow(kind: MasterKind, row: Row, data: MasterData) {
+  const plan = planRow(kind, row, data);
+  if (!plan) {
+    return false;
+  }
+  await plan.save();
+  plan.mark();
   return true;
+}
+
+export type ImportPreview = {
+  /** Rows that will be written on confirm. */
+  toCreate: number[];
+  /** Rows whose identity already exists and will be skipped. */
+  toSkip: number[];
+  /** Rows that fail validation, with the reason shown to the user. */
+  errors: { number: number; reason: string }[];
+};
+
+/**
+ * Validate an uploaded workbook without saving anything.
+ *
+ * `planRow` is the same rule set the real import uses, so the preview cannot
+ * drift from what saving accepts. Rows are checked against a copy of the
+ * inventory that absorbs the rows accepted so far, which catches duplicates
+ * inside one file without any API call.
+ *
+ * @param kind - Master data kind the rows belong to.
+ * @param rows - Rows read from the uploaded workbook.
+ * @param data - Inventory the rows are validated against.
+ * @returns Rows to create, rows to skip, and per-row errors.
+ */
+export function previewImport(
+  kind: MasterKind,
+  rows: readonly { number: number; values: Row }[],
+  data: MasterData,
+): ImportPreview {
+  const dryRun = structuredClone(data);
+  const preview: ImportPreview = { toCreate: [], toSkip: [], errors: [] };
+  for (const row of rows) {
+    try {
+      const plan = planRow(kind, row.values, dryRun);
+      if (!plan) {
+        preview.toSkip.push(row.number);
+        continue;
+      }
+      plan.mark();
+      preview.toCreate.push(row.number);
+    } catch (error) {
+      preview.errors.push({
+        number: row.number,
+        reason: error instanceof Error ? error.message : 'Baris tidak valid.',
+      });
+    }
+  }
+  return preview;
 }
