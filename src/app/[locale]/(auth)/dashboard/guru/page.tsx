@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { GuruDashboardWorkspace } from '@/components/dashboard/GuruDashboardWorkspace';
 import { readBackendToken } from '@/libs/BackendSession';
-import { requireDashboardRoles } from '@/libs/DashboardSession';
-import { readDashboardProfile } from '@/libs/DashboardSession';
+import { readDashboardProfile, requireDashboardRoles } from '@/libs/DashboardSession';
 
 type GuruDashboardPageProps = {
   params: Promise<{ locale: string }>;
