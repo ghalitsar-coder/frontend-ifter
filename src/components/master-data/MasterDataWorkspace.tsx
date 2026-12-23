@@ -198,6 +198,12 @@ export function MasterDataWorkspace(props: { schoolId?: number }) {
             >
               Tahun Ajaran &amp; Semester
             </Link>
+            <Link
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+              href="/dashboard/master-data/siswa"
+            >
+              Data Siswa &amp; Rombel
+            </Link>
           </div>
           <MasterProgress data={data} />
           <MasterTransfer
