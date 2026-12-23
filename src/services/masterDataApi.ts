@@ -59,7 +59,7 @@ type HolidayInput = {
   keterangan: string;
   jenis: string;
 };
-type MasterHoliday = HolidayInput & { id: number };
+export type MasterHoliday = HolidayInput & { id: number };
 
 export type MasterData = {
   school: { id: number; nama: string; jenjang: string };
