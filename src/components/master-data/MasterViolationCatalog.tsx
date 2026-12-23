@@ -421,7 +421,7 @@ function ViolationTable(props: {
         {(['Semua', ...CATEGORY_ORDER] as const).map((option) => {
           const selected = category === option;
           const count =
-            option === 'Semua' ? props.records.length : counts[option as CategoryKey];
+            option === 'Semua' ? props.records.length : counts[option];
           return (
             <button
               className={`rounded-t-xl border-b-2 px-4 py-2.5 font-label-md text-label-md whitespace-nowrap transition-colors ${
@@ -435,7 +435,7 @@ function ViolationTable(props: {
               }}
               type="button"
             >
-              {option === 'Semua' ? 'Semua' : CATEGORY_LABELS[option as CategoryKey]} ({count})
+              {option === 'Semua' ? 'Semua' : CATEGORY_LABELS[option]} ({count})
             </button>
           );
         })}
