@@ -1,4 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
+import { AdminCommandCenter } from '@/components/dashboard/AdminCommandCenter';
 import { RecapDashboard } from '@/components/rekap/RecapDashboard';
 import { readBackendToken } from '@/libs/BackendSession';
 import {
@@ -6,6 +7,7 @@ import {
   dashboardRoleForRoles,
   decodeBackendToken,
 } from '@/libs/DashboardAccess';
+import { readDashboardProfile } from '@/libs/DashboardSession';
 import { Link, redirect } from '@/libs/I18nNavigation';
 
 export default async function DashboardPage(props: { params: Promise<{ locale: string }> }) {
@@ -19,29 +21,21 @@ export default async function DashboardPage(props: { params: Promise<{ locale: s
     if (role === 'kepsek') {
       return <RecapDashboard readOnly />;
     }
-    if (role === 'admin' || role === 'tu') {
-      const links: [string, string][] =
-        role === 'admin'
-          ? [
-              ['Master data sekolah', '/dashboard/master-data'],
-              ['Audit log', '/dashboard/audit-log'],
-            ]
-          : [['Rekap absensi siswa', '/dashboard/rekap']];
+    if (role === 'admin') {
+      const profile = await readDashboardProfile(token);
+      return <AdminCommandCenter displayName={profile?.name ?? 'Administrator'} />;
+    }
+    if (role === 'tu') {
       return (
         <section className="space-y-5">
-          <h1 className="text-2xl font-bold">
-            {role === 'admin' ? 'Dashboard admin' : 'Layanan tata usaha'}
-          </h1>
+          <h1 className="text-2xl font-bold">Layanan tata usaha</h1>
           <div className="flex flex-wrap gap-3">
-            {links.map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-xl border border-border bg-white px-5 py-4 font-semibold"
-              >
-                {label}
-              </Link>
-            ))}
+            <Link
+              className="rounded-xl border border-border bg-white px-5 py-4 font-semibold"
+              href="/dashboard/rekap"
+            >
+              Rekap absensi siswa
+            </Link>
           </div>
         </section>
       );

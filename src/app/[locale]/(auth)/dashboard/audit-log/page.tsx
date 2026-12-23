@@ -1,8 +1,8 @@
-import { AuditLog } from '@/components/dashboard/AuditLog';
+import { AuditLogWorkspace } from '@/components/dashboard/AuditLogWorkspace';
 import { requireDashboardSession } from '@/libs/DashboardSession';
 
 export default async function AuditPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const session = await requireDashboardSession({ locale, page: 'audit-log' });
-  return <AuditLog schoolId={session.schoolId} />;
+  await requireDashboardSession({ locale, page: 'audit-log' });
+  return <AuditLogWorkspace />;
 }
