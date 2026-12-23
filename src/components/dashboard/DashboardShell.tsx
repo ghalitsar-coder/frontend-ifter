@@ -209,8 +209,16 @@ export const DashboardShell = (props: {
                   <span className="font-headline-sm text-lg leading-none font-bold tracking-tight text-on-primary">
                     Attendly
                   </span>
-                  <span className="mt-1 font-caption text-caption tracking-wider text-primary-fixed-dim uppercase">
+                  <span className="mt-1 flex items-center gap-1.5 font-caption text-caption tracking-wider text-primary-fixed-dim uppercase">
                     {config.workspace}
+                    {props.role === 'admin' ? (
+                      <span
+                        className="rounded border border-amber-gold/40 bg-amber-gold/15 px-1.5 py-px text-[10px] font-semibold tracking-normal text-amber-gold"
+                        title="Navigasi sidebar admin masih berupa draft — akan diganti dengan navigasi baru"
+                      >
+                        Draft
+                      </span>
+                    ) : null}
                   </span>
                 </div>
               )}
