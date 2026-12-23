@@ -110,8 +110,14 @@ function ViolationFormDrawer(props: {
       className="fixed inset-0 z-50 m-0 flex h-full w-full max-w-none justify-end bg-transparent p-0"
       open
     >
+      <button
+        aria-label="Tutup panel"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
       <form
-        className="flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]"
+        className="relative z-10 flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]"
         onSubmit={(event) => {
           event.preventDefault();
           props.onSubmit({
@@ -307,10 +313,16 @@ function ConfirmDeleteDialog(props: {
   return (
     <dialog
       aria-label="Hapus Jenis Pelanggaran"
-      className="fixed inset-0 z-50 m-auto flex w-full max-w-md items-center justify-center bg-transparent p-4"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
-      <div className="w-full overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
+      <button
+        aria-label="Tutup dialog"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onCancel}
+        type="button"
+      />
+      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
         <div className="px-6 pt-6 pb-4">
           <span className="font-eyebrow text-eyebrow tracking-wider text-amber-dark uppercase">
             KONFIRMASI HAPUS
@@ -413,7 +425,7 @@ function ViolationTable(props: {
     });
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card">
+    <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
       <fieldset
         aria-label="Kategori pelanggaran"
         className="flex items-center gap-2 overflow-x-auto border-b border-border-subtle px-6 pt-5"
@@ -652,8 +664,8 @@ export function MasterViolationCatalog() {
   };
 
   return (
-    <div className="attendly text-body-md text-on-surface">
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-8">
+    <div className="attendly w-full text-body-md text-on-surface">
+      <div className="flex w-full flex-col gap-8">
         <MasterPageHeader
           actions={
             <MasterButton
@@ -664,7 +676,7 @@ export function MasterViolationCatalog() {
                 setFormOpen(true);
               }}
             >
-              + Tambah Jenis Pelanggaran
+              Tambah Jenis Pelanggaran
             </MasterButton>
           }
           eyebrow="MODUL KESISWAAN F-01 • KATALOG TATA TERTIB"
@@ -682,7 +694,7 @@ export function MasterViolationCatalog() {
         ) : null}
 
         <section className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-          <div className="flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary lg:col-span-3">
+          <div className="flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary lg:col-span-3">
             <div>
               <p className="font-eyebrow text-eyebrow text-on-primary-container">
                 TOTAL JENIS PELANGGARAN
@@ -702,7 +714,7 @@ export function MasterViolationCatalog() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6 lg:col-span-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="font-eyebrow text-eyebrow text-text-muted">
                 DISTRIBUSI KATEGORI &amp; BOBOT POIN
@@ -712,7 +724,7 @@ export function MasterViolationCatalog() {
             <CategoryDistribution records={records} />
           </div>
 
-          <div className="flex flex-col justify-between rounded-[20px] border border-amber-gold bg-amber-surface p-6 lg:col-span-4">
+          <div className="flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6 lg:col-span-4">
             <div>
               <div className="mb-3 flex items-center gap-2">
                 <MasterIcon className="text-[18px] text-amber-dark" name="info" />
@@ -745,7 +757,7 @@ export function MasterViolationCatalog() {
           }}
           records={records}
         />
-      </main>
+      </div>
 
       {formOpen ? (
         <ViolationFormDrawer

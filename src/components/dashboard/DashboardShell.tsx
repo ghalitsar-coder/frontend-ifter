@@ -23,14 +23,52 @@ const badgeToneClassName: Record<NavBadgeTone, string> = {
   present: 'bg-status-present text-pine-deep',
 };
 
+const NavItemMeta = (props: { item: NavItem }) => {
+  if (props.item.badge !== undefined) {
+    return (
+      <span
+        className={`shrink-0 px-1.5 py-0.5 text-[10px] font-bold ${
+          props.item.badge.box ? 'rounded' : 'rounded-full'
+        } ${badgeToneClassName[props.item.badge.tone]}`}
+      >
+        {props.item.badge.label}
+      </span>
+    );
+  }
+  if (props.item.dot !== undefined) {
+    return (
+      <span
+        className={`size-2 shrink-0 rounded-full ${
+          props.item.dot === 'amber' ? 'bg-amber-gold' : 'bg-status-absent'
+        }`}
+      />
+    );
+  }
+  if (props.item.children !== undefined) {
+    return (
+      <MaterialIcon
+        className="shrink-0 text-[16px] text-primary-fixed-dim/60 transition-transform group-open/draft:rotate-90"
+        name="chevron_right"
+      />
+    );
+  }
+  return props.item.arrow ? (
+    <MaterialIcon
+      className="shrink-0 text-[16px] text-primary-fixed-dim/60"
+      name="arrow_forward_ios"
+    />
+  ) : null;
+};
+
 const NavItemRow = (props: {
   item: NavItem;
-  href: string;
+  href?: string;
   active: boolean;
   collapsed: boolean;
   activeClassName: string;
   activeIconClassName: string;
   onNavigate?: () => void;
+  isChildActive?: (href: string) => boolean;
 }) => {
   const t = useTranslations('StaffQrScanPage');
   const letters = useTranslations('SchoolLettersPage');
@@ -62,52 +100,73 @@ const NavItemRow = (props: {
         />
         {props.collapsed ? null : <span className="truncate">{label}</span>}
       </div>
-      {props.collapsed ? null : (
-        <>
-          {props.item.badge ? (
-            <span
-              className={`shrink-0 px-1.5 py-0.5 text-[10px] font-bold ${
-                props.item.badge.box ? 'rounded' : 'rounded-full'
-              } ${badgeToneClassName[props.item.badge.tone]}`}
-            >
-              {props.item.badge.label}
-            </span>
-          ) : null}
-          {props.item.dot ? (
-            <span
-              className={`size-2 shrink-0 rounded-full ${
-                props.item.dot === 'amber' ? 'bg-amber-gold' : 'bg-status-absent'
-              }`}
-            />
-          ) : null}
-          {props.item.arrow ? (
-            <MaterialIcon
-              className="shrink-0 text-[16px] text-primary-fixed-dim/60"
-              name="arrow_forward_ios"
-            />
-          ) : null}
-        </>
-      )}
+      {props.collapsed ? null : <NavItemMeta item={props.item} />}
     </>
   );
 
-  const link = (
-    <Link aria-label={label} className={rowClassName} href={props.href} onClick={props.onNavigate}>
-      {content}
-    </Link>
-  );
+  const link =
+    props.href === undefined ? (
+      <span className={rowClassName} title={props.collapsed ? label : undefined}>
+        {content}
+      </span>
+    ) : (
+      <Link
+        aria-current={props.active ? 'page' : undefined}
+        aria-label={label}
+        className={rowClassName}
+        href={props.href}
+        onClick={props.onNavigate}
+        title={props.collapsed ? label : undefined}
+      >
+        {content}
+      </Link>
+    );
 
-  if (!props.collapsed) {
+  if (props.collapsed) {
+    if (props.href === undefined) {
+      return link;
+    }
+    return (
+      <Tooltip>
+        <TooltipTrigger render={link} />
+        <TooltipContent side="right">{label}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  if (props.item.children === undefined || props.item.children.length === 0) {
     return link;
   }
 
+  // Any child page is also the section page, so the group opens by default: the sidebar shows the
+  // whole draft workspace without an extra click.
   return (
-    <Tooltip>
-      <TooltipTrigger render={link} />
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
+    <details className="group/draft" open>
+      <summary
+        className={`${rowClassName} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+      >
+        {content}
+      </summary>
+      <div className="mt-0.5 ml-3 border-l border-pine-hover pl-2">
+        {props.item.children.map((child) => (
+          <NavItemRow
+            active={props.isChildActive?.(child.href) ?? false}
+            activeClassName={props.activeClassName}
+            activeIconClassName={props.activeIconClassName}
+            collapsed={false}
+            href={child.href}
+            item={child}
+            key={child.href}
+            onNavigate={props.onNavigate}
+          />
+        ))}
+      </div>
+    </details>
   );
 };
+
+
+const pathOf = (href: string) => href.split('?')[0] ?? href;
 
 const Callout = (props: { callout: RoleCallout }) => (
   <div className="flex flex-col gap-1 rounded-xl bg-pine-hover p-3 text-on-primary">
@@ -161,12 +220,28 @@ export const DashboardShell = (props: {
     props.role === 'admin' || href.includes('role=')
       ? href
       : `${href}${href.includes('?') ? '&' : '?'}role=${props.role}`;
-  const navHref = (item: NavItem) =>
-    withRole(item.href ?? `/dashboard/segera?item=${encodeURIComponent(item.label)}`);
-  const isActive = (item: NavItem) =>
-    item.href
-      ? pathname === item.href.split('?')[0]
-      : pathname === '/dashboard/segera' && searchParams.get('item') === item.label;
+  const navHref = (item: NavItem) => {
+    // A group row has no destination of its own; it only opens its children.
+    if (item.href === undefined && item.children !== undefined) {
+      return;
+    }
+    return withRole(item.href ?? `/dashboard/segera?item=${encodeURIComponent(item.label)}`);
+  };
+  const isHrefActive = (href: string) => pathOf(href) === pathOf(pathname);
+  const isItemActive = (item: NavItem) => {
+    if (item.href === undefined) {
+      if (item.children !== undefined) {
+        return item.children.some((child) => isHrefActive(child.href));
+      }
+      return pathname === '/dashboard/segera' && searchParams.get('item') === item.label;
+    }
+    if (isHrefActive(item.href)) {
+      return true;
+    }
+    const children = item.children ?? [];
+    return children.some((child) => isHrefActive(child.href));
+  };
+  const isChildActive = (href: string) => isHrefActive(href);
 
   const { asideWidth, asideSlide, contentPad, headerInset } = sidebarLayout(
     effectiveCollapsed,
@@ -211,14 +286,6 @@ export const DashboardShell = (props: {
                   </span>
                   <span className="mt-1 flex items-center gap-1.5 font-caption text-caption tracking-wider text-primary-fixed-dim uppercase">
                     {config.workspace}
-                    {props.role === 'admin' ? (
-                      <span
-                        className="rounded border border-amber-gold/40 bg-amber-gold/15 px-1.5 py-px text-[10px] font-semibold tracking-normal text-amber-gold"
-                        title="Navigasi sidebar admin masih berupa draft — akan diganti dengan navigasi baru"
-                      >
-                        Draft
-                      </span>
-                    ) : null}
                   </span>
                 </div>
               )}
@@ -239,9 +306,10 @@ export const DashboardShell = (props: {
                       <NavItemRow
                         activeClassName={config.activeClassName}
                         activeIconClassName={config.activeIconClassName}
-                        active={isActive(item)}
+                        active={isItemActive(item)}
                         collapsed={effectiveCollapsed}
                         href={navHref(item)}
+                        isChildActive={isChildActive}
                         item={item}
                         key={item.labelKey ?? item.label}
                         onNavigate={() => {
@@ -361,7 +429,7 @@ export const DashboardShell = (props: {
         </header>
 
         <main className="relative flex-1 bg-surface pt-20 print:bg-white print:pt-0">
-          <div className="flex w-full flex-col px-6 py-6 sm:px-8 print:p-0">{props.children}</div>
+          <div className="flex w-full flex-col px-4 py-6 md:px-8 print:p-0">{props.children}</div>
         </main>
       </div>
     </div>

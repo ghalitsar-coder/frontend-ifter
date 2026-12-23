@@ -211,7 +211,7 @@ function OverviewView(props: {
       />
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="flex flex-col justify-between gap-4 rounded-[20px] bg-pine-deep p-6 text-on-primary">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-on-primary-container uppercase">
               Total Data Siswa
@@ -228,7 +228,7 @@ function OverviewView(props: {
             Aktif terdaftar di {countOf(data, 'classes')} rombel
           </p>
         </div>
-        <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-6">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-text-muted uppercase">
               Total Data Staf &amp; Guru
@@ -245,7 +245,7 @@ function OverviewView(props: {
             Pendidik &amp; tenaga kependidikan
           </p>
         </div>
-        <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-amber-gold bg-amber-surface p-6">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-amber-dark uppercase">
               Status Sinkronisasi
@@ -311,7 +311,7 @@ function OverviewView(props: {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card">
+      <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
         <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
           <div>
             <h2 className="font-label-md text-label-md font-bold text-text-primary">
@@ -322,7 +322,7 @@ function OverviewView(props: {
             </p>
           </div>
           <button
-            className="font-caption text-caption font-semibold text-pine-deep hover:underline"
+            className="font-caption text-caption font-semibold text-pine-deep hover:text-pine-hover"
             onClick={() => {
               props.onGo('history');
             }}
@@ -515,7 +515,7 @@ function ImportView(props: {
         </p>
       </div>
 
-      <section className="rounded-[20px] border border-border-subtle bg-surface-card p-5">
+      <section className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-5">
         <fieldset className="input-group space-y-4" disabled={busy}>
           <label className="block">
             <span className="font-label-md text-label-md font-semibold text-text-primary">
@@ -748,7 +748,7 @@ function ExportView(props: {
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+          <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
             <h2 className="mb-3 font-eyebrow text-eyebrow text-text-muted uppercase">
               1. Pilih Entitas
             </h2>
@@ -776,14 +776,14 @@ function ExportView(props: {
             </div>
           </div>
 
-          <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+          <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-eyebrow text-eyebrow text-text-muted uppercase">
                 2. Pilih Kolom yang Diekspor
               </h2>
               <div className="flex items-center gap-3 font-caption text-caption">
                 <button
-                  className="font-semibold text-pine-deep hover:underline"
+                  className="font-semibold text-pine-deep hover:text-pine-hover"
                   onClick={() => {
                     setColumns(new Set(EXPORT_COLUMNS));
                   }}
@@ -792,7 +792,7 @@ function ExportView(props: {
                   Pilih Semua
                 </button>
                 <button
-                  className="text-text-muted hover:underline"
+                  className="text-text-muted hover:text-text-primary"
                   onClick={() => {
                     setColumns(new Set());
                   }}
@@ -823,7 +823,7 @@ function ExportView(props: {
         </div>
 
         <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+          <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
             <h2 className="font-headline-sm text-headline-sm text-text-primary">
               Ringkasan Export
             </h2>
@@ -907,7 +907,7 @@ function HistoryView(props: { history: HistoryEntry[] }) {
         </p>
       </div>
 
-      <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card">
+      <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
         <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 lg:flex-row lg:items-center">
           <div className="relative max-w-md flex-1">
             <MasterIcon
@@ -1036,8 +1036,8 @@ export function MasterTransferHub() {
     ]);
   };
   return (
-    <div className="attendly text-body-md text-on-surface">
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-8 md:px-5">
+    <div className="attendly w-full text-body-md text-on-surface">
+      <div className="flex w-full flex-col gap-5">
         <HubTabs
           onChange={(next) => {
             setTab(next);
@@ -1077,12 +1077,15 @@ export function MasterTransferHub() {
           <ExportView data={inventory.data} initialKind={kind} onRecord={record} />
         ) : null}
         {tab === 'history' ? <HistoryView history={history} /> : null}
-        <p className="font-caption text-caption text-text-muted">
-          <Link className="underline" href="/dashboard/master-data">
-            Kembali ke Master Data
+        <div className="flex flex-wrap items-center justify-between gap-3 font-caption text-caption text-text-muted">
+          <Link className="font-semibold text-pine-deep hover:text-pine-hover" href="/dashboard/master-data">
+            ← Kembali ke Master Data
           </Link>
-        </p>
-      </main>
+          <Link className="font-semibold text-pine-deep hover:text-pine-hover" href="/dashboard/audit-log">
+            Lihat Riwayat di Audit Log →
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

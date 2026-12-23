@@ -19,18 +19,6 @@
 ## Commands
 Only these `bun run` scripts: `build-local`, `lint`, `check:types`, `check:deps`, `check:i18n`, `test`, `test:e2e`.
 
-## Git Branching & Feature Workflow
-- **Branch Prefix**: Every new feature, enhancement, fix, or custom version MUST use the prefix `vin/`.
-- **Branch Naming**: `vin/<feature-slug>` or `vin/<type>-<feature-slug>` (e.g. `vin/feat-presensi`, `vin/feat-kedisiplinan`, `vin/fix-auth-token`).
-- **Isolation Rule**: NEVER commit directly to `main` for new feature requests unless explicitly instructed. Always create and switch to a `vin/*` branch first.
-- **Workflow Steps**:
-  1. Sync base: `git checkout main && git pull origin main`
-  2. Create branch: `git checkout -b vin/<feature-name>`
-  3. Implement code & tests according to project principles.
-  4. Validate: run `npm run check:types`, `npm run check:i18n`, and relevant test suites.
-  5. Commit with Conventional Commits format.
-  6. Push: `git push -u origin vin/<feature-name>`
-
 ## Git Commits
 Conventional Commits: `type: summary` without scope. The summary should be a short, specific sentence that explains what changed and where or why, not a vague phrase. Types: `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`. `BREAKING CHANGE:` footer when needed. Always maintain clean commit structure so team PR reviews remain seamless.
 
@@ -39,6 +27,9 @@ All env vars validated in `Env.ts`; never read `process.env` directly.
 
 ## Styling
 Tailwind v4 utility classes. Reuse shared components. Responsive. No unnecessary classes.
+
+## ui-sdk
+Before using ui-sdk, follow the ui-sdk skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
 
 ## React
 - No `useMemo`/`useCallback` (React compiler handles it). Avoid `useEffect`.

@@ -120,10 +120,10 @@ function MasterProgress(props: { data: MasterData }) {
         ))}
       </ul>
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
-        <a className="underline" href="#staff">
+        <a className="font-medium text-pine-deep hover:text-pine-hover" href="#staff">
           {hasTu ? t('qr_ready') : t('qr_needs_tu')}
         </a>
-        <a className="underline" href="#holidays">
+        <a className="font-medium text-pine-deep hover:text-pine-hover" href="#holidays">
           {t('holiday_progress', {
             count: data.holidays.filter((item) => item.academic_year_id === year?.id).length,
           })}
@@ -147,7 +147,7 @@ export function MasterDataWorkspace(props: { schoolId?: number }) {
     (inventory.error.status === 401 || inventory.error.status === 403);
   const data = sessionError ? undefined : inventory.data;
   return (
-    <div className="mx-auto w-full max-w-[90rem] space-y-5">
+    <div className="w-full space-y-5">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-pine-deep sm:text-3xl">
           {t('title')}
@@ -167,7 +167,7 @@ export function MasterDataWorkspace(props: { schoolId?: number }) {
             {sessionError ? t('session_failed') : t('load_failed')}
           </p>
           {sessionError ? (
-            <Link className="text-sm font-semibold underline" href="/sign-in">
+            <Link className="text-sm font-semibold text-error hover:text-error/80" href="/sign-in">
               {t('sign_in')}
             </Link>
           ) : (

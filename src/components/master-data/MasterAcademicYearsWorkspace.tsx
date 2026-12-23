@@ -117,7 +117,7 @@ function PeriodCard(props: { row: PeriodRow }) {
   const { row } = props;
   if (row.status === 'Aktif') {
     return (
-      <div className="flex flex-col justify-between gap-4 rounded-[20px] border-2 border-pine-deep bg-surface-card p-5 ring-2 ring-amber-gold/40">
+      <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border-2 border-pine-deep bg-surface-card p-5 ring-2 ring-amber-gold/40">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-status-present px-2.5 py-1 font-caption text-caption font-semibold text-text-primary">
@@ -145,7 +145,7 @@ function PeriodCard(props: { row: PeriodRow }) {
     );
   }
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-5 transition-colors hover:border-pine-deep/40">
+    <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-5 transition-colors hover:border-pine-deep/40">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span
@@ -194,10 +194,16 @@ function ActivateDialog(props: {
   return (
     <dialog
       aria-label="Aktifkan Tahun Ajaran"
-      className="fixed inset-0 z-50 m-auto flex w-full max-w-lg items-center justify-center bg-transparent p-4"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
-      <div className="w-full overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
+      <button
+        aria-label="Tutup dialog"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onCancel}
+        type="button"
+      />
+      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
         <div className="flex items-start gap-4 px-6 pt-6 pb-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-gold bg-amber-surface text-amber-dark">
             <MasterIcon className="text-[26px]" filled name="warning" />
@@ -301,11 +307,17 @@ function AddYearDialog(props: {
   return (
     <dialog
       aria-label="Tambah Tahun Ajaran"
-      className="fixed inset-0 z-50 m-auto flex w-full max-w-lg items-center justify-center bg-transparent p-4"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
+      <button
+        aria-label="Tutup modal"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onCancel}
+        type="button"
+      />
       <form
-        className="w-full overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
         onSubmit={(event) => {
           event.preventDefault();
           props.onSubmit({
@@ -444,7 +456,7 @@ function PeriodArchiveTable(props: {
     .filter((row) => status === 'Semua' || row.status === status);
 
   return (
-    <section className="space-y-5 rounded-[20px] border border-border-subtle bg-surface-card p-6">
+    <section className="space-y-5 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative w-full lg:w-72">
           <MasterIcon
@@ -660,8 +672,8 @@ export function MasterAcademicYearsWorkspace() {
   };
 
   return (
-    <div className="attendly text-body-md text-on-surface">
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-8">
+    <div className="attendly w-full text-body-md text-on-surface">
+      <div className="flex w-full flex-col gap-8">
         <MasterPageHeader
           actions={
             <MasterButton
@@ -695,7 +707,7 @@ export function MasterAcademicYearsWorkspace() {
         ) : null}
 
         {active ? (
-          <section className="relative overflow-hidden rounded-[20px] bg-pine-deep p-6 text-on-primary md:p-8">
+          <section className="relative overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary md:p-8">
             <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-pine-hover/60" />
             <div className="pointer-events-none absolute right-12 -bottom-24 h-48 w-48 rounded-full border border-amber-gold/20" />
             <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
@@ -749,7 +761,7 @@ export function MasterAcademicYearsWorkspace() {
             </div>
           </section>
         ) : (
-          <section className="rounded-[20px] border border-amber-gold bg-amber-surface p-6 font-body-md text-body-md text-amber-dark">
+          <section className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6 font-body-md text-body-md text-amber-dark">
             Belum ada tahun ajaran aktif. Tambahkan tahun ajaran lalu aktifkan salah satu periode.
           </section>
         )}
@@ -788,7 +800,7 @@ export function MasterAcademicYearsWorkspace() {
           }}
           rows={periods}
         />
-      </main>
+      </div>
 
       {addOpen ? (
         <AddYearDialog

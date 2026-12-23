@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from '@/libs/I18nNavigation';
 import { MasterIcon } from '@/components/master-data/MasterIcon';
 import { MasterPageHeader, MasterTableError } from '@/components/master-data/MasterStitchPrimitives';
 import { loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
@@ -25,14 +26,24 @@ function initialsOf(name: string) {
     .toUpperCase();
 }
 
-function localTime(zone: string) {
+function localDate(zone: string) {
   try {
-    const formatter = new Intl.DateTimeFormat('id-ID', {
-      dateStyle: 'full',
-      timeStyle: 'short',
+    return new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: zone }).format(
+      new Date(),
+    );
+  } catch {
+    return '—';
+  }
+}
+
+function localClock(zone: string, abbr: string) {
+  try {
+    const time = new Intl.DateTimeFormat('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
       timeZone: zone,
-    });
-    return formatter.format(new Date());
+    }).format(new Date());
+    return `${time} ${abbr}`;
   } catch {
     return '—';
   }
@@ -71,7 +82,7 @@ function JenjangField(props: { value: string | undefined }) {
 function SchoolHero(props: { school: { nama: string; jenjang: string } | undefined; zoneValue: string; zoneAbbr: string }) {
   const { school } = props;
   return (
-    <section className="relative overflow-hidden rounded-[20px] bg-pine-deep p-8">
+    <section className="relative overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-8">
       <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-amber-gold/10" />
       <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
         <div className="flex items-start gap-6 sm:items-center">
@@ -122,7 +133,7 @@ function SchoolHero(props: { school: { nama: string; jenjang: string } | undefin
 
 function IdentityForm(props: { school: { nama: string; jenjang: string } | undefined; note: string }) {
   return (
-    <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+    <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
       <div className="mb-6 border-b border-border-subtle pb-5">
         <h3 className="font-headline-sm text-headline-sm text-text-primary">
           Identitas Resmi Sekolah
@@ -177,7 +188,7 @@ function TimezoneCard(props: { timezone: string; onChange: (value: string) => vo
   const zone = TIMEZONES.find((item) => item.value === props.timezone) ?? TIMEZONES[0];
   const zoneValue = zone?.value ?? 'Asia/Jakarta';
   return (
-    <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+    <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
       <h3 className="font-headline-sm text-headline-sm text-text-primary">Konfigurasi Zona Waktu</h3>
       <p className="mt-1.5 mb-5 font-caption text-caption text-text-muted">
         Zona waktu digunakan sebagai acuan waktu pencatatan aktivitas dan kehadiran sekolah.
@@ -207,9 +218,12 @@ function TimezoneCard(props: { timezone: string; onChange: (value: string) => vo
           </span>
           <span className="font-caption text-caption text-text-muted">{zoneValue}</span>
         </div>
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="font-label-md text-label-md text-text-primary tabular-nums">
-            {localTime(zoneValue)}
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="font-label-md text-label-md text-text-primary">
+            {localDate(zoneValue)}
+          </span>
+          <span className="font-headline-sm text-headline-sm font-bold text-pine-deep tabular-nums">
+            {localClock(zoneValue, zone?.abbr ?? 'WIB')}
           </span>
         </div>
       </div>
@@ -222,7 +236,7 @@ function MetadataCard(props: {
   activeYear: string | undefined;
 }) {
   return (
-    <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+    <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
       <h3 className="mb-4 font-headline-sm text-headline-sm text-text-primary">
         Ringkasan &amp; Metadata
       </h3>
@@ -245,6 +259,15 @@ function MetadataCard(props: {
             {props.activeYear ?? '—'}
           </span>
         </div>
+      </div>
+      <div className="mt-4 border-t border-border-subtle pt-4">
+        <Link
+          className="inline-flex items-center gap-1.5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:text-pine-hover"
+          href="/dashboard/audit-log"
+        >
+          Lihat Riwayat Perubahan di Audit Log
+          <MasterIcon className="text-[18px]" name="arrow_forward" />
+        </Link>
       </div>
     </div>
   );
@@ -271,8 +294,8 @@ export function MasterSchoolProfileWorkspace() {
     'Pembaruan identitas sekolah belum tersedia di backend. Hubungi administrator sistem untuk mengubah data ini.';
 
   return (
-    <div className="attendly text-body-md text-on-surface">
-      <main className="mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-5 py-8">
+    <div className="attendly w-full text-body-md text-on-surface">
+      <div className="flex w-full flex-col gap-8">
         <MasterPageHeader
           actions={
             <span className="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3.5 py-1.5 font-caption text-caption text-text-primary">
@@ -316,7 +339,7 @@ export function MasterSchoolProfileWorkspace() {
             />
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

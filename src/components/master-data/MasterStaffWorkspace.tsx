@@ -134,7 +134,13 @@ function StaffDrawer(props: {
       className="fixed inset-0 z-50 m-0 flex h-full w-full max-w-none justify-end bg-transparent p-0"
       open
     >
-      <div className="flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]">
+      <button
+        aria-label="Tutup panel"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
+      <div className="relative z-10 flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]">
         <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
           <div>
             <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
@@ -262,14 +268,14 @@ function DirectorView(props: {
   return (
     <div className="space-y-8">
       <MasterPageHeader
-        eyebrow="MASTER DATA & ROMBEL • DATA GURU & PTK"
+        eyebrow="Guru & Pegawai"
         eyebrowTone="pine"
         subtitle="Kelola identitas personel sekolah, status kepegawaian, dan penugasan akademik secara terpadu."
         title="Master Data Guru & Pegawai"
       />
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary lg:col-span-3">
+        <div className="flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary lg:col-span-3">
           <div>
             <p className="font-eyebrow text-eyebrow text-on-primary-container">
               TOTAL PERSONEL
@@ -288,7 +294,7 @@ function DirectorView(props: {
             </p>
           </div>
         </div>
-        <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-4">
+        <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6 lg:col-span-4">
           <div className="mb-4 flex items-center justify-between">
             <p className="font-eyebrow text-eyebrow text-text-muted">JENIS PERSONEL</p>
           </div>
@@ -309,7 +315,7 @@ function DirectorView(props: {
             </div>
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-amber-gold bg-amber-surface p-6 lg:col-span-5">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6 lg:col-span-5">
           <div className="flex items-center gap-2 text-amber-dark">
             <MasterIcon className="text-[18px]" name="verified" />
             <span className="font-eyebrow text-eyebrow uppercase">STATUS KEPEGAWAIAN</span>
@@ -323,7 +329,7 @@ function DirectorView(props: {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card">
+      <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
         <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 lg:flex-row lg:items-center">
           <fieldset
             aria-label="Filter jenis personel"
@@ -466,7 +472,7 @@ function ClassAssignments(props: {
   return (
     <div className="space-y-6">
       {props.klass.wali_kelas_id === null ? (
-        <section className="flex flex-col justify-between gap-4 rounded-[20px] border border-amber-gold bg-amber-surface p-5 sm:flex-row sm:items-center">
+        <section className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-5 sm:flex-row sm:items-center">
           <div>
             <p className="font-eyebrow text-eyebrow text-amber-dark uppercase">PERLU TINDAKAN</p>
             <h2 className="font-label-md text-label-md font-semibold text-text-primary">
@@ -487,7 +493,7 @@ function ClassAssignments(props: {
           </button>
         </section>
       ) : null}
-      <section className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+      <section className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="font-label-md text-label-md font-semibold text-text-primary">
@@ -615,14 +621,14 @@ function AssignByView(props: {
   return (
     <div className="space-y-6">
       <MasterPageHeader
-        eyebrow="MASTER DATA & ROMBEL • DATA GURU & PTK"
+        eyebrow="Guru & Pegawai"
         eyebrowTone="pine"
         subtitle="Kelola direktori pendidik, distribusi wali kelas, serta penugasan mata pelajaran per rombongan belajar."
         title="Master Data Guru & Pegawai"
       />
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+        <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-text-muted">KESIAPAN PENGAJAR</span>
             <MasterIcon className="text-[20px] text-pine-deep" name="school" />
@@ -634,7 +640,7 @@ function AssignByView(props: {
             Pendidik aktif terdaftar di direktori
           </p>
         </div>
-        <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6">
+        <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-text-muted">WALI KELAS</span>
             <MasterIcon className="text-[20px] text-pine-deep" name="meeting_room" />
@@ -646,7 +652,7 @@ function AssignByView(props: {
             Sudah memiliki wali kelas definitif
           </p>
         </div>
-        <div className="rounded-[20px] border border-amber-gold bg-amber-surface p-6">
+        <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6">
           <div className="flex items-center gap-2 text-amber-dark">
             <MasterIcon className="text-[18px]" name="warning" />
             <span className="font-eyebrow text-eyebrow uppercase">PERLU PERHATIAN</span>
@@ -662,7 +668,7 @@ function AssignByView(props: {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card">
+      <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 pt-5">
           <div className="flex items-center gap-2">
             {(
@@ -883,11 +889,17 @@ function AssignModalView(props: {
   return (
     <dialog
       aria-label="Kelola Penugasan Akademik"
-      className="fixed inset-0 z-50 m-auto flex w-full max-w-lg items-center justify-center bg-transparent p-4"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
+      <button
+        aria-label="Tutup modal"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
       <form
-        className="w-full overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
         onSubmit={(event) => {
           event.preventDefault();
           if (props.modal.type === 'homeroom') {
@@ -1067,8 +1079,8 @@ export function MasterStaffWorkspace() {
     }
   };
   return (
-    <div className="attendly text-body-md text-on-surface">
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-8 md:px-5">
+    <div className="attendly w-full text-body-md text-on-surface">
+      <div className="flex w-full flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle">
           <div className="flex items-center gap-2">
             {(
@@ -1156,7 +1168,7 @@ export function MasterStaffWorkspace() {
             saving={saving}
           />
         ) : null}
-      </main>
+      </div>
     </div>
   );
 }

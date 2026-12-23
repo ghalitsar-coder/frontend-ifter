@@ -13,8 +13,9 @@ import {
 } from '@/components/master-data/MasterStitchPrimitives';
 import { createSubject, loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
 import type { MasterData, MasterSubject } from '@/services/masterDataApi';
+import { Link } from '@/libs/I18nNavigation';
 import { PresensiApiError } from '@/services/presensiApi';
-import { downloadCsv } from '@/utils/csv';
+import { buildCsv, downloadCsv } from '@/utils/csv';
 
 type StatusFilter = 'all' | 'Aktif' | 'Nonaktif';
 type SortOrder = 'name' | 'code' | 'coverage';
@@ -56,7 +57,7 @@ function subjectCsv(data: MasterData) {
       `${coverage.teacherCount} Guru`,
     ];
   });
-  return [header, ...rows].map((row) => row.join(',')).join('\r\n');
+  return buildCsv([header, ...rows]);
 }
 
 function StatusPill(props: { status: 'Aktif' | 'Nonaktif' }) {
@@ -95,7 +96,11 @@ function SubjectRow(props: {
       <td className="px-6 py-4">
         <StatusPill status="Aktif" />
       </td>
-      <td className="px-6 py-4 font-label-md text-label-md text-text-primary tabular-nums">
+      <td
+        className={`px-6 py-4 font-label-md text-label-md tabular-nums ${
+          coverage.classCount > 0 ? 'text-text-primary' : 'font-medium text-amber-dark'
+        }`}
+      >
         {coverage.classCount > 0 ? `${coverage.classCount} Kelas` : 'Belum Ada Kelas'}
       </td>
       <td className="px-6 py-4 font-label-md text-label-md text-text-muted tabular-nums">
@@ -134,11 +139,17 @@ function AddSubjectModal(props: {
   return (
     <dialog
       aria-label="Tambah Mata Pelajaran"
-      className="fixed inset-0 z-50 m-auto flex w-full max-w-md items-center justify-center bg-transparent p-4"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
+      <button
+        aria-label="Tutup modal"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
       <form
-        className="w-full max-w-md overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
         onSubmit={(event) => {
           event.preventDefault();
           props.onSubmit({ kode: kode.trim(), nama: nama.trim() });
@@ -262,7 +273,13 @@ function SubjectDetailDrawer(props: {
       className="fixed inset-0 z-50 m-0 flex h-full w-full max-w-none justify-end bg-transparent p-0"
       open
     >
-      <div className="flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]">
+      <button
+        aria-label="Tutup panel"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
+      <div className="relative z-10 flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]">
         <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
           <div>
             <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
@@ -309,6 +326,22 @@ function SubjectDetailDrawer(props: {
               </p>
             ) : null}
           </div>
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-border-subtle px-6 py-4">
+          <Link
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+            href="/dashboard/master-data/guru-pegawai"
+          >
+            Kelola Penugasan Guru
+            <MasterIcon className="text-[16px]" name="arrow_forward" />
+          </Link>
+          <button
+            className="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover"
+            onClick={props.onClose}
+            type="button"
+          >
+            Tutup
+          </button>
         </div>
       </div>
     </dialog>
@@ -378,8 +411,8 @@ export function MasterSubjectCatalog() {
   };
 
   return (
-    <div className="attendly text-body-md text-on-surface">
-      <main className="mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-5 py-8">
+    <div className="attendly w-full text-body-md text-on-surface">
+      <div className="flex w-full flex-col gap-8">
         <MasterPageHeader
           actions={
             <>
@@ -399,11 +432,11 @@ export function MasterSubjectCatalog() {
                   setAddOpen(true);
                 }}
               >
-                + Tambah Mata Pelajaran
+                Tambah Mata Pelajaran
               </MasterButton>
             </>
           }
-          eyebrow="MODUL AKADEMIK A-02 • KATALOG MATA PELAJARAN"
+          eyebrow="Akademik"
           eyebrowTone="pine"
           subtitle="Kelola katalog mata pelajaran sekolah, status keaktifan, serta pantau cakupan penugasan guru pada setiap rombongan belajar."
           title="Master Data Mata Pelajaran"
@@ -429,7 +462,7 @@ export function MasterSubjectCatalog() {
         ) : null}
 
         <section className="grid grid-cols-12 items-stretch gap-5">
-          <div className="col-span-12 flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary lg:col-span-4">
+          <div className="col-span-12 flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary lg:col-span-4">
             <div className="flex items-center justify-between">
               <span className="font-eyebrow text-eyebrow tracking-wider text-on-primary-container uppercase">
                 TOTAL MATA PELAJARAN
@@ -449,7 +482,7 @@ export function MasterSubjectCatalog() {
             </div>
           </div>
 
-          <div className="col-span-12 flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-5">
+          <div className="col-span-12 flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6 lg:col-span-5">
             <div className="flex items-center justify-between">
               <span className="font-eyebrow text-eyebrow tracking-wider text-text-muted uppercase">
                 CAKUPAN PENUGASAN ROMBEL
@@ -479,7 +512,7 @@ export function MasterSubjectCatalog() {
             </div>
           </div>
 
-          <div className="col-span-12 flex flex-col justify-between rounded-[20px] border border-amber-gold bg-amber-surface p-6 lg:col-span-3">
+          <div className="col-span-12 flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6 lg:col-span-3">
             <div className="flex items-center gap-2 text-amber-dark">
               <MasterIcon className="text-[18px]" filled name="warning" />
               <span className="font-eyebrow text-eyebrow tracking-wider uppercase">
@@ -496,17 +529,22 @@ export function MasterSubjectCatalog() {
                 </span>
               ) : null}
             </div>
-            <a
-              className="inline-flex items-center gap-1 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:text-pine-hover"
-              href="#subject-catalog"
+            <button
+              className="inline-flex items-center gap-1 self-start font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:text-pine-hover"
+              onClick={() => {
+                if (unassigned[0]) {
+                  setDetail(unassigned[0]);
+                }
+              }}
+              type="button"
             >
               Tugaskan Sekarang →
-            </a>
+            </button>
           </div>
         </section>
 
         <section
-          className="flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card"
+          className="flex flex-col overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card"
           id="subject-catalog"
         >
           <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 md:flex-row md:items-center">
@@ -670,7 +708,7 @@ export function MasterSubjectCatalog() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       <AddSubjectModal
         error={addError}

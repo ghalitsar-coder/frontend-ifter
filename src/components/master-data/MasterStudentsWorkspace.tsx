@@ -102,6 +102,13 @@ function RombelCard(props: { data: MasterData; klass: MasterClass; onOpen: (klas
   );
 }
 
+const filterButtonClass = (selected: boolean) =>
+  `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-label-md text-label-md transition-colors focus-visible:ring-2 focus-visible:ring-pine-deep/30 focus-visible:outline-none ${
+    selected
+      ? 'bg-pine-deep font-semibold text-on-primary'
+      : 'bg-canvas-base text-text-muted hover:bg-pine-light/60 hover:text-text-primary'
+  }`;
+
 function RombelExplorer(props: {
   data: MasterData;
   onOpen: (klass: MasterClass) => void;
@@ -115,45 +122,32 @@ function RombelExplorer(props: {
     <section className="flex flex-col gap-4">
       <fieldset
         aria-label="Filter Tingkat Pendidikan"
-        className="flex flex-wrap items-center gap-6 border-b border-border-subtle"
+        className="flex flex-wrap items-center gap-2"
       >
         <button
-          className={`flex items-center gap-2 border-b-2 pb-3 font-label-md text-label-md transition-all ${
-            grade === 'all'
-              ? 'border-pine-deep font-bold text-pine-deep'
-              : 'border-transparent text-text-muted hover:text-text-primary'
-          }`}
+          className={filterButtonClass(grade === 'all')}
           onClick={() => {
             setGrade('all');
           }}
           type="button"
         >
-          <span className="font-caption text-[11px] font-bold tracking-wider opacity-70">00</span>
-          <span>Semua ({props.data.classes.length})</span>
+          Semua
+          <span className="font-caption text-caption tabular-nums opacity-70">
+            {props.data.classes.length}
+          </span>
         </button>
-        {grades.map((tingkat, index) => (
+        {grades.map((tingkat) => (
           <button
-            className={`flex items-center gap-2 border-b-2 pb-3 font-label-md text-label-md transition-all ${
-              grade === tingkat
-                ? 'border-pine-deep font-bold text-pine-deep'
-                : 'border-transparent text-text-muted hover:text-text-primary'
-            }`}
+            className={filterButtonClass(grade === tingkat)}
             key={tingkat}
             onClick={() => {
               setGrade(tingkat);
             }}
             type="button"
           >
-            <span
-              className={`font-caption text-[11px] font-bold tracking-wider ${
-                grade === tingkat ? 'text-amber-dark' : 'opacity-70'
-              }`}
-            >
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <span>
-              Tingkat {gradeLabel(tingkat)} (
-              {props.data.classes.filter((klass) => klass.tingkat === tingkat).length})
+            Tingkat {gradeLabel(tingkat)}
+            <span className="font-caption text-caption tabular-nums opacity-70">
+              {props.data.classes.filter((klass) => klass.tingkat === tingkat).length}
             </span>
           </button>
         ))}
@@ -188,7 +182,13 @@ function StudentDetailDrawer(props: {
       className="fixed inset-0 z-50 m-0 flex h-full w-full max-w-none justify-end bg-transparent p-0"
       open
     >
-      <div className="flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]">
+      <button
+        aria-label="Tutup panel"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
+      <div className="relative z-10 flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]">
         <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
           <div>
             <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
@@ -298,11 +298,17 @@ function AddStudentDialog(props: {
   return (
     <dialog
       aria-label="Tambah Siswa Baru"
-      className="fixed inset-0 z-50 m-auto flex w-full max-w-lg items-center justify-center bg-transparent p-4"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
+      <button
+        aria-label="Tutup modal"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
       <form
-        className="w-full overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
@@ -502,7 +508,7 @@ function ClassDetailView(props: {
   };
   const selectedCount = selected.size;
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 pt-6 pb-16">
+    <div className="flex w-full flex-col gap-6">
       <nav
         aria-label="Breadcrumb"
         className="flex flex-wrap items-center gap-2 font-label-md text-label-md text-text-muted"
@@ -831,10 +837,18 @@ function ClassDetailView(props: {
       {homeroomOpen ? (
         <dialog
           aria-label="Ubah Wali Kelas"
-          className="fixed inset-0 z-50 m-auto flex w-full max-w-md items-center justify-center bg-transparent p-4"
+          className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
           open
         >
-          <div className="w-full overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
+          <button
+            aria-label="Tutup modal"
+            className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+            onClick={() => {
+              setHomeroomOpen(false);
+            }}
+            type="button"
+          />
+          <div className="relative z-10 w-full max-w-md overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
             <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
               <div>
                 <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
@@ -901,7 +915,7 @@ function ClassDetailView(props: {
           </div>
         </dialog>
       ) : null}
-    </main>
+    </div>
   );
 }
 
@@ -955,18 +969,16 @@ export function MasterStudentsWorkspace() {
   const fullClasses = classes.filter((klass) => classStudents(data, klass.id).length >= CLASS_CAPACITY).length;
   const grades = [...new Set(classes.map((klass) => klass.tingkat))].toSorted((a, b) => a - b);
   return (
-    <div className="attendly text-body-md text-on-surface">
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 lg:px-5">
+    <div className="attendly w-full text-body-md text-on-surface">
+      <div className="flex w-full flex-col gap-6">
         <section className="flex flex-col justify-between gap-4 border-b border-border-subtle pb-5 lg:flex-row lg:items-end">
           <div className="flex max-w-3xl flex-col gap-2.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 font-eyebrow text-[11px] font-bold tracking-[0.12em] text-pine-deep uppercase">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-gold" />
-                <span>MODUL KESISWAAN C-01</span>
-              </span>
-              <span className="text-border-control">•</span>
-              <span className="font-caption text-caption font-medium text-text-muted">
                 Master Data Siswa
+              </span>
+              <span className="font-caption text-caption font-medium text-text-muted">
+                Kesiswaan
               </span>
             </div>
             <h1 className="text-[32px] leading-[1.08] font-extrabold tracking-[-0.025em] text-text-primary sm:text-[38px] lg:text-[42px]">
@@ -1101,7 +1113,7 @@ export function MasterStudentsWorkspace() {
             </div>
             <div className="flex items-center justify-between border-t border-amber-gold/30 pt-3">
               <a
-                className="inline-flex items-center gap-1 font-caption text-caption font-bold text-amber-dark hover:underline"
+                className="inline-flex items-center gap-1 font-caption text-caption font-bold text-amber-dark hover:text-amber-dark/80"
                 href="#rombel-grid"
               >
                 <span>Tindak Lanjut</span>
@@ -1143,7 +1155,7 @@ export function MasterStudentsWorkspace() {
                   Hasil pencarian cepat (lintas tingkat)
                 </span>
                 <button
-                  className="font-caption text-caption font-semibold text-pine-deep hover:underline"
+                  className="font-caption text-caption font-semibold text-pine-deep hover:text-pine-hover"
                   onClick={() => {
                     setSearch('');
                   }}
@@ -1208,7 +1220,7 @@ export function MasterStudentsWorkspace() {
             {inventory.isPending ? 'Memuat data siswa…' : 'Data siswa belum tersedia.'}
           </p>
         )}
-      </main>
+      </div>
 
       {addOpen && data ? (
         <AddStudentDialog

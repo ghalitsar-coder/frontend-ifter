@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from '@/libs/I18nNavigation';
 import { MasterIcon } from '@/components/master-data/MasterIcon';
 import { MasterPageHeader, MasterTableError } from '@/components/master-data/MasterStitchPrimitives';
 import { createHoliday, loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
@@ -164,11 +165,17 @@ function HolidayModal(props: {
   return (
     <dialog
       aria-label={editing ? 'Edit Hari Libur' : 'Tambah Hari Libur'}
-      className="fixed inset-0 z-50 m-auto flex w-full max-w-xl items-center justify-center bg-transparent p-4"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
+      <button
+        aria-label="Tutup modal"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
       <form
-        className="w-full overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+        className="relative z-10 w-full max-w-xl overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
         onSubmit={(event) => {
           event.preventDefault();
           if (props.year) {
@@ -414,7 +421,7 @@ function HolidayListPanel(props: {
   }
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-[20px] bg-pine-deep p-6 text-on-primary">
+      <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary">
         <span className="font-eyebrow text-eyebrow text-on-primary-container uppercase">
           {props.year ? `${props.year.nama} • SEMESTER ${props.year.semester.toUpperCase()}` : 'BELUM ADA PERIODE'}
         </span>
@@ -431,7 +438,7 @@ function HolidayListPanel(props: {
         </p>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-6">
+      <div className="flex flex-col gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
         <h3 className="font-label-md text-label-md font-bold text-text-primary">Daftar Hari Libur</h3>
         <div className="relative">
           <MasterIcon
@@ -592,8 +599,8 @@ export function MasterCalendarWorkspace() {
   };
 
   return (
-    <div className="attendly text-body-md text-on-surface">
-      <main className="mx-auto flex w-full max-w-[1240px] flex-col gap-6 px-5 py-8">
+    <div className="attendly w-full text-body-md text-on-surface">
+      <div className="flex w-full flex-col gap-6">
         <MasterPageHeader
           actions={
             <>
@@ -632,6 +639,12 @@ export function MasterCalendarWorkspace() {
                 <MasterIcon className="text-[18px]" name="add" />
                 <span>Tambah Hari Libur</span>
               </button>
+              <Link
+                className="inline-flex h-11 items-center gap-1 rounded-xl px-2 font-caption text-caption font-semibold text-pine-deep hover:underline"
+                href="/dashboard/master-data/tahun-ajaran"
+              >
+                Kelola Tahun Ajaran →
+              </Link>
             </>
           }
           eyebrow="MODUL AKADEMIK A-04 • MANAJEMEN HARI LIBUR"
@@ -650,7 +663,7 @@ export function MasterCalendarWorkspace() {
         ) : null}
 
         <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-8">
+          <div className="flex flex-col gap-5 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6 lg:col-span-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-4">
                 <h2 className="font-headline-sm text-headline-sm font-bold text-text-primary">
@@ -715,7 +728,7 @@ export function MasterCalendarWorkspace() {
           </div>
 
           <div className="flex flex-col gap-5 lg:col-span-4">
-            <div className="flex flex-col gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-6">
+            <div className="flex flex-col gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
               <div className="flex items-center justify-between">
                 <span className="font-eyebrow text-eyebrow text-text-muted uppercase">
                   DETAIL TANGGAL TERPILIH
@@ -791,7 +804,7 @@ export function MasterCalendarWorkspace() {
             />
           </div>
         </section>
-      </main>
+      </div>
 
       {modalOpen ? (
         <HolidayModal

@@ -10,6 +10,12 @@ export type NavBadgeTone =
   | 'surface'
   | 'present';
 
+export type NavSubItem = {
+  icon: string;
+  label: string;
+  href: string;
+};
+
 export type NavItem = {
   icon: string;
   label: string;
@@ -27,6 +33,11 @@ export type NavItem = {
   badge?: { label: string; tone: NavBadgeTone; box?: boolean };
   dot?: 'amber' | 'absent';
   arrow?: boolean;
+  /**
+   * Nested destinations rendered as an indented list under this row. Used by the admin "Draft"
+   * workspace, whose sub-pages used to live in the in-page master-data tab bar.
+   */
+  children?: NavSubItem[];
 };
 
 type NavSection = {
@@ -73,31 +84,53 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
         ],
       },
       {
-        title: 'Master Data & Rombel',
+        title: 'Draft',
         items: [
           {
-            icon: 'database',
-            label: '',
-            labelKey: 'nav_master_data',
-            href: '/dashboard/master-data',
-          },
-          {
-            icon: 'groups',
-            label: '',
-            labelKey: 'nav_master_students',
-            href: '/dashboard/master-data#classes',
-          },
-          {
-            icon: 'badge',
-            label: '',
-            labelKey: 'nav_master_staff',
-            href: '/dashboard/master-data#staff',
-          },
-          {
-            icon: 'assignment_ind',
-            label: '',
-            labelKey: 'nav_master_subjects',
-            href: '/dashboard/master-data#subjects',
+            icon: 'description',
+            label: 'Master Data',
+            children: [
+              {
+                icon: 'dashboard',
+                label: 'Ringkasan',
+                href: '/dashboard/master-data',
+              },
+              {
+                icon: 'menu_book',
+                label: 'Mata Pelajaran',
+                href: '/dashboard/master-data/mata-pelajaran',
+              },
+              {
+                icon: 'calendar_month',
+                label: 'Tahun Ajaran',
+                href: '/dashboard/master-data/tahun-ajaran',
+              },
+              {
+                icon: 'groups',
+                label: 'Siswa & Rombel',
+                href: '/dashboard/master-data/siswa',
+              },
+              {
+                icon: 'badge',
+                label: 'Guru & Pegawai',
+                href: '/dashboard/master-data/guru-pegawai',
+              },
+              {
+                icon: 'event_note',
+                label: 'Kalender Akademik',
+                href: '/dashboard/master-data/kalender',
+              },
+              {
+                icon: 'swap_vert',
+                label: 'Import & Export',
+                href: '/dashboard/master-data/import-export',
+              },
+              {
+                icon: 'account_balance',
+                label: 'Profil Sekolah',
+                href: '/dashboard/master-data/profil-sekolah',
+              },
+            ],
           },
         ],
       },
