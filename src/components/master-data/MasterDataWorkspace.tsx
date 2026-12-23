@@ -185,6 +185,20 @@ export function MasterDataWorkspace(props: { schoolId?: number }) {
       ) : null}
       {data ? (
         <>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover"
+              href="/dashboard/master-data/mata-pelajaran"
+            >
+              Katalog Mata Pelajaran
+            </Link>
+            <Link
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+              href="/dashboard/master-data/tahun-ajaran"
+            >
+              Tahun Ajaran &amp; Semester
+            </Link>
+          </div>
           <MasterProgress data={data} />
           <MasterTransfer
             schoolId={data.school.id}

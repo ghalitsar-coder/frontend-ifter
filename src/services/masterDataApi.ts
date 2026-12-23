@@ -51,7 +51,7 @@ export type MasterStaff = StaffIdentity & {
 };
 
 type SubjectInput = { kode: string; nama: string };
-type MasterSubject = SubjectInput & { id: number };
+export type MasterSubject = SubjectInput & { id: number };
 type MasterAssignment = { id: number; class_id: number; subject_id: number; teacher_id: number };
 type HolidayInput = {
   academic_year_id: number;
