@@ -18,7 +18,6 @@ import { DisciplineStudentHistoryModal } from '@/components/kedisiplinan/Discipl
 import type { StudentProfileTarget } from '@/components/kedisiplinan/DisciplineStudentHistoryModal';
 import { DisciplineViolationTypesModal } from '@/components/kedisiplinan/DisciplineViolationTypesModal';
 import { filterDisciplineIncidents } from '@/data/mockDiscipline';
-import { schoolDate } from '@/utils/schoolDate';
 import {
   deleteViolationRecord,
   DisciplineApiError,
@@ -44,6 +43,7 @@ import type {
   IncidentStatus,
   NewIncidentFormData,
 } from '@/types/discipline';
+import { schoolDate } from '@/utils/schoolDate';
 
 function getStudentAvatarBg(totalPoints: number): string {
   if (totalPoints >= 50) {
@@ -220,7 +220,9 @@ export function DisciplineManager({ readOnly = false }: { readOnly?: boolean } =
 
   const curMonthCount = incidents.filter((i) => i.date.startsWith(curMonthPrefix)).length;
   const prevMonthCount = incidents.filter((i) => i.date.startsWith(prevMonthPrefix)).length;
-  const inReviewCount = incidents.filter((i) => i.status === 'tinjau' || i.status === 'baru').length;
+  const inReviewCount = incidents.filter(
+    (i) => i.status === 'tinjau' || i.status === 'baru',
+  ).length;
   const counselorFollowupCount = incidents.filter((i) => i.status === 'tindak').length;
 
   const counts = {

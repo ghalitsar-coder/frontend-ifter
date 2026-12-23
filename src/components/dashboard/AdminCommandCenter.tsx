@@ -39,8 +39,7 @@ const GAP_BUTTON_CLASS: Record<GapTone, string> = {
   amber: 'bg-amber-gold text-pine-deep hover:bg-amber-hover',
   critical: 'bg-pine-deep text-on-primary hover:bg-pine-hover',
   primary: 'bg-pine-deep text-on-primary hover:bg-pine-hover',
-  outline:
-    'border border-border-control bg-surface-card text-pine-deep hover:bg-canvas-base',
+  outline: 'border border-border-control bg-surface-card text-pine-deep hover:bg-canvas-base',
 };
 
 function formatLongDate(timestamp: number) {
@@ -285,12 +284,7 @@ function romanGrade(tingkat: number) {
   return 'IX';
 }
 
-function ReadinessRow(props: {
-  title: string;
-  detail: string;
-  complete: boolean;
-  href: string;
-}) {
+function ReadinessRow(props: { title: string; detail: string; complete: boolean; href: string }) {
   return (
     <Link
       className="-mx-2 flex items-center justify-between gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-canvas-base"
@@ -326,9 +320,7 @@ function RecentActivitiesCard(props: {
     >
       <div>
         <div className="mb-space-md flex items-center justify-between gap-2">
-          <h2 className="font-headline-sm text-headline-sm text-text-primary">
-            Aktivitas Terbaru
-          </h2>
+          <h2 className="font-headline-sm text-headline-sm text-text-primary">Aktivitas Terbaru</h2>
           <span className="font-caption text-caption text-text-muted">Audit Log Live</span>
         </div>
 
@@ -563,10 +555,7 @@ function ExecutiveOverviewSection(props: {
   );
 }
 
-function ReadinessSection(props: {
-  stats: AdminStats;
-  data: MasterData | undefined;
-}) {
+function ReadinessSection(props: { stats: AdminStats; data: MasterData | undefined }) {
   const { stats, data } = props;
   const inactiveNonGuru = stats.nonGuruCount - stats.activeNonGuruCount;
   return (
@@ -778,8 +767,7 @@ export function AdminCommandCenter(props: { displayName: string }) {
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:-translate-y-px hover:bg-pine-hover active:scale-[0.98]"
                 href="/dashboard/master-data/siswa"
               >
-                <MasterIcon className="text-[18px]" name="person_add" />
-                + Tambah Siswa
+                <MasterIcon className="text-[18px]" name="person_add" />+ Tambah Siswa
               </Link>
             </div>
           </div>
@@ -809,10 +797,7 @@ export function AdminCommandCenter(props: { displayName: string }) {
         >
           <div className="mb-space-md flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <MasterIcon
-                className="text-[22px] text-amber-dark"
-                name="notification_important"
-              />
+              <MasterIcon className="text-[22px] text-amber-dark" name="notification_important" />
               <h2 className="font-headline-sm text-headline-sm text-text-primary">
                 Perlu Tindakan Segera
               </h2>
@@ -878,7 +863,10 @@ export function AdminCommandCenter(props: { displayName: string }) {
                 {stats.gradeCounts.map((item) => {
                   const pct =
                     stats.activeStudents.length > 0
-                      ? Math.round((item.students / Math.max(stats.activeStudents.length, maxStudentGrade)) * 1000) / 10
+                      ? Math.round(
+                          (item.students / Math.max(stats.activeStudents.length, maxStudentGrade)) *
+                            1000,
+                        ) / 10
                       : 0;
                   return (
                     <div key={item.tingkat}>
@@ -910,7 +898,7 @@ export function AdminCommandCenter(props: { displayName: string }) {
                 </span>
               </div>
               <Link
-                className="font-label-md text-label-md font-semibold text-pine-deep hover:underline tabular-nums"
+                className="font-label-md text-label-md font-semibold text-pine-deep tabular-nums hover:underline"
                 href="/dashboard/master-data/mata-pelajaran"
               >
                 {String(stats.subjectCoverage).replace('.', ',')}% ({stats.coveredSubjectCount}/
@@ -941,15 +929,13 @@ export function AdminCommandCenter(props: { displayName: string }) {
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-4 font-label-md text-label-md font-semibold text-on-primary transition-colors hover:bg-pine-hover active:scale-[0.98]"
               href="/dashboard/master-data/siswa"
             >
-              <MasterIcon className="text-[18px]" name="person_add" />
-              + Tambah Siswa
+              <MasterIcon className="text-[18px]" name="person_add" />+ Tambah Siswa
             </Link>
             <Link
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-canvas-base active:scale-[0.98]"
               href="/dashboard/master-data/guru-pegawai"
             >
-              <MasterIcon className="text-[18px]" name="badge" />
-              + Tambah Personel
+              <MasterIcon className="text-[18px]" name="badge" />+ Tambah Personel
             </Link>
             <Link
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-canvas-base active:scale-[0.98]"

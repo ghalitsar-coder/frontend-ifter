@@ -129,18 +129,18 @@ describe('disciplineExcel', () => {
       type: 'pattern',
       fgColor: { argb: 'FF173F36' },
     });
-    expect(sheet?.views).toEqual([expect.objectContaining({ state: 'frozen', ySplit: 4 })]);
+    expect(sheet?.views).toStrictEqual([expect.objectContaining({ state: 'frozen', ySplit: 4 })]);
     expect(sheet?.autoFilter).toBeDefined();
 
     // Long kronologi wraps text and expands height automatically
-    expect(sheet?.getRow(5).getCell(10).alignment?.wrapText).toBe(true);
-    expect((sheet?.getRow(5).height ?? 0) > 22).toBe(true);
+    expect(sheet?.getRow(5).getCell(10).alignment?.wrapText).toBeTruthy();
+    expect(sheet?.getRow(5).height ?? 0).toBeGreaterThan(22);
     expect(sheet?.getRow(5).getCell(5).border?.top?.style).toBe('thin');
 
     // Summary row at Row 7 (5 + 2 rows)
     expect(sheet?.getRow(7).getCell(2).value).toBe('TOTAL');
     expect(sheet?.getRow(7).getCell(9).value).toBe(53);
-    expect(sheet?.getRow(7).getCell(9).font?.bold).toBe(true);
+    expect(sheet?.getRow(7).getCell(9).font?.bold).toBeTruthy();
   });
 
   it('builds formatted matrix and per-class workbooks', async () => {

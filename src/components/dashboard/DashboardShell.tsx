@@ -165,7 +165,6 @@ const NavItemRow = (props: {
   );
 };
 
-
 const pathOf = (href: string) => href.split('?')[0] ?? href;
 
 const Callout = (props: { callout: RoleCallout }) => (

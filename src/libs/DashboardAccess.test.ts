@@ -91,12 +91,9 @@ describe(isAllowedPage, () => {
     },
   );
 
-  it.each(['guru', 'admin', 'school_admin', 'tu'])(
-    'denies %s access to kedisiplinan',
-    (role) => {
-      expect(isAllowedPage([role], 'kedisiplinan')).toBeFalsy();
-    },
-  );
+  it.each(['guru', 'admin', 'school_admin', 'tu'])('denies %s access to kedisiplinan', (role) => {
+    expect(isAllowedPage([role], 'kedisiplinan')).toBeFalsy();
+  });
 
   it.each(['kepala_sekolah', 'kepsek'])('allows %s read-only access to kedisiplinan', (role) => {
     expect(isAllowedPage([role], 'kedisiplinan')).toBeTruthy();

@@ -134,9 +134,7 @@ export function DisciplineFilterBar(props: {
             }}
             className="h-10 w-full rounded-xl border border-border bg-surface-container-low px-3 text-xs font-medium text-foreground focus:border-pine-deep focus:outline-hidden"
           >
-            <option value="bulan">
-              {t('filter_period_month', { period: schoolMonthYear() })}
-            </option>
+            <option value="bulan">{t('filter_period_month', { period: schoolMonthYear() })}</option>
             <option value="7hari">{t('filter_period_week')}</option>
             <option value="semester">{t('filter_period_semester')}</option>
           </select>

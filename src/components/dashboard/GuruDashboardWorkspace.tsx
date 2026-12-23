@@ -13,7 +13,12 @@ type HomeroomStudent = Awaited<ReturnType<typeof getHomeroomStudents>>[number];
 const TEACHING_SLOTS = [
   { time: '07:30 - 09:00', room: 'Ruang 204', subject: 'Mata Pelajaran 1', status: 'Selesai' },
   { time: '09:15 - 10:45', room: 'Ruang 206', subject: 'Mata Pelajaran 2', status: 'LIVE' },
-  { time: '11:00 - 12:30', room: 'Ruang 301', subject: 'Mata Pelajaran 3', status: 'Belum Dimulai' },
+  {
+    time: '11:00 - 12:30',
+    room: 'Ruang 301',
+    subject: 'Mata Pelajaran 3',
+    status: 'Belum Dimulai',
+  },
 ];
 
 function initialsOf(name: string) {
@@ -116,8 +121,8 @@ export function GuruDashboardWorkspace(props: { displayName: string }) {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border-control bg-surface-card px-4 py-2.5 font-label-md text-[13px] font-semibold text-pine-deep shadow-sm hover:bg-surface-container"
               href="/dashboard/presensi"
             >
-              <MasterIcon className="text-[18px]" name="fact_check" />
-              + Mulai Input Absensi Kelas Hari Ini
+              <MasterIcon className="text-[18px]" name="fact_check" />+ Mulai Input Absensi Kelas
+              Hari Ini
             </Link>
             <Link
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border-control bg-surface-card px-4 py-2.5 font-label-md text-[13px] font-semibold text-pine-deep shadow-sm hover:bg-surface-container"
@@ -209,7 +214,7 @@ export function GuruDashboardWorkspace(props: { displayName: string }) {
                   {slot.room}
                 </p>
                 <Link
-                  className="inline-flex items-center gap-1 font-caption text-caption font-semibold text-pine-deep hover:underline"
+                  className="inline-flex items-center gap-1 font-caption text-caption font-semibold text-pine-deep hover:text-pine-hover"
                   href="/dashboard/presensi"
                 >
                   Buka Lembar Absen
@@ -231,7 +236,7 @@ export function GuruDashboardWorkspace(props: { displayName: string }) {
               </p>
             </div>
             <Link
-              className="inline-flex items-center gap-1.5 font-caption text-caption font-semibold text-pine-deep hover:underline"
+              className="inline-flex items-center gap-1.5 font-caption text-caption font-semibold text-pine-deep hover:text-pine-hover"
               href="/dashboard/siswa-kelas"
             >
               Lihat Daftar Siswa Selengkapnya
@@ -308,7 +313,7 @@ export function GuruDashboardWorkspace(props: { displayName: string }) {
                       </td>
                       <td className="px-5 py-4">
                         <Link
-                          className="inline-flex items-center gap-1 font-caption text-caption font-semibold text-pine-deep hover:underline"
+                          className="inline-flex items-center gap-1 font-caption text-caption font-semibold text-pine-deep hover:text-pine-hover"
                           href={`/dashboard/kedisiplinan?student=${student.id}`}
                         >
                           Detail
@@ -335,9 +340,7 @@ export function GuruDashboardWorkspace(props: { displayName: string }) {
             </div>
             <MasterIcon className="text-[20px] text-amber-dark" name="warning" />
           </div>
-          {watchlist.isPending ? (
-            <p className="text-sm text-text-muted">Memuat pantauan…</p>
-          ) : null}
+          {watchlist.isPending ? <p className="text-sm text-text-muted">Memuat pantauan…</p> : null}
           {!watchlist.isPending && watch.length === 0 ? (
             <p className="font-caption text-caption text-text-muted">
               Tidak ada siswa yang memerlukan tindakan khusus.

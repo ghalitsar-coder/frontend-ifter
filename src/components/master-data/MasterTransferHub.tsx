@@ -211,7 +211,7 @@ function OverviewView(props: {
       />
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] bg-pine-deep p-6 text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-on-primary-container uppercase">
               Total Data Siswa
@@ -228,7 +228,7 @@ function OverviewView(props: {
             Aktif terdaftar di {countOf(data, 'classes')} rombel
           </p>
         </div>
-        <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-text-muted uppercase">
               Total Data Staf &amp; Guru
@@ -245,7 +245,7 @@ function OverviewView(props: {
             Pendidik &amp; tenaga kependidikan
           </p>
         </div>
-        <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-amber-gold bg-amber-surface p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-amber-dark uppercase">
               Status Sinkronisasi
@@ -311,7 +311,7 @@ function OverviewView(props: {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
+      <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
         <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
           <div>
             <h2 className="font-label-md text-label-md font-bold text-text-primary">
@@ -348,7 +348,7 @@ function OverviewView(props: {
             <tbody className="divide-y divide-border-subtle">
               {props.history.slice(0, 5).map((entry) => (
                 <tr key={entry.id}>
-                  <td className="px-5 py-3 font-mono font-caption text-caption text-pine-deep">
+                  <td className="px-5 py-3 font-caption font-mono text-caption text-pine-deep">
                     {entry.id}
                   </td>
                   <td className="px-5 py-3 font-label-md text-label-md text-text-primary">
@@ -477,7 +477,8 @@ function ImportView(props: {
     } catch (error) {
       let reason = error instanceof Error ? error.message : 'Permintaan gagal.';
       if (error instanceof PresensiApiError && error.status === 409) {
-        reason = 'Data sudah ada atau konflik dengan data terbaru. Muat ulang lalu periksa kembali.';
+        reason =
+          'Data sudah ada atau konflik dengan data terbaru. Muat ulang lalu periksa kembali.';
       }
       props.onRecord({
         type: 'Import',
@@ -515,7 +516,7 @@ function ImportView(props: {
         </p>
       </div>
 
-      <section className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-5">
+      <section className="rounded-[20px] border border-border-subtle bg-surface-card p-5 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
         <fieldset className="input-group space-y-4" disabled={busy}>
           <label className="block">
             <span className="font-label-md text-label-md font-semibold text-text-primary">
@@ -748,7 +749,7 @@ function ExportView(props: {
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+          <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
             <h2 className="mb-3 font-eyebrow text-eyebrow text-text-muted uppercase">
               1. Pilih Entitas
             </h2>
@@ -776,7 +777,7 @@ function ExportView(props: {
             </div>
           </div>
 
-          <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+          <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-eyebrow text-eyebrow text-text-muted uppercase">
                 2. Pilih Kolom yang Diekspor
@@ -823,7 +824,7 @@ function ExportView(props: {
         </div>
 
         <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+          <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
             <h2 className="font-headline-sm text-headline-sm text-text-primary">
               Ringkasan Export
             </h2>
@@ -849,9 +850,7 @@ function ExportView(props: {
             </dl>
             <div className="mt-4 rounded-xl border border-border-subtle bg-canvas-base px-3.5 py-2.5">
               <p className="font-caption text-caption text-text-muted">Nama File Output</p>
-              <p className="font-label-md text-label-md font-semibold text-pine-deep">
-                {fileName}
-              </p>
+              <p className="font-label-md text-label-md font-semibold text-pine-deep">{fileName}</p>
             </div>
             <button
               className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover disabled:opacity-50"
@@ -902,12 +901,12 @@ function HistoryView(props: { history: HistoryEntry[] }) {
           Riwayat Import &amp; Export Data
         </h1>
         <p className="max-w-2xl font-body-md text-body-md text-text-muted">
-          Pantau seluruh aktivitas unggah dan unduh data master sekolah, ringkasan pemrosesan
-          baris, serta log kesalahan sistem secara terpusat.
+          Pantau seluruh aktivitas unggah dan unduh data master sekolah, ringkasan pemrosesan baris,
+          serta log kesalahan sistem secara terpusat.
         </p>
       </div>
 
-      <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
+      <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
         <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 lg:flex-row lg:items-center">
           <div className="relative max-w-md flex-1">
             <MasterIcon
@@ -950,16 +949,22 @@ function HistoryView(props: { history: HistoryEntry[] }) {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-border-subtle bg-canvas-base/50">
-                {['ID Operasi', 'Tipe', 'Entitas', 'Nama File', 'Ringkasan Baris', 'Status', 'Waktu'].map(
-                  (label) => (
-                    <th
-                      className="px-5 py-3.5 font-eyebrow text-eyebrow tracking-wider text-text-muted uppercase"
-                      key={label}
-                    >
-                      {label}
-                    </th>
-                  ),
-                )}
+                {[
+                  'ID Operasi',
+                  'Tipe',
+                  'Entitas',
+                  'Nama File',
+                  'Ringkasan Baris',
+                  'Status',
+                  'Waktu',
+                ].map((label) => (
+                  <th
+                    className="px-5 py-3.5 font-eyebrow text-eyebrow tracking-wider text-text-muted uppercase"
+                    key={label}
+                  >
+                    {label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -978,7 +983,7 @@ function HistoryView(props: { history: HistoryEntry[] }) {
               ) : null}
               {filtered.map((entry) => (
                 <tr key={entry.id}>
-                  <td className="px-5 py-4 font-mono font-caption text-caption text-pine-deep">
+                  <td className="px-5 py-4 font-caption font-mono text-caption text-pine-deep">
                     {entry.id}
                   </td>
                   <td className="px-5 py-4 font-label-md text-label-md text-text-primary">
@@ -1030,10 +1035,7 @@ export function MasterTransferHub() {
     retry: false,
   });
   const record = (entry: Omit<HistoryEntry, 'id'>) => {
-    setHistory((prev) => [
-      { ...entry, id: `OP-${Date.now().toString().slice(-8)}` },
-      ...prev,
-    ]);
+    setHistory((prev) => [{ ...entry, id: `OP-${Date.now().toString().slice(-8)}` }, ...prev]);
   };
   return (
     <div className="attendly w-full text-body-md text-on-surface">
@@ -1078,10 +1080,16 @@ export function MasterTransferHub() {
         ) : null}
         {tab === 'history' ? <HistoryView history={history} /> : null}
         <div className="flex flex-wrap items-center justify-between gap-3 font-caption text-caption text-text-muted">
-          <Link className="font-semibold text-pine-deep hover:text-pine-hover" href="/dashboard/master-data">
+          <Link
+            className="font-semibold text-pine-deep hover:text-pine-hover"
+            href="/dashboard/master-data"
+          >
             ← Kembali ke Master Data
           </Link>
-          <Link className="font-semibold text-pine-deep hover:text-pine-hover" href="/dashboard/audit-log">
+          <Link
+            className="font-semibold text-pine-deep hover:text-pine-hover"
+            href="/dashboard/audit-log"
+          >
             Lihat Riwayat di Audit Log →
           </Link>
         </div>

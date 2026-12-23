@@ -67,13 +67,12 @@ export const HeroSection = (props: {
       <h1 className="max-w-4xl font-display-hero text-display-hero tracking-tight text-balance text-text-primary">
         Presensi Siswa Jadi Lebih Mudah,
         <br />
-        <span className="font-serif text-primary italic">Cepat, dan Tertib.</span>
+        <span className="text-primary italic">Cepat, dan Tertib.</span>
       </h1>
 
       <p className="mt-space-lg max-w-2xl font-body-lg text-body-lg leading-relaxed text-balance text-text-muted">
-        Catat kehadiran siswa dan guru dalam hitungan detik langsung dari ruang kelas, validasi
-        otomatis via kode QR atau daftar murid terpadu, serta rekapitulasi poin kedisiplinan dan
-        integrasi Dapodik tanpa kerumitan administrasi manual.
+        Catat kehadiran siswa dan guru dalam hitungan detik dari ruang kelas, dengan validasi QR,
+        rekap poin kedisiplinan, dan integrasi Dapodik.
       </p>
 
       <div className="mt-space-xl flex w-full flex-col items-center gap-space-md sm:w-auto sm:flex-row">

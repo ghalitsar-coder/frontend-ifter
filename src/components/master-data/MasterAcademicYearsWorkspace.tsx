@@ -117,7 +117,7 @@ function PeriodCard(props: { row: PeriodRow }) {
   const { row } = props;
   if (row.status === 'Aktif') {
     return (
-      <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border-2 border-pine-deep bg-surface-card p-5 ring-2 ring-amber-gold/40">
+      <div className="flex flex-col justify-between gap-4 rounded-[20px] border-2 border-pine-deep bg-surface-card p-5 shadow-[0_8px_24px_rgba(23,63,54,0.05)] ring-2 ring-amber-gold/40">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-status-present px-2.5 py-1 font-caption text-caption font-semibold text-text-primary">
@@ -145,7 +145,7 @@ function PeriodCard(props: { row: PeriodRow }) {
     );
   }
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-5 transition-colors hover:border-pine-deep/40">
+    <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-5 shadow-[0_8px_24px_rgba(23,63,54,0.05)] transition-colors hover:border-pine-deep/40">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span
@@ -456,7 +456,7 @@ function PeriodArchiveTable(props: {
     .filter((row) => status === 'Semua' || row.status === status);
 
   return (
-    <section className="space-y-5 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+    <section className="space-y-5 rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative w-full lg:w-72">
           <MasterIcon
@@ -707,7 +707,7 @@ export function MasterAcademicYearsWorkspace() {
         ) : null}
 
         {active ? (
-          <section className="relative overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary md:p-8">
+          <section className="relative overflow-hidden rounded-[20px] bg-pine-deep p-6 text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.05)] md:p-8">
             <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-pine-hover/60" />
             <div className="pointer-events-none absolute right-12 -bottom-24 h-48 w-48 rounded-full border border-amber-gold/20" />
             <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
@@ -761,7 +761,7 @@ export function MasterAcademicYearsWorkspace() {
             </div>
           </section>
         ) : (
-          <section className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6 font-body-md text-body-md text-amber-dark">
+          <section className="rounded-[20px] border border-amber-gold bg-amber-surface p-6 font-body-md text-body-md text-amber-dark shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
             Belum ada tahun ajaran aktif. Tambahkan tahun ajaran lalu aktifkan salah satu periode.
           </section>
         )}

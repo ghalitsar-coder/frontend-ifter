@@ -140,7 +140,7 @@ export function DisciplineStudentHistoryModal(props: {
             <div className="rounded-xl border border-border p-6 text-center text-muted-foreground">
               Memuat riwayat lengkap siswa...
             </div>
-          ) : loadError ? (
+          ) : (loadError ? (
             <div
               role="alert"
               className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700"
@@ -263,7 +263,7 @@ export function DisciplineStudentHistoryModal(props: {
                 )}
               </section>
             </>
-          )}
+          ))}
         </div>
 
         <div className="flex justify-end border-t border-border bg-surface-container-low px-6 py-3">

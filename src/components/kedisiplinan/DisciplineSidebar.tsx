@@ -116,10 +116,7 @@ function WatchlistActionButton(props: {
  * @param e - Click event.
  * @param violationTypes - Optional active rule catalog rows to include in PDF.
  */
-async function handleHandbookDownload(
-  e: React.MouseEvent,
-  violationTypes?: ViolationTypeRecord[],
-) {
+async function handleHandbookDownload(e: React.MouseEvent, violationTypes?: ViolationTypeRecord[]) {
   e.preventDefault();
   await downloadHandbookPdf(violationTypes);
 }
@@ -232,55 +229,55 @@ export function DisciplineSidebar(props: {
       <div className="space-y-5">
         {/* Card 2: Alur Penanganan BK */}
         <div className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-xs">
-        <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-pine-deep uppercase">
-          <Headphones className="size-4" />
-          <span>{t('counseling_flow_title')}</span>
+          <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-pine-deep uppercase">
+            <Headphones className="size-4" />
+            <span>{t('counseling_flow_title')}</span>
+          </div>
+
+          <ol className="relative my-2 ml-2.5 space-y-4 border-l border-border text-xs">
+            <li className="ml-4">
+              <div className="absolute top-1 -left-1.5 size-2.5 rounded-full bg-pine-deep" />
+              <p className="font-bold text-foreground">{t('flow_step_1_title')}</p>
+              <p className="text-[11px] text-muted-foreground">{t('flow_step_1_desc')}</p>
+            </li>
+            <li className="ml-4">
+              <div className="absolute top-1 -left-1.5 size-2.5 rounded-full bg-amber-gold" />
+              <p className="font-bold text-foreground">{t('flow_step_2_title')}</p>
+              <p className="text-[11px] text-muted-foreground">{t('flow_step_2_desc')}</p>
+            </li>
+            <li className="ml-4">
+              <div className="absolute top-1 -left-1.5 size-2.5 rounded-full bg-pine-hover" />
+              <p className="font-bold text-foreground">{t('flow_step_3_title')}</p>
+              <p className="text-[11px] text-muted-foreground">{t('flow_step_3_desc')}</p>
+            </li>
+          </ol>
+
+          <div className="border-t border-border pt-2">
+            <a
+              href="#download-handbook"
+              onClick={(e) => {
+                void handleHandbookDownload(e, props.violationTypes);
+              }}
+              className="flex items-center justify-between text-xs font-semibold text-pine-deep hover:underline"
+            >
+              <span>{t('btn_download_handbook')}</span>
+              <Download className="size-3.5" />
+            </a>
+          </div>
         </div>
 
-        <ol className="relative my-2 ml-2.5 space-y-4 border-l border-border text-xs">
-          <li className="ml-4">
-            <div className="absolute top-1 -left-1.5 size-2.5 rounded-full bg-pine-deep" />
-            <p className="font-bold text-foreground">{t('flow_step_1_title')}</p>
-            <p className="text-[11px] text-muted-foreground">{t('flow_step_1_desc')}</p>
-          </li>
-          <li className="ml-4">
-            <div className="absolute top-1 -left-1.5 size-2.5 rounded-full bg-amber-gold" />
-            <p className="font-bold text-foreground">{t('flow_step_2_title')}</p>
-            <p className="text-[11px] text-muted-foreground">{t('flow_step_2_desc')}</p>
-          </li>
-          <li className="ml-4">
-            <div className="absolute top-1 -left-1.5 size-2.5 rounded-full bg-pine-hover" />
-            <p className="font-bold text-foreground">{t('flow_step_3_title')}</p>
-            <p className="text-[11px] text-muted-foreground">{t('flow_step_3_desc')}</p>
-          </li>
-        </ol>
-
-        <div className="border-t border-border pt-2">
-          <a
-            href="#download-handbook"
-            onClick={(e) => {
-              void handleHandbookDownload(e, props.violationTypes);
-            }}
-            className="flex items-center justify-between text-xs font-semibold text-pine-deep hover:underline"
-          >
-            <span>{t('btn_download_handbook')}</span>
-            <Download className="size-3.5" />
-          </a>
+        {/* Card 3: System Status Banner */}
+        <div className="space-y-2 rounded-2xl bg-pine-deep p-4 text-white shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold tracking-wider text-amber-gold uppercase">
+              {t('sync_banner_title')}
+            </span>
+            <span className="inline-block size-2 rounded-full bg-amber-gold" />
+          </div>
+          <p className="text-xs leading-relaxed font-medium text-emerald-100">
+            {t('sync_banner_desc')}
+          </p>
         </div>
-      </div>
-
-      {/* Card 3: System Status Banner */}
-      <div className="space-y-2 rounded-2xl bg-pine-deep p-4 text-white shadow-xs">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold tracking-wider text-amber-gold uppercase">
-            {t('sync_banner_title')}
-          </span>
-          <span className="inline-block size-2 rounded-full bg-amber-gold" />
-        </div>
-        <p className="text-xs leading-relaxed font-medium text-emerald-100">
-          {t('sync_banner_desc')}
-        </p>
-      </div>
       </div>
     </aside>
   );

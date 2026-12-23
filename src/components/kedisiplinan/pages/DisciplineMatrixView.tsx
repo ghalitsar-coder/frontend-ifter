@@ -19,12 +19,12 @@ import {
   exportDisciplineMatrixExcel,
 } from '@/components/kedisiplinan/disciplineExcel';
 import { Link } from '@/libs/I18nNavigation';
-import { schoolDate } from '@/utils/schoolDate';
 import { fetchSchoolStudents, fetchStudentViolations } from '@/services/disciplineApi';
 import type { SchoolStudentRecord, StudentViolationRecord } from '@/services/disciplineApi';
 import { getClasses } from '@/services/presensiApi';
 import type { ClassRecord } from '@/services/presensiApi';
 import { downloadCsv } from '@/utils/csv';
+import { schoolDate } from '@/utils/schoolDate';
 import {
   buildDisciplineMatrix,
   classDetailCsv,
@@ -143,7 +143,8 @@ export function DisciplineMatrixView() {
   };
 
   const handleExportExcel = async () => {
-    const filterLabel = selectedTingkat === 'all' ? 'Semua Tingkat (1–6)' : `Kelas ${selectedTingkat}`;
+    const filterLabel =
+      selectedTingkat === 'all' ? 'Semua Tingkat (1–6)' : `Kelas ${selectedTingkat}`;
     await exportDisciplineMatrixExcel(rows, {
       exportDate: schoolDate(),
       filterLabel,

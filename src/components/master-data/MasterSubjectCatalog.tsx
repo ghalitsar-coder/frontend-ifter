@@ -11,9 +11,9 @@ import {
   MasterTableError,
   MasterTableLoading,
 } from '@/components/master-data/MasterStitchPrimitives';
+import { Link } from '@/libs/I18nNavigation';
 import { createSubject, loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
 import type { MasterData, MasterSubject } from '@/services/masterDataApi';
-import { Link } from '@/libs/I18nNavigation';
 import { PresensiApiError } from '@/services/presensiApi';
 import { buildCsv, downloadCsv } from '@/utils/csv';
 
@@ -462,7 +462,7 @@ export function MasterSubjectCatalog() {
         ) : null}
 
         <section className="grid grid-cols-12 items-stretch gap-5">
-          <div className="col-span-12 flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary lg:col-span-4">
+          <div className="col-span-12 flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-4">
             <div className="flex items-center justify-between">
               <span className="font-eyebrow text-eyebrow tracking-wider text-on-primary-container uppercase">
                 TOTAL MATA PELAJARAN
@@ -482,7 +482,7 @@ export function MasterSubjectCatalog() {
             </div>
           </div>
 
-          <div className="col-span-12 flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6 lg:col-span-5">
+          <div className="col-span-12 flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-5">
             <div className="flex items-center justify-between">
               <span className="font-eyebrow text-eyebrow tracking-wider text-text-muted uppercase">
                 CAKUPAN PENUGASAN ROMBEL
@@ -512,7 +512,7 @@ export function MasterSubjectCatalog() {
             </div>
           </div>
 
-          <div className="col-span-12 flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6 lg:col-span-3">
+          <div className="col-span-12 flex flex-col justify-between rounded-[20px] border border-amber-gold bg-amber-surface p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-3">
             <div className="flex items-center gap-2 text-amber-dark">
               <MasterIcon className="text-[18px]" filled name="warning" />
               <span className="font-eyebrow text-eyebrow tracking-wider uppercase">
@@ -544,7 +544,7 @@ export function MasterSubjectCatalog() {
         </section>
 
         <section
-          className="flex flex-col overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card"
+          className="flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.05)]"
           id="subject-catalog"
         >
           <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 md:flex-row md:items-center">

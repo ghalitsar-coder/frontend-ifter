@@ -73,9 +73,7 @@ function BiodataTab(props: { profile: DashboardProfile | null; roles: string[] }
           />
         </label>
         <label className="block">
-          <span className="mb-2 block font-label-md text-label-md text-text-primary">
-            Sekolah
-          </span>
+          <span className="mb-2 block font-label-md text-label-md text-text-primary">Sekolah</span>
           <input
             className="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
             readOnly
@@ -187,7 +185,12 @@ function SecurityTab() {
 }
 
 function NotificationTab() {
-  const [alerts, setAlerts] = useState({ absent: true, points: true, letters: true, weekly: false });
+  const [alerts, setAlerts] = useState({
+    absent: true,
+    points: true,
+    letters: true,
+    weekly: false,
+  });
   const rows: { key: keyof typeof alerts; title: string; description: string }[] = [
     {
       key: 'absent',
@@ -308,7 +311,10 @@ function DevicesTab() {
  * @param props - Read-only profile from the session and the account roles.
  * @returns The account profile workspace.
  */
-export function ProfileSettingsWorkspace(props: { profile: DashboardProfile | null; roles: string[] }) {
+export function ProfileSettingsWorkspace(props: {
+  profile: DashboardProfile | null;
+  roles: string[];
+}) {
   const [tab, setTab] = useState<ProfileTab>('biodata');
   const { profile } = props;
   return (
@@ -335,9 +341,7 @@ export function ProfileSettingsWorkspace(props: { profile: DashboardProfile | nu
               {initialsOf(profile?.name ?? 'Guru')}
             </div>
             <div className="min-w-0">
-              <p className="font-eyebrow text-eyebrow text-amber-gold uppercase">
-                Profil Pengguna
-              </p>
+              <p className="font-eyebrow text-eyebrow text-amber-gold uppercase">Profil Pengguna</p>
               <h2 className="font-headline-sm text-headline-sm text-on-primary">
                 {profile?.name ?? 'Pengguna'}
               </h2>

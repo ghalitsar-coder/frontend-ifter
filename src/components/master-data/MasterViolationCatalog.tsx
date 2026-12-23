@@ -42,7 +42,9 @@ const CATEGORY_BAR: Record<CategoryKey, string> = {
 const VIOLATION_QUERY_KEY = ['discipline', 'violation-types'] as const;
 
 function isCategory(value: string): value is CategoryKey {
-  return value === 'atribut' || value === 'kerapihan' || value === 'perilaku' || value === 'lainnya';
+  return (
+    value === 'atribut' || value === 'kerapihan' || value === 'perilaku' || value === 'lainnya'
+  );
 }
 
 function isSortOrder(value: string): value is SortOrder {
@@ -98,9 +100,7 @@ function ViolationFormDrawer(props: {
   const editing = props.record;
   const [kode, setKode] = useState(editing?.kode ?? '');
   const [nama, setNama] = useState(editing?.nama ?? '');
-  const [kategori, setKategori] = useState<CategoryKey>(
-    editing ? categoryOf(editing) : 'atribut',
-  );
+  const [kategori, setKategori] = useState<CategoryKey>(editing ? categoryOf(editing) : 'atribut');
   const [poin, setPoin] = useState(editing?.poin_default ?? 5);
   const [active, setActive] = useState(editing?.is_active ?? true);
 
@@ -134,7 +134,7 @@ function ViolationFormDrawer(props: {
             <div className="font-eyebrow text-eyebrow text-text-muted">
               KATALOG TATA TERTIB • {editing ? 'EDIT ATURAN' : 'TAMBAH ATURAN BARU'}
             </div>
-            <h2 className="font-headline-sm text-headline-sm text-text-primary mt-1.5">
+            <h2 className="mt-1.5 font-headline-sm text-headline-sm text-text-primary">
               {editing ? 'Detail & Edit Aturan' : 'Tambah Jenis Pelanggaran'}
             </h2>
           </div>
@@ -327,7 +327,7 @@ function ConfirmDeleteDialog(props: {
           <span className="font-eyebrow text-eyebrow tracking-wider text-amber-dark uppercase">
             KONFIRMASI HAPUS
           </span>
-          <h2 className="font-headline-sm text-headline-sm text-text-primary mt-1">
+          <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
             Hapus {props.record.nama}?
           </h2>
           <p className="mt-2 font-body-md text-body-md text-text-muted">
@@ -406,13 +406,10 @@ function ViolationTable(props: {
   }
   const filtered = props.records
     .filter((record) => category === 'Semua' || categoryOf(record) === category)
-    .filter((record) =>
-      status === 'Semua' ? true : record.is_active === (status === 'Aktif'),
-    )
+    .filter((record) => (status === 'Semua' ? true : record.is_active === (status === 'Aktif')))
     .filter(
       (record) =>
-        query.length === 0 ||
-        `${record.kode} ${record.nama}`.toLowerCase().includes(query),
+        query.length === 0 || `${record.kode} ${record.nama}`.toLowerCase().includes(query),
     )
     .toSorted((a, b) => {
       if (sort === 'poin-desc') {
@@ -425,15 +422,14 @@ function ViolationTable(props: {
     });
 
   return (
-    <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
+    <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
       <fieldset
         aria-label="Kategori pelanggaran"
         className="flex items-center gap-2 overflow-x-auto border-b border-border-subtle px-6 pt-5"
       >
         {(['Semua', ...CATEGORY_ORDER] as const).map((option) => {
           const selected = category === option;
-          const count =
-            option === 'Semua' ? props.records.length : counts[option];
+          const count = option === 'Semua' ? props.records.length : counts[option];
           return (
             <button
               className={`rounded-t-xl border-b-2 px-4 py-2.5 font-label-md text-label-md whitespace-nowrap transition-colors ${
@@ -540,10 +536,7 @@ function ViolationTable(props: {
             {!props.loading &&
               !props.error &&
               filtered.map((record) => (
-                <tr
-                  className="transition-colors duration-150 hover:bg-canvas-base"
-                  key={record.id}
-                >
+                <tr className="transition-colors duration-150 hover:bg-canvas-base" key={record.id}>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className="inline-flex items-center rounded-lg border border-border-subtle bg-surface-container-low px-2.5 py-1 font-mono text-caption font-semibold text-pine-deep">
                       {record.kode}
@@ -559,7 +552,7 @@ function ViolationTable(props: {
                       {categoryLabel(record)}
                     </span>
                   </td>
-                  <td className="px-6 py-4 font-label-md text-label-md font-semibold text-text-primary whitespace-nowrap">
+                  <td className="px-6 py-4 font-label-md text-label-md font-semibold whitespace-nowrap text-text-primary">
                     {record.poin_default} Poin
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -694,7 +687,7 @@ export function MasterViolationCatalog() {
         ) : null}
 
         <section className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-          <div className="flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary lg:col-span-3">
+          <div className="flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-3">
             <div>
               <p className="font-eyebrow text-eyebrow text-on-primary-container">
                 TOTAL JENIS PELANGGARAN
@@ -703,7 +696,9 @@ export function MasterViolationCatalog() {
                 <span className="font-headline-xl text-headline-xl leading-none text-amber-gold">
                   {inventory.isPending ? '…' : records.length}
                 </span>
-                <span className="font-label-md text-label-md text-on-primary-container">Aturan</span>
+                <span className="font-label-md text-label-md text-on-primary-container">
+                  Aturan
+                </span>
               </div>
             </div>
             <div className="mt-6 flex items-center gap-2 border-t border-pine-hover pt-4">
@@ -714,7 +709,7 @@ export function MasterViolationCatalog() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="font-eyebrow text-eyebrow text-text-muted">
                 DISTRIBUSI KATEGORI &amp; BOBOT POIN
@@ -724,7 +719,7 @@ export function MasterViolationCatalog() {
             <CategoryDistribution records={records} />
           </div>
 
-          <div className="flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6 lg:col-span-4">
+          <div className="flex flex-col justify-between rounded-[20px] border border-amber-gold bg-amber-surface p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-4">
             <div>
               <div className="mb-3 flex items-center gap-2">
                 <MasterIcon className="text-[18px] text-amber-dark" name="info" />

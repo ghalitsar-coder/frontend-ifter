@@ -375,7 +375,10 @@ export function DisciplineWatchlistView({ readOnly = false }: { readOnly?: boole
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={readOnly ? 5 : 6} className="py-10 text-center text-muted-foreground">
+                  <td
+                    colSpan={readOnly ? 5 : 6}
+                    className="py-10 text-center text-muted-foreground"
+                  >
                     Tidak ada siswa dalam daftar pembinaan pada kategori ini.
                   </td>
                 </tr>

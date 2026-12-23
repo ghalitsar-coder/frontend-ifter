@@ -69,10 +69,7 @@ export const FeaturesSection = () => (
     <div className="mx-auto max-w-7xl">
       <div className="mb-space-2xl flex flex-col justify-between gap-space-md md:flex-row md:items-end">
         <div>
-          <span className="font-eyebrow text-eyebrow font-semibold tracking-widest text-primary uppercase">
-            3 Pilar Solusi Utama
-          </span>
-          <h2 className="mt-1 font-headline-xl text-headline-xl tracking-tight text-text-primary">
+          <h2 className="font-headline-xl text-headline-xl tracking-tight text-text-primary">
             Presensi &amp; Ketertiban Tanpa Beban Administrasi
           </h2>
         </div>

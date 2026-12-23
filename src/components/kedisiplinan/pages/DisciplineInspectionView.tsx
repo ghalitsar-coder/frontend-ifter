@@ -277,8 +277,11 @@ export function DisciplineInspectionView({ readOnly = false }: { readOnly?: bool
   const [metaStatus, setMetaStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [rosterStatus, setRosterStatus] = useState<{ key: string; loaded: boolean } | null>(null);
   const selectionKey = `${selectedClassId}:${inspectionDate}`;
-  const { canChangeChecklist: rawCanChangeChecklist, loadFailed, rosterReady } =
-    checklistAvailability(metaStatus, rosterStatus, selectionKey, submitting);
+  const {
+    canChangeChecklist: rawCanChangeChecklist,
+    loadFailed,
+    rosterReady,
+  } = checklistAvailability(metaStatus, rosterStatus, selectionKey, submitting);
   const canChangeChecklist = !readOnly && rawCanChangeChecklist;
   const canSaveChecklist = canChangeChecklist && students.length > 0;
 

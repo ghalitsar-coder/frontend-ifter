@@ -26,7 +26,9 @@ function initialsOf(name: string) {
 }
 
 function classStudents(data: MasterData | undefined, classId: number) {
-  return (data?.students ?? []).filter((student) => student.is_active && student.class_id === classId);
+  return (data?.students ?? []).filter(
+    (student) => student.is_active && student.class_id === classId,
+  );
 }
 
 function gradeOf(record: MasterClass) {
@@ -46,7 +48,11 @@ function gradeLabel(tingkat: number) {
   return String(tingkat);
 }
 
-function RombelCard(props: { data: MasterData; klass: MasterClass; onOpen: (klass: MasterClass) => void }) {
+function RombelCard(props: {
+  data: MasterData;
+  klass: MasterClass;
+  onOpen: (klass: MasterClass) => void;
+}) {
   const { data, klass } = props;
   const students = classStudents(data, klass.id);
   const homeroom = data.staff.find((staff) => staff.id === klass.wali_kelas_id);
@@ -56,7 +62,9 @@ function RombelCard(props: { data: MasterData; klass: MasterClass; onOpen: (klas
     <article className="group flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-card p-5 transition-all duration-150 hover:border-pine-deep/50">
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[20px] font-bold tracking-tight text-text-primary">{klass.nama_kelas}</h2>
+          <h2 className="text-[20px] font-bold tracking-tight text-text-primary">
+            {klass.nama_kelas}
+          </h2>
           <span
             className={`inline-flex items-center rounded px-2 py-0.5 font-caption text-[11px] font-semibold ${
               full ? 'bg-amber-surface text-amber-dark' : 'bg-status-present/70 text-pine-deep'
@@ -109,10 +117,7 @@ const filterButtonClass = (selected: boolean) =>
       : 'bg-canvas-base text-text-muted hover:bg-pine-light/60 hover:text-text-primary'
   }`;
 
-function RombelExplorer(props: {
-  data: MasterData;
-  onOpen: (klass: MasterClass) => void;
-}) {
+function RombelExplorer(props: { data: MasterData; onOpen: (klass: MasterClass) => void }) {
   const [grade, setGrade] = useState<'all' | number>('all');
   const classes = props.data.classes.filter((klass) => grade === 'all' || klass.tingkat === grade);
   const grades = [...new Set(props.data.classes.map((klass) => klass.tingkat))].toSorted(
@@ -166,11 +171,7 @@ function RombelExplorer(props: {
   );
 }
 
-function StudentDetailDrawer(props: {
-  data: MasterData;
-  studentId: number;
-  onClose: () => void;
-}) {
+function StudentDetailDrawer(props: { data: MasterData; studentId: number; onClose: () => void }) {
   const student = props.data.students.find((item) => item.id === props.studentId);
   const klass = props.data.classes.find((item) => item.id === student?.class_id);
   if (!student) {
@@ -194,10 +195,10 @@ function StudentDetailDrawer(props: {
             <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
               DETAIL SISWA
             </p>
-            <h2 className="font-headline-sm text-headline-sm text-text-primary mt-1">
+            <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
               {student.nama}
             </h2>
-            <p className="font-caption text-caption text-text-muted mt-1">
+            <p className="mt-1 font-caption text-caption text-text-muted">
               {klass?.nama_kelas ?? 'Belum masuk kelas'}
             </p>
           </div>
@@ -319,7 +320,7 @@ function AddStudentDialog(props: {
             <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
               MASTER DATA SISWA
             </p>
-            <h2 className="font-headline-sm text-headline-sm text-text-primary mt-1">
+            <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
               Tambah Siswa Baru
             </h2>
           </div>
@@ -481,14 +482,11 @@ function ClassDetailView(props: {
   const rows = students
     .filter(
       (student) =>
-        query.length === 0 ||
-        `${student.nama} ${student.nis ?? ''}`.toLowerCase().includes(query),
+        query.length === 0 || `${student.nama} ${student.nis ?? ''}`.toLowerCase().includes(query),
     )
     .filter(() => (status === 'all' ? true : status === 'Aktif'))
     .toSorted((a, b) =>
-      sort === 'nis'
-        ? (a.nis ?? '').localeCompare(b.nis ?? '')
-        : a.nama.localeCompare(b.nama),
+      sort === 'nis' ? (a.nis ?? '').localeCompare(b.nis ?? '') : a.nama.localeCompare(b.nama),
     );
   const toggle = (id: number) => {
     setSelected((prev) => {
@@ -854,7 +852,7 @@ function ClassDetailView(props: {
                 <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
                   WALI KELAS {klass.nama_kelas}
                 </p>
-                <h2 className="font-headline-sm text-headline-sm text-text-primary mt-1">
+                <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
                   Ubah Wali Kelas
                 </h2>
               </div>
@@ -960,13 +958,16 @@ export function MasterStudentsWorkspace() {
   const students = (data?.students ?? []).filter((student) => student.is_active);
   const classes = data?.classes ?? [];
   const query = search.trim().toLowerCase();
-  const matches = query.length === 0
-    ? []
-    : students.filter((student) =>
-        `${student.nama} ${student.nis ?? ''}`.toLowerCase().includes(query),
-      );
+  const matches =
+    query.length === 0
+      ? []
+      : students.filter((student) =>
+          `${student.nama} ${student.nis ?? ''}`.toLowerCase().includes(query),
+        );
   const quota = classes.length * CLASS_CAPACITY;
-  const fullClasses = classes.filter((klass) => classStudents(data, klass.id).length >= CLASS_CAPACITY).length;
+  const fullClasses = classes.filter(
+    (klass) => classStudents(data, klass.id).length >= CLASS_CAPACITY,
+  ).length;
   const grades = [...new Set(classes.map((klass) => klass.tingkat))].toSorted((a, b) => a - b);
   return (
     <div className="attendly w-full text-body-md text-on-surface">
@@ -990,10 +991,7 @@ export function MasterStudentsWorkspace() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-            <MasterSecondaryButton
-              className="h-10 rounded-lg px-4"
-              icon="upload_file"
-            >
+            <MasterSecondaryButton className="h-10 rounded-lg px-4" icon="upload_file">
               Import / Export Excel
             </MasterSecondaryButton>
             <button
@@ -1021,7 +1019,10 @@ export function MasterStudentsWorkspace() {
           </div>
         ) : null}
 
-        <section aria-label="Ringkasan Tingkat Sekolah" className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+        <section
+          aria-label="Ringkasan Tingkat Sekolah"
+          className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12"
+        >
           <div className="flex flex-col justify-between gap-5 rounded-lg bg-[#173F36] p-6 text-on-primary lg:col-span-5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-eyebrow text-[11px] tracking-[0.12em] text-on-primary-container uppercase">
@@ -1076,7 +1077,9 @@ export function MasterStudentsWorkspace() {
                     <div
                       className="h-full bg-pine-deep"
                       key={tingkat}
-                      style={{ width: `${classes.length === 0 ? 0 : (count / classes.length) * 100}%` }}
+                      style={{
+                        width: `${classes.length === 0 ? 0 : (count / classes.length) * 100}%`,
+                      }}
                       title={`Tingkat ${gradeLabel(tingkat)}: ${count} Rombel`}
                     />
                   );
@@ -1235,4 +1238,3 @@ export function MasterStudentsWorkspace() {
     </div>
   );
 }
-

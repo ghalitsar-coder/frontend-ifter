@@ -2,9 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from '@/libs/I18nNavigation';
 import { MasterIcon } from '@/components/master-data/MasterIcon';
-import { MasterPageHeader, MasterTableError } from '@/components/master-data/MasterStitchPrimitives';
+import {
+  MasterPageHeader,
+  MasterTableError,
+} from '@/components/master-data/MasterStitchPrimitives';
+import { Link } from '@/libs/I18nNavigation';
 import { loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
 
 const TIMEZONES = [
@@ -79,10 +82,14 @@ function JenjangField(props: { value: string | undefined }) {
   );
 }
 
-function SchoolHero(props: { school: { nama: string; jenjang: string } | undefined; zoneValue: string; zoneAbbr: string }) {
+function SchoolHero(props: {
+  school: { nama: string; jenjang: string } | undefined;
+  zoneValue: string;
+  zoneAbbr: string;
+}) {
   const { school } = props;
   return (
-    <section className="relative overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-8">
+    <section className="relative overflow-hidden rounded-[20px] bg-pine-deep p-8 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
       <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-amber-gold/10" />
       <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
         <div className="flex items-start gap-6 sm:items-center">
@@ -108,7 +115,9 @@ function SchoolHero(props: { school: { nama: string; jenjang: string } | undefin
         </div>
         <div className="grid grid-cols-1 gap-4 border-t border-on-primary-container/20 pt-5 sm:grid-cols-3 lg:grid-cols-1 lg:gap-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 lg:text-right">
           <div>
-            <p className="font-caption text-caption text-on-primary-container">Jenjang Pendidikan</p>
+            <p className="font-caption text-caption text-on-primary-container">
+              Jenjang Pendidikan
+            </p>
             <p className="mt-0.5 font-label-md text-label-md font-semibold text-on-primary">
               {school?.jenjang ?? '—'}
             </p>
@@ -131,9 +140,12 @@ function SchoolHero(props: { school: { nama: string; jenjang: string } | undefin
   );
 }
 
-function IdentityForm(props: { school: { nama: string; jenjang: string } | undefined; note: string }) {
+function IdentityForm(props: {
+  school: { nama: string; jenjang: string } | undefined;
+  note: string;
+}) {
   return (
-    <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+    <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
       <div className="mb-6 border-b border-border-subtle pb-5">
         <h3 className="font-headline-sm text-headline-sm text-text-primary">
           Identitas Resmi Sekolah
@@ -188,8 +200,10 @@ function TimezoneCard(props: { timezone: string; onChange: (value: string) => vo
   const zone = TIMEZONES.find((item) => item.value === props.timezone) ?? TIMEZONES[0];
   const zoneValue = zone?.value ?? 'Asia/Jakarta';
   return (
-    <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
-      <h3 className="font-headline-sm text-headline-sm text-text-primary">Konfigurasi Zona Waktu</h3>
+    <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
+      <h3 className="font-headline-sm text-headline-sm text-text-primary">
+        Konfigurasi Zona Waktu
+      </h3>
       <p className="mt-1.5 mb-5 font-caption text-caption text-text-muted">
         Zona waktu digunakan sebagai acuan waktu pencatatan aktivitas dan kehadiran sekolah.
       </p>
@@ -236,7 +250,7 @@ function MetadataCard(props: {
   activeYear: string | undefined;
 }) {
   return (
-    <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+    <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
       <h3 className="mb-4 font-headline-sm text-headline-sm text-text-primary">
         Ringkasan &amp; Metadata
       </h3>
@@ -329,10 +343,7 @@ export function MasterSchoolProfileWorkspace() {
             <IdentityForm note={readOnlyNote} school={school} />
           </div>
           <div className="col-span-12 flex flex-col gap-5 lg:col-span-5">
-            <TimezoneCard
-              onChange={setTimezone}
-              timezone={timezone}
-            />
+            <TimezoneCard onChange={setTimezone} timezone={timezone} />
             <MetadataCard
               activeYear={inventory.data?.academic_years.find((year) => year.is_active)?.nama}
               school={school}

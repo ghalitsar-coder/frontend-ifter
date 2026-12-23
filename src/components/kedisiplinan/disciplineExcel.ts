@@ -93,10 +93,7 @@ function formatIncidentStatusLabel(status: DisciplineIncident['status']): string
  * Populate an ExcelJS workbook with formatted letterhead, frozen pine headers,
  * auto-wrapped rows with dynamic heights, thin grid borders, summary footer, and print setup.
  */
-function populateStructuredSheet(
-  workbook: Workbook,
-  options: StructuredSheetOptions,
-): Workbook {
+function populateStructuredSheet(workbook: Workbook, options: StructuredSheetOptions): Workbook {
   const sheet = workbook.addWorksheet(sanitizeSheetName(options.sheetName), {
     views: [{ state: 'frozen', ySplit: 4 }],
     pageSetup: {
@@ -332,7 +329,7 @@ export function populateIncidentsWorkbook(
       if (colKey === 'status' && row.status === 'Selesai') {
         return { fillArgb: 'FFD1FAE5', fontArgb: 'FF065F46', bold: true };
       }
-      return undefined;
+      return;
     },
   });
 }
@@ -404,7 +401,7 @@ export function populateMatrixWorkbook(
       if (colKey === 'poin' && Number(row.poin) >= 30) {
         return { fillArgb: 'FFFEE2E2', fontArgb: 'FFB91C1C', bold: true };
       }
-      return undefined;
+      return;
     },
   });
 }
@@ -465,7 +462,7 @@ export function populateClassStudentsWorkbook(
       if (colKey === 'status' && row.status === 'Tertib') {
         return { fillArgb: 'FFD1FAE5', fontArgb: 'FF065F46', bold: true };
       }
-      return undefined;
+      return;
     },
   });
 }

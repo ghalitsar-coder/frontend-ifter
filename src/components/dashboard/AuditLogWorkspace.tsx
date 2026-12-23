@@ -440,7 +440,8 @@ function EventDetailDrawer(props: {
     {
       name: 'status_http',
       before: 'Tertunda (pending)',
-      after: event.status === null ? 'Belum terkonfirmasi' : `${event.status} (${statusLabel(event)})`,
+      after:
+        event.status === null ? 'Belum terkonfirmasi' : `${event.status} (${statusLabel(event)})`,
     },
   ];
 
@@ -571,7 +572,7 @@ function EventDetailDrawer(props: {
                         <span className="mb-0.5 block font-caption text-caption text-pine-deep">
                           SESUDAH (AFTER)
                         </span>
-                        <span className="break-all font-label-md text-label-md font-semibold text-text-primary">
+                        <span className="font-label-md text-label-md font-semibold break-all text-text-primary">
                           {field.after}
                         </span>
                       </div>
@@ -628,7 +629,9 @@ function EventDetailDrawer(props: {
             </h3>
             <div className="space-y-4 rounded-2xl border border-border-subtle bg-surface-card p-4">
               <div>
-                <p className="mb-1 font-caption text-caption text-text-muted">Alasan / Keterangan</p>
+                <p className="mb-1 font-caption text-caption text-text-muted">
+                  Alasan / Keterangan
+                </p>
                 <p className="font-label-md text-label-md text-text-primary">
                   Tindakan {label} tercatat otomatis pada modul {mod.label}.
                   {event.resource_id === null
@@ -748,9 +751,18 @@ function ActivityAnalyticsSection(props: {
           style={{ gridTemplateColumns: `repeat(${props.dailyBuckets.length}, minmax(0, 1fr))` }}
         >
           {props.dailyBuckets.map((bucket) => {
-            const modH = bucket.modCount > 0 ? Math.max(8, Math.round((bucket.modCount / props.maxDaily) * 100)) : 0;
-            const authH = bucket.authCount > 0 ? Math.max(8, Math.round((bucket.authCount / props.maxDaily) * 100)) : 0;
-            const failH = bucket.failCount > 0 ? Math.max(6, Math.round((bucket.failCount / props.maxDaily) * 100)) : 0;
+            const modH =
+              bucket.modCount > 0
+                ? Math.max(8, Math.round((bucket.modCount / props.maxDaily) * 100))
+                : 0;
+            const authH =
+              bucket.authCount > 0
+                ? Math.max(8, Math.round((bucket.authCount / props.maxDaily) * 100))
+                : 0;
+            const failH =
+              bucket.failCount > 0
+                ? Math.max(6, Math.round((bucket.failCount / props.maxDaily) * 100))
+                : 0;
             return (
               <div
                 className="flex h-full flex-col items-center justify-end gap-0.5"
@@ -810,7 +822,8 @@ function ActivityAnalyticsSection(props: {
         ) : (
           <div className="mt-5 space-y-4">
             {props.moduleDistribution.map((entry) => {
-              const pct = props.totalCount === 0 ? 0 : Math.round((entry.count / props.totalCount) * 100);
+              const pct =
+                props.totalCount === 0 ? 0 : Math.round((entry.count / props.totalCount) * 100);
               return (
                 <div key={entry.meta.label}>
                   <div className="mb-1.5 flex justify-between font-caption text-caption">
@@ -861,7 +874,9 @@ function AuditLogView(props: {
   const filtered = filterAuditEvents(rangeEvents, filter);
 
   const totalCount = rangeEvents.length;
-  const modCount = rangeEvents.filter((event) => !isFailed(event) && isModificationEvent(event)).length;
+  const modCount = rangeEvents.filter(
+    (event) => !isFailed(event) && isModificationEvent(event),
+  ).length;
   const authCount = rangeEvents.filter((event) => !isFailed(event) && isAuthEvent(event)).length;
   const failCount = rangeEvents.filter((event) => isFailed(event)).length;
 
@@ -881,10 +896,21 @@ function AuditLogView(props: {
   const dateRangeStart = dailyBuckets[0]?.label ?? '';
   const dateRangeEnd = dailyBuckets.at(-1)?.label ?? '';
   const rangeSummary =
-    dateRangeStart && dateRangeEnd ? `${dateRangeStart}–${dateRangeEnd}` : RANGE_LABELS[filter.range];
+    dateRangeStart && dateRangeEnd
+      ? `${dateRangeStart}–${dateRangeEnd}`
+      : RANGE_LABELS[filter.range];
 
   const exportCsv = () => {
-    const header = ['EVENT ID', 'WAKTU', 'AKTOR', 'ACTION', 'MODUL', 'TARGET', 'REQUEST ID', 'STATUS'];
+    const header = [
+      'EVENT ID',
+      'WAKTU',
+      'AKTOR',
+      'ACTION',
+      'MODUL',
+      'TARGET',
+      'REQUEST ID',
+      'STATUS',
+    ];
     const rows = filtered.map((event) => [
       eventCode(event),
       formatDate(event.created_at),
@@ -967,7 +993,10 @@ function AuditLogView(props: {
           <div className="my-6">
             <div aria-hidden="true" className="flex h-12 items-end gap-1.5">
               {dailyBuckets.slice(-14).map((bucket) => {
-                const heightPct = bucket.total === 0 ? 12 : Math.max(20, Math.round((bucket.total / maxDaily) * 100));
+                const heightPct =
+                  bucket.total === 0
+                    ? 12
+                    : Math.max(20, Math.round((bucket.total / maxDaily) * 100));
                 return (
                   <div
                     className={`flex-1 rounded-t-sm transition-colors ${sparkBarClass(bucket.total, maxDaily)}`}
@@ -1545,7 +1574,7 @@ function RequestLogView(props: { events: AuditEvent[]; loading: boolean; error: 
                       <td className="px-4 py-4 font-label-md text-label-md whitespace-nowrap text-text-primary">
                         {formatDate(item.event.created_at)}
                       </td>
-                      <td className="px-4 py-4 font-mono font-caption text-caption whitespace-nowrap text-pine-deep">
+                      <td className="px-4 py-4 font-caption font-mono text-caption whitespace-nowrap text-pine-deep">
                         {item.requestId}
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap">
@@ -1553,7 +1582,7 @@ function RequestLogView(props: { events: AuditEvent[]; loading: boolean; error: 
                           {item.method}
                         </span>
                       </td>
-                      <td className="px-4 py-4 font-mono font-caption text-caption text-text-primary">
+                      <td className="px-4 py-4 font-caption font-mono text-caption text-text-primary">
                         {item.endpoint}
                       </td>
                       <td className="px-4 py-4 font-caption text-caption whitespace-nowrap text-text-muted">

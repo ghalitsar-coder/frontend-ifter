@@ -2,9 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from '@/libs/I18nNavigation';
 import { MasterIcon } from '@/components/master-data/MasterIcon';
-import { MasterPageHeader, MasterTableError } from '@/components/master-data/MasterStitchPrimitives';
+import {
+  MasterPageHeader,
+  MasterTableError,
+} from '@/components/master-data/MasterStitchPrimitives';
+import { Link } from '@/libs/I18nNavigation';
 import { createHoliday, loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
 import type { AcademicYearRecord, MasterHoliday } from '@/services/masterDataApi';
 import { PresensiApiError } from '@/services/presensiApi';
@@ -27,7 +30,20 @@ const MONTHS = [
   'November',
   'Desember',
 ];
-const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
 
 const KIND_LABEL: Record<HolidayKind, string> = {
   nasional: 'Nasional',
@@ -191,9 +207,12 @@ function HolidayModal(props: {
         <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
           <div>
             <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
-              KALENDER AKADEMIK • {props.year ? `${props.year.nama} ${props.year.semester.toUpperCase()}` : 'BELUM ADA PERIODE'}
+              KALENDER AKADEMIK •{' '}
+              {props.year
+                ? `${props.year.nama} ${props.year.semester.toUpperCase()}`
+                : 'BELUM ADA PERIODE'}
             </p>
-            <h2 className="font-headline-sm text-headline-sm text-text-primary mt-1">
+            <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
               {editing ? 'Edit Hari Libur' : 'Tambah Hari Libur'}
             </h2>
           </div>
@@ -421,9 +440,11 @@ function HolidayListPanel(props: {
   }
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary">
+      <div className="rounded-[20px] bg-pine-deep p-6 text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
         <span className="font-eyebrow text-eyebrow text-on-primary-container uppercase">
-          {props.year ? `${props.year.nama} • SEMESTER ${props.year.semester.toUpperCase()}` : 'BELUM ADA PERIODE'}
+          {props.year
+            ? `${props.year.nama} • SEMESTER ${props.year.semester.toUpperCase()}`
+            : 'BELUM ADA PERIODE'}
         </span>
         <div className="flex items-baseline gap-2">
           <span className="font-headline-lg text-headline-lg font-extrabold text-amber-gold">
@@ -438,8 +459,10 @@ function HolidayListPanel(props: {
         </p>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
-        <h3 className="font-label-md text-label-md font-bold text-text-primary">Daftar Hari Libur</h3>
+      <div className="flex flex-col gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
+        <h3 className="font-label-md text-label-md font-bold text-text-primary">
+          Daftar Hari Libur
+        </h3>
         <div className="relative">
           <MasterIcon
             className="absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
@@ -663,7 +686,7 @@ export function MasterCalendarWorkspace() {
         ) : null}
 
         <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6 lg:col-span-8">
+          <div className="flex flex-col gap-5 rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-4">
                 <h2 className="font-headline-sm text-headline-sm font-bold text-text-primary">
@@ -728,7 +751,7 @@ export function MasterCalendarWorkspace() {
           </div>
 
           <div className="flex flex-col gap-5 lg:col-span-4">
-            <div className="flex flex-col gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+            <div className="flex flex-col gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
               <div className="flex items-center justify-between">
                 <span className="font-eyebrow text-eyebrow text-text-muted uppercase">
                   DETAIL TANGGAL TERPILIH

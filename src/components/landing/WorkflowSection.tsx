@@ -40,10 +40,7 @@ export const WorkflowSection = () => (
   >
     <div className="mx-auto max-w-7xl">
       <div className="mx-auto mb-space-2xl max-w-2xl text-center">
-        <span className="font-eyebrow text-eyebrow font-semibold tracking-widest text-primary uppercase">
-          Alur Penggunaan Mudah
-        </span>
-        <h2 className="mt-1 font-headline-xl text-headline-xl tracking-tight text-text-primary">
+        <h2 className="font-headline-xl text-headline-xl tracking-tight text-text-primary">
           3 Langkah Menuju Sekolah Tertib &amp; Modern
         </h2>
         <p className="mt-2 font-body-md text-body-md text-text-muted">

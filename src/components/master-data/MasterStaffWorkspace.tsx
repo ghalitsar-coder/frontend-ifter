@@ -3,7 +3,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MasterIcon } from '@/components/master-data/MasterIcon';
-import { MasterPageHeader, MasterTableError } from '@/components/master-data/MasterStitchPrimitives';
+import {
+  MasterPageHeader,
+  MasterTableError,
+} from '@/components/master-data/MasterStitchPrimitives';
 import {
   assignSubject,
   loadMasterData,
@@ -146,7 +149,7 @@ function StaffDrawer(props: {
             <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
               DETAIL PROFIL PERSONEL
             </p>
-            <h2 className="font-headline-sm text-headline-sm text-text-primary mt-1">
+            <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
               {staff.nama}
             </h2>
           </div>
@@ -275,16 +278,16 @@ function DirectorView(props: {
       />
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] bg-pine-deep p-6 text-on-primary lg:col-span-3">
+        <div className="flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-3">
           <div>
-            <p className="font-eyebrow text-eyebrow text-on-primary-container">
-              TOTAL PERSONEL
-            </p>
+            <p className="font-eyebrow text-eyebrow text-on-primary-container">TOTAL PERSONEL</p>
             <div className="mt-4 flex items-baseline gap-2">
               <span className="font-headline-xl text-headline-xl leading-none text-amber-gold tabular-nums">
                 {props.data.staff.length}
               </span>
-              <span className="font-label-md text-label-md text-on-primary-container">Personel</span>
+              <span className="font-label-md text-label-md text-on-primary-container">
+                Personel
+              </span>
             </div>
           </div>
           <div className="mt-6 flex items-center gap-2 border-t border-pine-hover pt-4">
@@ -294,7 +297,7 @@ function DirectorView(props: {
             </p>
           </div>
         </div>
-        <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6 lg:col-span-4">
+        <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-4">
           <div className="mb-4 flex items-center justify-between">
             <p className="font-eyebrow text-eyebrow text-text-muted">JENIS PERSONEL</p>
           </div>
@@ -306,16 +309,14 @@ function DirectorView(props: {
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-label-md text-label-md text-text-primary">
-                Staff &amp; TU
-              </span>
+              <span className="font-label-md text-label-md text-text-primary">Staff &amp; TU</span>
               <span className="font-headline-sm text-headline-sm text-pine-deep tabular-nums">
                 {staffCount}
               </span>
             </div>
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6 lg:col-span-5">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-amber-gold bg-amber-surface p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-5">
           <div className="flex items-center gap-2 text-amber-dark">
             <MasterIcon className="text-[18px]" name="verified" />
             <span className="font-eyebrow text-eyebrow uppercase">STATUS KEPEGAWAIAN</span>
@@ -329,7 +330,7 @@ function DirectorView(props: {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
+      <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
         <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 lg:flex-row lg:items-center">
           <fieldset
             aria-label="Filter jenis personel"
@@ -472,7 +473,7 @@ function ClassAssignments(props: {
   return (
     <div className="space-y-6">
       {props.klass.wali_kelas_id === null ? (
-        <section className="flex flex-col justify-between gap-4 rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-5 sm:flex-row sm:items-center">
+        <section className="flex flex-col justify-between gap-4 rounded-[20px] border border-amber-gold bg-amber-surface p-5 shadow-[0_8px_24px_rgba(23,63,54,0.05)] sm:flex-row sm:items-center">
           <div>
             <p className="font-eyebrow text-eyebrow text-amber-dark uppercase">PERLU TINDAKAN</p>
             <h2 className="font-label-md text-label-md font-semibold text-text-primary">
@@ -493,7 +494,7 @@ function ClassAssignments(props: {
           </button>
         </section>
       ) : null}
-      <section className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+      <section className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="font-label-md text-label-md font-semibold text-text-primary">
@@ -599,10 +600,7 @@ function SubjectAssignments(props: { data: MasterData; subject: MasterSubject })
   );
 }
 
-function AssignByView(props: {
-  data: MasterData;
-  onModal: (modal: AssignModal) => void;
-}) {
+function AssignByView(props: { data: MasterData; onModal: (modal: AssignModal) => void }) {
   const [view, setView] = useState<AssignmentView>('guru');
   const [selectedClassId, setSelectedClassId] = useState<number>(
     () => props.data.classes[0]?.id ?? 0,
@@ -614,9 +612,7 @@ function AssignByView(props: {
   const selectedSubject = props.data.subjects.find((subject) => subject.id === selectedSubjectId);
   const teachers = activeStaff(props.data).filter(isGuru);
   const activeClasses = props.data.classes.length;
-  const classesWithoutHomeroom = props.data.classes.filter(
-    (klass) => klass.wali_kelas_id === null,
-  );
+  const classesWithoutHomeroom = props.data.classes.filter((klass) => klass.wali_kelas_id === null);
 
   return (
     <div className="space-y-6">
@@ -628,7 +624,7 @@ function AssignByView(props: {
       />
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+        <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-text-muted">KESIAPAN PENGAJAR</span>
             <MasterIcon className="text-[20px] text-pine-deep" name="school" />
@@ -640,7 +636,7 @@ function AssignByView(props: {
             Pendidik aktif terdaftar di direktori
           </p>
         </div>
-        <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card p-6">
+        <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
           <div className="flex items-center justify-between">
             <span className="font-eyebrow text-eyebrow text-text-muted">WALI KELAS</span>
             <MasterIcon className="text-[20px] text-pine-deep" name="meeting_room" />
@@ -652,7 +648,7 @@ function AssignByView(props: {
             Sudah memiliki wali kelas definitif
           </p>
         </div>
-        <div className="rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-amber-gold bg-amber-surface p-6">
+        <div className="rounded-[20px] border border-amber-gold bg-amber-surface p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
           <div className="flex items-center gap-2 text-amber-dark">
             <MasterIcon className="text-[18px]" name="warning" />
             <span className="font-eyebrow text-eyebrow uppercase">PERLU PERHATIAN</span>
@@ -668,7 +664,7 @@ function AssignByView(props: {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[20px] shadow-[0_8px_24px_rgba(23,63,54,0.05)] border border-border-subtle bg-surface-card">
+      <section className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 pt-5">
           <div className="flex items-center gap-2">
             {(
@@ -914,7 +910,7 @@ function AssignModalView(props: {
             <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
               PENUGASAN AKADEMIK
             </p>
-            <h2 className="font-headline-sm text-headline-sm text-text-primary mt-1">
+            <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
               {props.modal.type === 'homeroom'
                 ? `Tetapkan Wali Kelas ${homeroomClass?.nama_kelas ?? ''}`
                 : 'Kelola Penugasan Akademik Guru'}
@@ -941,7 +937,9 @@ function AssignModalView(props: {
               }}
               value={staffId}
             >
-              {props.modal.type === 'homeroom' ? <option value={0}>— Lepas wali kelas —</option> : null}
+              {props.modal.type === 'homeroom' ? (
+                <option value={0}>— Lepas wali kelas —</option>
+              ) : null}
               {teachers.map((staff) => (
                 <option key={staff.id} value={staff.id}>
                   {staff.nama}

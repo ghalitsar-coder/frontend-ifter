@@ -20,10 +20,5 @@ export default async function ProfilePage(props: ProfilePageProps) {
   const session = await requireDashboardSession({ locale, page: 'profil' });
   const profile = await readDashboardProfile(await readBackendToken());
   const decoded = decodeBackendToken(await readBackendToken());
-  return (
-    <ProfileSettingsWorkspace
-      profile={profile}
-      roles={decoded?.roles ?? session.roles}
-    />
-  );
+  return <ProfileSettingsWorkspace profile={profile} roles={decoded?.roles ?? session.roles} />;
 }
