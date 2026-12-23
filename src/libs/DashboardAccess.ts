@@ -127,7 +127,7 @@ export function dashboardHrefForRoles(roles: string[]): string {
   const role = dashboardRoleForRoles(roles);
   const destinations = {
     admin: '/dashboard/master-data',
-    guru: '/dashboard/presensi?role=guru',
+    guru: '/dashboard/guru?role=guru',
     kepsek: '/dashboard?role=kepsek',
     kesiswaan: '/dashboard/kedisiplinan?role=kesiswaan',
     tu: '/dashboard/qr?role=tu',

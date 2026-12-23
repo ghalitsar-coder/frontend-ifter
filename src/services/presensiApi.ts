@@ -552,7 +552,7 @@ export function toPresensiStudent(attendance: SessionAttendance): PresensiStuden
   };
 }
 
-type HomeroomStudent = {
+export type HomeroomStudent = {
   id: number;
   nama: string;
   nis: string | null;

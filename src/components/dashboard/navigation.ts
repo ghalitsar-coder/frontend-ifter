@@ -129,7 +129,7 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             href: '/dashboard/surat',
           },
           { icon: 'history', label: 'Riwayat Presensi Saya', href: '/dashboard/riwayat-presensi' },
-          { icon: 'co_present', label: 'Dashboard Guru', href: '/dashboard?role=guru' },
+          { icon: 'co_present', label: 'Dashboard Guru', href: '/dashboard/guru' },
           {
             icon: 'checklist_rtl',
             label: 'Presensi Kelas Binaan',
