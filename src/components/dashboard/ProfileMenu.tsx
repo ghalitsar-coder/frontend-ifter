@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useRouter } from '@/libs/I18nNavigation';
+import { Link, useRouter } from '@/libs/I18nNavigation';
 import { signOut } from '@/services/presensiApi';
 import type { RoleConfig } from './navigation';
 
@@ -60,6 +60,10 @@ export const ProfileMenu = (props: ProfileMenuProps) => {
             <span className="text-xs font-normal text-text-muted">{props.config.headerRole}</span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className="cursor-pointer" render={<Link href="/dashboard/profil" />}>
+          {t('menu_profile')}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="cursor-pointer"
