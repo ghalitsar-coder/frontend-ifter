@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { DisciplineReadOnlyBanner } from '@/components/kedisiplinan/DisciplineReadOnlyBanner';
 import { MasterIcon } from '@/components/master-data/MasterIcon';
 import {
   MasterButton,
@@ -93,20 +94,35 @@ function ViolationFormDrawer(props: {
   record: ViolationTypeRecord | null;
   saving: boolean;
   error: string | null;
+  readOnly?: boolean;
   onClose: () => void;
   onSubmit: (payload: UpsertViolationTypePayload) => void;
   onDelete?: () => void;
 }) {
   const editing = props.record;
+  const readOnly = props.readOnly === true;
   const [kode, setKode] = useState(editing?.kode ?? '');
   const [nama, setNama] = useState(editing?.nama ?? '');
   const [kategori, setKategori] = useState<CategoryKey>(editing ? categoryOf(editing) : 'atribut');
   const [poin, setPoin] = useState(editing?.poin_default ?? 5);
   const [active, setActive] = useState(editing?.is_active ?? true);
+  let ariaLabel = 'Tambah Jenis Pelanggaran';
+  let eyebrow = 'TAMBAH ATURAN BARU';
+  let title = 'Tambah Jenis Pelanggaran';
+  if (editing) {
+    ariaLabel = 'Edit Jenis Pelanggaran';
+    eyebrow = 'EDIT ATURAN';
+    title = 'Detail & Edit Aturan';
+  }
+  if (readOnly) {
+    ariaLabel = 'Detail Jenis Pelanggaran';
+    eyebrow = 'DETAIL ATURAN';
+    title = 'Detail Aturan';
+  }
 
   return (
     <dialog
-      aria-label={editing ? 'Edit Jenis Pelanggaran' : 'Tambah Jenis Pelanggaran'}
+      aria-label={ariaLabel}
       className="fixed inset-0 z-50 m-0 flex h-full w-full max-w-none justify-end bg-transparent p-0"
       open
     >
@@ -120,6 +136,9 @@ function ViolationFormDrawer(props: {
         className="relative z-10 flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-border-subtle bg-surface-card shadow-[-8px_0_24px_rgba(23,63,54,0.08)]"
         onSubmit={(event) => {
           event.preventDefault();
+          if (readOnly) {
+            return;
+          }
           props.onSubmit({
             kode: kode.trim(),
             nama: nama.trim(),
@@ -132,11 +151,9 @@ function ViolationFormDrawer(props: {
         <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-8 pt-8 pb-6">
           <div>
             <div className="font-eyebrow text-eyebrow text-text-muted">
-              KATALOG TATA TERTIB • {editing ? 'EDIT ATURAN' : 'TAMBAH ATURAN BARU'}
+              KATALOG TATA TERTIB • {eyebrow}
             </div>
-            <h2 className="mt-1.5 font-headline-sm text-headline-sm text-text-primary">
-              {editing ? 'Detail & Edit Aturan' : 'Tambah Jenis Pelanggaran'}
-            </h2>
+            <h2 className="mt-1.5 font-headline-sm text-headline-sm text-text-primary">{title}</h2>
           </div>
           <button
             aria-label="Tutup panel"
@@ -147,7 +164,10 @@ function ViolationFormDrawer(props: {
             <MasterIcon className="text-[20px]" name="close" />
           </button>
         </div>
-        <div className="flex-1 space-y-6 overflow-y-auto px-8 py-6">
+        <fieldset
+          className="flex-1 space-y-6 overflow-y-auto border-0 px-8 py-6"
+          disabled={readOnly}
+        >
           <div className="rounded-xl border border-amber-gold bg-amber-surface px-4 py-3 font-caption text-caption text-amber-dark">
             Poin default akan disimpan sebagai snapshot pada setiap catatan pelanggaran siswa yang
             baru dibuat.
@@ -268,9 +288,9 @@ function ViolationFormDrawer(props: {
               {props.error}
             </p>
           ) : null}
-        </div>
+        </fieldset>
         <div className="flex items-center justify-between gap-3 border-t border-border-subtle bg-surface-card px-8 py-6">
-          {props.onDelete ? (
+          {!readOnly && props.onDelete ? (
             <button
               className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-error hover:bg-error-container/30"
               onClick={props.onDelete}
@@ -288,15 +308,17 @@ function ViolationFormDrawer(props: {
               onClick={props.onClose}
               type="button"
             >
-              Batal
+              {readOnly ? 'Tutup' : 'Batal'}
             </button>
-            <button
-              className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover disabled:opacity-50"
-              disabled={props.saving}
-              type="submit"
-            >
-              <span>{props.saving ? 'Menyimpan…' : '+ Simpan Jenis Pelanggaran'}</span>
-            </button>
+            {readOnly ? null : (
+              <button
+                className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover disabled:opacity-50"
+                disabled={props.saving}
+                type="submit"
+              >
+                <span>{props.saving ? 'Menyimpan…' : '+ Simpan Jenis Pelanggaran'}</span>
+              </button>
+            )}
           </div>
         </div>
       </form>
@@ -392,6 +414,7 @@ function ViolationTable(props: {
   records: ViolationTypeRecord[];
   loading: boolean;
   error: boolean;
+  readOnly?: boolean;
   onRetry: () => void;
   onEdit: (record: ViolationTypeRecord) => void;
 }) {
@@ -566,7 +589,7 @@ function ViolationTable(props: {
                       }}
                       type="button"
                     >
-                      Detail &amp; Edit
+                      {props.readOnly === true ? 'Detail' : 'Detail & Edit'}
                     </button>
                   </td>
                 </tr>
@@ -583,9 +606,11 @@ function ViolationTable(props: {
  * and "Detail & Edit Aturan" (#23): asymmetric discipline overview, category tabs, filterable
  * table, and a CRUD drawer wired to the discipline violation-types API.
  *
+ * @param props - Whether the signed-in role can only inspect the catalog.
  * @returns The violation-type catalog workspace.
  */
-export function MasterViolationCatalog() {
+export function MasterViolationCatalog(props: { readOnly?: boolean }) {
+  const readOnly = props.readOnly === true;
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ViolationTypeRecord | null>(null);
   const [saving, setSaving] = useState(false);
@@ -661,22 +686,26 @@ export function MasterViolationCatalog() {
       <div className="flex w-full flex-col gap-8">
         <MasterPageHeader
           actions={
-            <MasterButton
-              icon="add"
-              onClick={() => {
-                setEditing(null);
-                setFormError(null);
-                setFormOpen(true);
-              }}
-            >
-              Tambah Jenis Pelanggaran
-            </MasterButton>
+            readOnly ? undefined : (
+              <MasterButton
+                icon="add"
+                onClick={() => {
+                  setEditing(null);
+                  setFormError(null);
+                  setFormOpen(true);
+                }}
+              >
+                Tambah Jenis Pelanggaran
+              </MasterButton>
+            )
           }
           eyebrow="MODUL KESISWAAN F-01 • KATALOG TATA TERTIB"
           eyebrowTone="pine"
           subtitle="Kelola katalog pelanggaran, kategori, dan bobot poin kedisiplinan siswa."
           title="Jenis Pelanggaran & Tata Tertib"
         />
+
+        {readOnly ? <DisciplineReadOnlyBanner /> : null}
 
         {inventory.isError ? (
           <div className="rounded-xl border border-error/20 bg-error-container p-3">
@@ -742,6 +771,7 @@ export function MasterViolationCatalog() {
         <ViolationTable
           error={inventory.isError}
           loading={inventory.isPending}
+          readOnly={readOnly}
           onEdit={(record) => {
             setEditing(record);
             setFormError(null);
@@ -759,12 +789,13 @@ export function MasterViolationCatalog() {
           error={formError}
           onClose={closeForm}
           onDelete={
-            editing
+            !readOnly && editing
               ? () => {
                   setDeleting(editing);
                 }
               : undefined
           }
+          readOnly={readOnly}
           onSubmit={(payload) => {
             void submit(payload);
           }}

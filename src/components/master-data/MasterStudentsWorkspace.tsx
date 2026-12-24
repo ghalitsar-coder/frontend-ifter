@@ -6,11 +6,15 @@ import { MasterIcon } from '@/components/master-data/MasterIcon';
 import { MasterSecondaryButton } from '@/components/master-data/MasterStitchPrimitives';
 import {
   createStudent,
+  deactivateStudent,
+  deleteMasterClass,
   loadMasterData,
   MASTER_DATA_QUERY_KEY,
   setHomeroomTeacher,
+  updateMasterClass,
+  updateStudent,
 } from '@/services/masterDataApi';
-import type { MasterClass, MasterData } from '@/services/masterDataApi';
+import type { MasterClass, MasterData, MasterStudent } from '@/services/masterDataApi';
 import { PresensiApiError } from '@/services/presensiApi';
 
 const CLASS_CAPACITY = 32;
@@ -171,7 +175,13 @@ function RombelExplorer(props: { data: MasterData; onOpen: (klass: MasterClass) 
   );
 }
 
-function StudentDetailDrawer(props: { data: MasterData; studentId: number; onClose: () => void }) {
+function StudentDetailDrawer(props: {
+  data: MasterData;
+  studentId: number;
+  onClose: () => void;
+  onEdit: (student: MasterStudent) => void;
+  onDeactivate: (student: MasterStudent) => void;
+}) {
   const student = props.data.students.find((item) => item.id === props.studentId);
   const klass = props.data.classes.find((item) => item.id === student?.class_id);
   if (!student) {
@@ -251,7 +261,199 @@ function StudentDetailDrawer(props: { data: MasterData; studentId: number; onClo
             </div>
           </dl>
         </div>
+        {student.is_active ? (
+          <div className="flex items-center justify-end gap-3 border-t border-border-subtle px-6 py-4">
+            <button
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-error/30 bg-surface-card px-4 font-label-md text-label-md font-semibold text-error hover:bg-error-container"
+              onClick={() => {
+                props.onDeactivate(student);
+              }}
+              type="button"
+            >
+              <MasterIcon className="text-[18px]" name="person_remove" />
+              <span>Nonaktifkan</span>
+            </button>
+            <button
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-pine-deep px-4 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover"
+              onClick={() => {
+                props.onEdit(student);
+              }}
+              type="button"
+            >
+              <MasterIcon className="text-[18px]" name="edit" />
+              <span>Edit Data</span>
+            </button>
+          </div>
+        ) : null}
       </div>
+    </dialog>
+  );
+}
+
+function EditStudentDialog(props: {
+  student: MasterStudent;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const [nama, setNama] = useState(props.student.nama);
+  const [nis, setNis] = useState(props.student.nis ?? '');
+  const [nisn, setNisn] = useState(props.student.nisn ?? '');
+  const [jenisKelamin, setJenisKelamin] = useState(props.student.jenis_kelamin);
+  const [noHp, setNoHp] = useState(props.student.no_hp_ortu ?? '');
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const submit = async () => {
+    setSaving(true);
+    setFormError(null);
+    try {
+      await updateStudent(props.student.id, {
+        nis: nis.trim(),
+        nisn: nisn.trim() || undefined,
+        nama: nama.trim(),
+        jenis_kelamin: jenisKelamin,
+        no_hp_ortu: noHp.trim() || undefined,
+      });
+      await props.onSaved();
+      props.onClose();
+    } catch (error) {
+      if (error instanceof PresensiApiError && error.status === 409) {
+        setFormError('NIS atau NISN sudah digunakan siswa lain.');
+      } else {
+        setFormError('Periksa kembali data siswa.');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <dialog
+      aria-label={`Edit ${props.student.nama}`}
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
+      open
+    >
+      <button
+        aria-label="Tutup modal"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
+      <form
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
+          <div>
+            <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
+              MASTER DATA SISWA
+            </p>
+            <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
+              Edit Data Siswa
+            </h2>
+          </div>
+          <button
+            aria-label="Tutup modal"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-text-muted hover:bg-pine-light hover:text-pine-deep"
+            onClick={props.onClose}
+            type="button"
+          >
+            <MasterIcon className="text-[20px]" name="close" />
+          </button>
+        </div>
+        <div className="grid grid-cols-2 gap-4 px-6 py-5">
+          <label className="col-span-2 block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              Nama Siswa
+            </span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={100}
+              onChange={(event) => {
+                setNama(event.currentTarget.value);
+              }}
+              required
+              value={nama}
+            />
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">NIS</span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={20}
+              onChange={(event) => {
+                setNis(event.currentTarget.value);
+              }}
+              required
+              value={nis}
+            />
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              NISN (opsional)
+            </span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={20}
+              onChange={(event) => {
+                setNisn(event.currentTarget.value);
+              }}
+              value={nisn}
+            />
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              Jenis Kelamin
+            </span>
+            <select
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              onChange={(event) => {
+                setJenisKelamin(event.currentTarget.value);
+              }}
+              value={jenisKelamin}
+            >
+              <option value="L">Laki-laki</option>
+              <option value="P">Perempuan</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              No. HP Wali (opsional)
+            </span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={20}
+              onChange={(event) => {
+                setNoHp(event.currentTarget.value);
+              }}
+              type="tel"
+              value={noHp}
+            />
+          </label>
+          {formError ? (
+            <p className="col-span-2 font-caption text-caption text-error" role="alert">
+              {formError}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex items-center justify-end gap-3 border-t border-border-subtle px-6 py-4">
+          <button
+            className="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+            onClick={props.onClose}
+            type="button"
+          >
+            Batal
+          </button>
+          <button
+            className="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover disabled:opacity-50"
+            disabled={saving}
+            type="submit"
+          >
+            {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
+          </button>
+        </div>
+      </form>
     </dialog>
   );
 }
@@ -461,11 +663,273 @@ function AddStudentDialog(props: {
   );
 }
 
+function DeactivateStudentDialog(props: {
+  student: MasterStudent;
+  onClose: () => void;
+  onDeactivated: () => Promise<void>;
+}) {
+  const [deactivating, setDeactivating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = async () => {
+    setDeactivating(true);
+    setError(null);
+    try {
+      await deactivateStudent(props.student.id);
+      await props.onDeactivated();
+    } catch {
+      setError('Siswa gagal dinonaktifkan.');
+    } finally {
+      setDeactivating(false);
+    }
+  };
+  return (
+    <dialog
+      aria-label={`Nonaktifkan ${props.student.nama}`}
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
+      open
+    >
+      <button
+        aria-label="Tutup dialog"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
+      <div className="relative z-10 w-full max-w-md rounded-[20px] border border-border-control bg-surface-card p-6 shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
+        <h2 className="font-headline-sm text-headline-sm font-bold text-text-primary">
+          Nonaktifkan Siswa?
+        </h2>
+        <p className="mt-2 font-body-md text-body-md text-text-muted">
+          {props.student.nama} akan dikeluarkan dari kelas aktif dan ditandai nonaktif.
+        </p>
+        {error ? (
+          <p className="mt-3 font-caption text-caption text-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <div className="mt-6 flex items-center justify-end gap-3">
+          <button
+            className="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+            onClick={props.onClose}
+            type="button"
+          >
+            Batal
+          </button>
+          <button
+            className="h-11 rounded-xl bg-error px-5 font-label-md text-label-md font-semibold text-on-error hover:opacity-90 disabled:opacity-50"
+            disabled={deactivating}
+            onClick={() => {
+              void submit();
+            }}
+            type="button"
+          >
+            {deactivating ? 'Menonaktifkan…' : 'Nonaktifkan Siswa'}
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+function ClassEditDialog(props: {
+  klass: MasterClass;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const [className, setClassName] = useState(props.klass.nama_kelas);
+  const [classLevel, setClassLevel] = useState(props.klass.tingkat);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const submit = async () => {
+    setSaving(true);
+    setErrorMessage(null);
+    try {
+      await updateMasterClass(props.klass.id, {
+        nama_kelas: className.trim(),
+        tingkat: classLevel,
+      });
+      await props.onSaved();
+      props.onClose();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof PresensiApiError && error.status === 409
+          ? 'Nama kelas sudah digunakan pada tahun ajaran ini.'
+          : 'Periksa kembali nama dan tingkat kelas.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <dialog
+      aria-label="Edit Kelas"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
+      open
+    >
+      <button
+        aria-label="Tutup modal"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
+      <form
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
+          <div>
+            <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
+              ROMBONGAN BELAJAR
+            </p>
+            <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">Edit Kelas</h2>
+          </div>
+          <button
+            aria-label="Tutup modal"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-text-muted hover:bg-pine-light hover:text-pine-deep"
+            onClick={props.onClose}
+            type="button"
+          >
+            <MasterIcon className="text-[20px]" name="close" />
+          </button>
+        </div>
+        <div className="space-y-4 px-6 py-5">
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              Nama Kelas
+            </span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={20}
+              onChange={(event) => {
+                setClassName(event.currentTarget.value);
+              }}
+              required
+              value={className}
+            />
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              Tingkat
+            </span>
+            <select
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              onChange={(event) => {
+                setClassLevel(Number(event.currentTarget.value));
+              }}
+              value={classLevel}
+            >
+              {Array.from({ length: 12 }, (_, index) => index + 1).map((level) => (
+                <option key={level} value={level}>
+                  Tingkat {level}
+                </option>
+              ))}
+            </select>
+          </label>
+          {errorMessage ? (
+            <p className="font-caption text-caption text-error" role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex items-center justify-end gap-3 border-t border-border-subtle px-6 py-4">
+          <button
+            className="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+            onClick={props.onClose}
+            type="button"
+          >
+            Batal
+          </button>
+          <button
+            className="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover disabled:opacity-50"
+            disabled={saving}
+            type="submit"
+          >
+            {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+function ClassDeleteDialog(props: {
+  klass: MasterClass;
+  onClose: () => void;
+  onDeleted: () => Promise<void>;
+}) {
+  const [deleting, setDeleting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const remove = async () => {
+    setDeleting(true);
+    setErrorMessage(null);
+    try {
+      await deleteMasterClass(props.klass.id);
+      await props.onDeleted();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof PresensiApiError && error.status === 409
+          ? 'Kelas masih memiliki siswa aktif dan tidak dapat dihapus.'
+          : 'Kelas gagal dihapus.',
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+  return (
+    <dialog
+      aria-label={`Hapus ${props.klass.nama_kelas}`}
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
+      open
+    >
+      <button
+        aria-label="Tutup dialog"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
+      <div className="relative z-10 w-full max-w-md rounded-[20px] border border-border-control bg-surface-card p-6 shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
+        <h2 className="font-headline-sm text-headline-sm font-bold text-text-primary">
+          Hapus Kelas?
+        </h2>
+        <p className="mt-2 font-body-md text-body-md text-text-muted">
+          {props.klass.nama_kelas} akan dihapus dari daftar rombongan belajar.
+        </p>
+        {errorMessage ? (
+          <p className="mt-3 font-caption text-caption text-error" role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
+        <div className="mt-6 flex items-center justify-end gap-3">
+          <button
+            className="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+            onClick={props.onClose}
+            type="button"
+          >
+            Batal
+          </button>
+          <button
+            className="h-11 rounded-xl bg-error px-5 font-label-md text-label-md font-semibold text-on-error hover:opacity-90 disabled:opacity-50"
+            disabled={deleting}
+            onClick={() => {
+              void remove();
+            }}
+            type="button"
+          >
+            {deleting ? 'Menghapus…' : 'Hapus Kelas'}
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 function ClassDetailView(props: {
   data: MasterData;
   klass: MasterClass;
   onBack: () => void;
-  onRefresh: () => void;
+  onRefresh: () => Promise<void>;
 }) {
   const { data, klass } = props;
   const students = classStudents(data, klass.id);
@@ -475,9 +939,17 @@ function ClassDetailView(props: {
   const [sort, setSort] = useState<'name' | 'nis'>('name');
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [detailId, setDetailId] = useState<number | null>(null);
+  const [editStudentId, setEditStudentId] = useState<number | null>(null);
+  const [deactivateTarget, setDeactivateTarget] = useState<MasterStudent | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [homeroomOpen, setHomeroomOpen] = useState(false);
   const [homeroomId, setHomeroomId] = useState<number>(klass.wali_kelas_id ?? 0);
+  const [editClassOpen, setEditClassOpen] = useState(false);
+  const [deleteClassOpen, setDeleteClassOpen] = useState(false);
+  const editStudent =
+    editStudentId === null
+      ? undefined
+      : data.students.find((student) => student.id === editStudentId);
   const query = search.trim().toLowerCase();
   const rows = students
     .filter(
@@ -501,7 +973,7 @@ function ClassDetailView(props: {
   };
   const saveHomeroom = async () => {
     await setHomeroomTeacher(klass.id, homeroomId > 0 ? homeroomId : null);
-    props.onRefresh();
+    await props.onRefresh();
     setHomeroomOpen(false);
   };
   const selectedCount = selected.size;
@@ -564,6 +1036,28 @@ function ClassDetailView(props: {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+              onClick={() => {
+                setEditClassOpen(true);
+              }}
+              type="button"
+            >
+              <MasterIcon className="text-[18px]" name="edit" />
+              <span>Edit Kelas</span>
+            </button>
+            {students.length === 0 ? (
+              <button
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-error/30 bg-surface-card px-3 font-label-md text-label-md font-semibold text-error hover:bg-error-container"
+                onClick={() => {
+                  setDeleteClassOpen(true);
+                }}
+                type="button"
+              >
+                <MasterIcon className="text-[18px]" name="delete" />
+                <span>Hapus Kelas</span>
+              </button>
+            ) : null}
             <button
               className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-transparent px-3 font-label-md text-label-md font-medium text-pine-deep hover:bg-pine-light/70"
               onClick={() => {
@@ -817,9 +1311,39 @@ function ClassDetailView(props: {
           onClose={() => {
             setDetailId(null);
           }}
+          onDeactivate={(student) => {
+            setDeactivateTarget(student);
+          }}
+          onEdit={(student) => {
+            setEditStudentId(student.id);
+          }}
           studentId={detailId}
         />
       )}
+
+      {editStudent ? (
+        <EditStudentDialog
+          onClose={() => {
+            setEditStudentId(null);
+          }}
+          onSaved={props.onRefresh}
+          student={editStudent}
+        />
+      ) : null}
+
+      {deactivateTarget ? (
+        <DeactivateStudentDialog
+          onClose={() => {
+            setDeactivateTarget(null);
+          }}
+          onDeactivated={async () => {
+            await props.onRefresh();
+            setDeactivateTarget(null);
+            setDetailId(null);
+          }}
+          student={deactivateTarget}
+        />
+      ) : null}
 
       {addOpen ? (
         <AddStudentDialog
@@ -913,6 +1437,29 @@ function ClassDetailView(props: {
           </div>
         </dialog>
       ) : null}
+
+      {editClassOpen ? (
+        <ClassEditDialog
+          klass={klass}
+          onClose={() => {
+            setEditClassOpen(false);
+          }}
+          onSaved={props.onRefresh}
+        />
+      ) : null}
+
+      {deleteClassOpen ? (
+        <ClassDeleteDialog
+          klass={klass}
+          onClose={() => {
+            setDeleteClassOpen(false);
+          }}
+          onDeleted={async () => {
+            await props.onRefresh();
+            props.onBack();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -935,8 +1482,8 @@ export function MasterStudentsWorkspace() {
     retry: false,
   });
   const { data } = inventory;
-  const refresh = () => {
-    void inventory.refetch();
+  const refresh = async () => {
+    await inventory.refetch();
   };
   if (data) {
     const openClass = data.classes.find((klass) => klass.id === openClassId);

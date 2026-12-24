@@ -337,7 +337,7 @@ function subjectPlan(data: MasterData, { value }: RowAccess): RowPlan {
       data.subjects.push(await createSubject(input));
     },
     mark: () => {
-      data.subjects.push({ id: 0, ...input });
+      data.subjects.push({ id: 0, is_active: true, is_shared: false, ...input });
     },
   };
 }

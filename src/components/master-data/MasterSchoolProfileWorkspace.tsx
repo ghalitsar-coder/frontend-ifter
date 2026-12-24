@@ -8,7 +8,8 @@ import {
   MasterTableError,
 } from '@/components/master-data/MasterStitchPrimitives';
 import { Link } from '@/libs/I18nNavigation';
-import { loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
+import { loadMasterData, MASTER_DATA_QUERY_KEY, updateSchool } from '@/services/masterDataApi';
+import { PresensiApiError } from '@/services/presensiApi';
 
 const TIMEZONES = [
   { abbr: 'WIB', label: 'Asia/Jakarta (WIB — UTC+7)', value: 'Asia/Jakarta' },
@@ -52,7 +53,7 @@ function localClock(zone: string, abbr: string) {
   }
 }
 
-function JenjangField(props: { value: string | undefined }) {
+function JenjangField(props: { value: string; onChange: (value: string) => void }) {
   return (
     <fieldset>
       <legend className="mb-2 block font-label-md text-label-md text-text-primary">
@@ -69,8 +70,10 @@ function JenjangField(props: { value: string | undefined }) {
                   ? 'border-pine-deep bg-pine-deep font-semibold text-on-primary'
                   : 'border-border-control bg-surface-card text-text-primary hover:bg-surface-container-low'
               }`}
-              disabled
               key={option}
+              onClick={() => {
+                props.onChange(option);
+              }}
               type="button"
             >
               {option}
@@ -142,8 +145,33 @@ function SchoolHero(props: {
 
 function IdentityForm(props: {
   school: { nama: string; jenjang: string } | undefined;
-  note: string;
+  timezone: string;
+  onSaved: () => Promise<void>;
 }) {
+  const [nama, setNama] = useState(props.school?.nama ?? '');
+  const [jenjang, setJenjang] = useState(props.school?.jenjang ?? '');
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const save = async () => {
+    if (!nama.trim() || !jenjang) {
+      setErrorMessage('Nama sekolah dan jenjang wajib diisi.');
+      return;
+    }
+    setSaving(true);
+    setErrorMessage(null);
+    try {
+      await updateSchool({ nama: nama.trim(), jenjang, time_zone: props.timezone });
+      await props.onSaved();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof PresensiApiError && error.status === 422
+          ? 'Periksa kembali data identitas sekolah.'
+          : 'Profil sekolah gagal disimpan.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
   return (
     <div className="rounded-[20px] border border-border-subtle bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.05)]">
       <div className="mb-6 border-b border-border-subtle pb-5">
@@ -158,6 +186,7 @@ function IdentityForm(props: {
         className="space-y-6"
         onSubmit={(event) => {
           event.preventDefault();
+          void save();
         }}
       >
         <label className="block">
@@ -165,30 +194,42 @@ function IdentityForm(props: {
             Nama Sekolah
           </span>
           <input
-            className="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none disabled:opacity-50"
+            disabled={!props.school}
             maxLength={120}
-            readOnly
+            onChange={(event) => {
+              setNama(event.currentTarget.value);
+            }}
+            required
             type="text"
-            value={props.school?.nama ?? ''}
+            value={nama}
           />
           <span className="mt-1.5 block font-caption text-caption text-text-muted">
             Maksimal 120 karakter sesuai standar database.
           </span>
         </label>
-        <JenjangField value={props.school?.jenjang} />
+        <JenjangField onChange={setJenjang} value={jenjang} />
         <div className="rounded-xl border border-amber-gold bg-amber-surface p-3.5">
           <div className="flex items-start gap-2.5">
             <MasterIcon className="mt-0.5 shrink-0 text-[18px] text-amber-dark" name="info" />
-            <p className="font-caption text-caption text-amber-dark">{props.note}</p>
+            <p className="font-caption text-caption text-amber-dark">
+              Perubahan nama, jenjang, dan zona waktu langsung digunakan di seluruh platform
+              Attendly.
+            </p>
           </div>
         </div>
+        {errorMessage ? (
+          <p className="font-caption text-caption text-error" role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
         <div className="flex items-center justify-end gap-3 border-t border-border-subtle pt-5">
           <button
-            className="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base disabled:opacity-50"
-            disabled
-            type="button"
+            className="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover disabled:opacity-50"
+            disabled={saving || !props.school}
+            type="submit"
           >
-            Simpan Identitas
+            {saving ? 'Menyimpan…' : 'Simpan Identitas'}
           </button>
         </div>
       </form>
@@ -289,13 +330,13 @@ function MetadataCard(props: {
 
 /**
  * Stitch screen "Profil & Identitas Sekolah" (#24): hero identity card, school identity form,
- * timezone configuration, and metadata summary. The backend exposes no school-profile update
- * endpoint, so the form is rendered read-only from `master-data`.
+ * timezone configuration, and metadata summary.
  *
  * @returns The school identity workspace.
  */
 export function MasterSchoolProfileWorkspace() {
-  const [timezone, setTimezone] = useState('Asia/Jakarta');
+  const [timezoneDraft, setTimezoneDraft] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const inventory = useQuery({
     queryKey: [...MASTER_DATA_QUERY_KEY],
     queryFn: async () => await loadMasterData(),
@@ -303,9 +344,8 @@ export function MasterSchoolProfileWorkspace() {
     retry: false,
   });
   const school = inventory.data?.school;
+  const timezone = timezoneDraft ?? school?.time_zone ?? 'Asia/Jakarta';
   const zone = TIMEZONES.find((item) => item.value === timezone) ?? TIMEZONES[0];
-  const readOnlyNote =
-    'Pembaruan identitas sekolah belum tersedia di backend. Hubungi administrator sistem untuk mengubah data ini.';
 
   return (
     <div className="attendly w-full text-body-md text-on-surface">
@@ -340,10 +380,30 @@ export function MasterSchoolProfileWorkspace() {
 
         <div className="grid grid-cols-12 gap-5">
           <div className="col-span-12 lg:col-span-7">
-            <IdentityForm note={readOnlyNote} school={school} />
+            <IdentityForm
+              key={
+                school
+                  ? `${school.id}:${school.nama}:${school.jenjang}:${school.time_zone}`
+                  : 'loading'
+              }
+              onSaved={async () => {
+                await inventory.refetch();
+                setToast('Profil sekolah berhasil disimpan.');
+                setTimeout(() => {
+                  setToast(null);
+                }, 2800);
+              }}
+              school={school}
+              timezone={timezone}
+            />
           </div>
           <div className="col-span-12 flex flex-col gap-5 lg:col-span-5">
-            <TimezoneCard onChange={setTimezone} timezone={timezone} />
+            <TimezoneCard
+              onChange={(value) => {
+                setTimezoneDraft(value);
+              }}
+              timezone={timezone}
+            />
             <MetadataCard
               activeYear={inventory.data?.academic_years.find((year) => year.is_active)?.nama}
               school={school}
@@ -351,6 +411,12 @@ export function MasterSchoolProfileWorkspace() {
           </div>
         </div>
       </div>
+      {toast ? (
+        <output className="fixed right-6 bottom-6 z-50 flex items-center gap-3 rounded-xl bg-pine-deep px-4 py-3 font-label-md text-label-md text-on-primary shadow-lg">
+          <MasterIcon className="text-[20px] text-amber-gold" name="check_circle" />
+          <span>{toast}</span>
+        </output>
+      ) : null}
     </div>
   );
 }

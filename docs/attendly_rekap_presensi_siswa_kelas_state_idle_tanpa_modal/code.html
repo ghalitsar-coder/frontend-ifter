@@ -1,0 +1,1441 @@
+<!doctype html>
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="web_dashboard" name="shell-type" />
+    <title>Attendly - Sistem Manajemen Presensi &amp; Disiplin</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @layer base {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        body {
+          overscroll-behavior: none;
+        }
+        main > :first-child {
+          margin-top: 0 !important;
+        }
+        main > :last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+      body.sidebar-collapsed #app-sidebar {
+        width: 5rem;
+      }
+      body.sidebar-collapsed #sidebar-wrapper {
+        padding-left: 5rem;
+      }
+      body.sidebar-collapsed #app-header {
+        left: 5rem;
+      }
+      body.sidebar-collapsed .nav-text,
+      body.sidebar-collapsed .sidebar-header-text,
+      body.sidebar-collapsed .sidebar-footer-text,
+      body.sidebar-collapsed .sidebar-section-title {
+        display: none;
+      }
+      body.sidebar-collapsed .nav-link-item {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      body.sidebar-collapsed .sidebar-header-inner {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      body.sidebar-collapsed .sidebar-bottom-inner {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'pine-deep': '#173F36',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'status-permission': '#C7D5E5',
+              error: '#ba1a1a',
+              'on-tertiary': '#ffffff',
+              'on-secondary': '#ffffff',
+              'amber-surface': '#FDF8ED',
+              'inverse-primary': '#a6cfc3',
+              'surface-card': '#FFFFFF',
+              'primary-fixed-dim': '#a6cfc3',
+              'border-subtle': '#E4E8E6',
+              'surface-container-highest': '#e1e3e2',
+              'primary-container': '#173f36',
+              'status-absent': '#E7B9B9',
+              'canvas-base': '#F8F9F8',
+              'tertiary-fixed': '#cbe9df',
+              'secondary-fixed-dim': '#eac165',
+              'text-muted': '#6E7A76',
+              primary: '#002921',
+              'surface-dim': '#d9dad9',
+              secondary: '#785a00',
+              'status-present': '#C5DCD8',
+              'on-tertiary-fixed': '#05201a',
+              'on-error': '#ffffff',
+              'surface-container': '#edeeed',
+              'pine-hover': '#1F4F44',
+              'error-container': '#ffdad6',
+              'surface-variant': '#e1e3e2',
+              'on-secondary-container': '#795a00',
+              'status-active': '#D9A7E8',
+              'on-primary': '#ffffff',
+              'amber-gold': '#F2C96C',
+              'on-background': '#191c1c',
+              'on-tertiary-fixed-variant': '#324c45',
+              'surface-container-low': '#f3f4f3',
+              'tertiary-container': '#233d36',
+              'on-surface-variant': '#414846',
+              'inverse-surface': '#2e3131',
+              'outline-variant': '#c0c8c4',
+              'secondary-container': '#ffd576',
+              'surface-container-lowest': '#ffffff',
+              background: '#f9f9f8',
+              'amber-hover': '#E5BB5A',
+              outline: '#717975',
+              tertiary: '#0c2721',
+              'on-secondary-fixed-variant': '#5b4300',
+              'status-sick': '#E9D9A7',
+              'surface-bright': '#f9f9f8',
+              'surface-container-high': '#e7e8e7',
+              'secondary-fixed': '#ffdf9b',
+              'on-tertiary-container': '#8ca89f',
+              'surface-tint': '#3f665b',
+              'primary-fixed': '#c1ebde',
+              'on-primary-fixed': '#00201a',
+              'inverse-on-surface': '#f0f1f0',
+              'on-primary-container': '#82aa9e',
+              'border-control': '#D4DAD7',
+              'on-error-container': '#93000a',
+              'text-primary': '#111816',
+              'amber-dark': '#7A5E12',
+              surface: '#f9f9f8',
+              'pine-light': '#E9F0EE',
+              'on-secondary-fixed': '#251a00',
+              'on-surface': '#191c1c',
+              'on-primary-fixed-variant': '#274e44',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-md': '1rem',
+              'gutter-mobile': '0.75rem',
+              margin: '2rem',
+              gutter: '1.25rem',
+              'space-xl': '2rem',
+              'space-sm': '0.5rem',
+              'space-lg': '1.5rem',
+              'space-3xl': '4.5rem',
+              'space-xs': '0.25rem',
+              'space-2xl': '3rem',
+              'margin-mobile': '1rem',
+            },
+            fontFamily: {
+              'headline-sm': ['Inter'],
+              'display-hero': ['Inter'],
+              eyebrow: ['Inter'],
+              'body-md': ['Inter'],
+              'label-md': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              caption: ['Inter'],
+              'headline-xl': ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-lg': ['Inter'],
+              'body-lg': ['Inter'],
+            },
+            fontSize: {
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-background font-body-md text-on-surface antialiased">
+    <aside
+      aria-label="Navigasi Utama"
+      class="fixed top-0 left-0 z-40 flex h-full w-72 flex-col justify-between bg-pine-deep text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.12)] transition-all duration-300"
+      id="app-sidebar"
+    >
+      <div class="flex min-h-0 flex-1 flex-col">
+        <div
+          class="sidebar-header-inner flex h-20 items-center justify-between border-b border-pine-hover px-6"
+        >
+          <div class="flex items-center gap-3 overflow-hidden">
+            <div
+              aria-hidden="true"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-headline-sm font-bold text-pine-deep shadow-sm"
+            >
+              A
+            </div>
+            <div class="sidebar-header-text flex flex-col">
+              <span
+                class="font-headline-sm text-lg leading-none font-bold tracking-tight text-on-primary"
+                >Attendly</span
+              ><span
+                class="mt-1 font-caption text-caption tracking-wider text-primary-fixed-dim uppercase"
+                >School Core</span
+              >
+            </div>
+          </div>
+          <button
+            aria-label="Perkecil atau Perluas Sidebar"
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-pine-hover text-on-primary transition-colors hover:bg-pine-deep"
+            id="sidebar-toggle-btn"
+            type="button"
+          >
+            <span class="material-symbols-outlined text-[20px]">menu_open</span>
+          </button>
+        </div>
+        <div class="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+          <div class="space-y-1">
+            <div
+              class="sidebar-section-title px-3 pb-2 font-eyebrow text-eyebrow font-semibold tracking-wider text-primary-fixed-dim uppercase"
+            >
+              Operasional Harian
+            </div>
+            <nav
+              class="space-y-1"
+              data-active-classes="bg-amber-gold text-pine-deep font-semibold rounded-xl shadow-sm"
+            >
+              <a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="dashboard"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">dashboard</span
+                ><span class="nav-text truncate">Dashboard Utama</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="piket-gerbang-dan-rfid"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">contactless</span
+                ><span class="nav-text truncate">Piket Gerbang &amp; RFID</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="presensi-harian-siswa"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">fact_check</span
+                ><span class="nav-text truncate">Presensi Harian Siswa</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl bg-amber-gold px-3 py-2.5 font-label-md text-label-md font-semibold text-pine-deep shadow-sm transition-colors"
+                data-path="rekap-matriks-bulanan"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">calendar_month</span
+                ><span class="nav-text truncate">Rekap Matriks Bulanan</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="presensi-guru"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">badge</span
+                ><span class="nav-text truncate">Presensi Guru</span></a
+              >
+            </nav>
+          </div>
+          <div class="space-y-1">
+            <div
+              class="sidebar-section-title px-3 pb-2 font-eyebrow text-eyebrow font-semibold tracking-wider text-primary-fixed-dim uppercase"
+            >
+              Disiplin &amp; Master Data
+            </div>
+            <nav
+              class="space-y-1"
+              data-active-classes="bg-amber-gold text-pine-deep font-semibold rounded-xl shadow-sm"
+            >
+              <a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="kedisiplinan-dan-poin"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">gavel</span
+                ><span class="nav-text truncate">Kedisiplinan &amp; Poin</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="aturan-dan-sanksi"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">rule</span
+                ><span class="nav-text truncate">Aturan &amp; Sanksi</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="master-data-siswa-dan-guru"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">groups</span
+                ><span class="nav-text truncate">Master Data</span></a
+              >
+            </nav>
+          </div>
+          <div class="space-y-1">
+            <div
+              class="sidebar-section-title px-3 pb-2 font-eyebrow text-eyebrow font-semibold tracking-wider text-primary-fixed-dim uppercase"
+            >
+              Arsip &amp; Konfigurasi
+            </div>
+            <nav
+              class="space-y-1"
+              data-active-classes="bg-amber-gold text-pine-deep font-semibold rounded-xl shadow-sm"
+            >
+              <a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="laporan-dan-ekspor"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">query_stats</span
+                ><span class="nav-text truncate">Laporan &amp; Ekspor</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="pengaturan-akun-dan-sistem"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">settings</span
+                ><span class="nav-text truncate">Pengaturan Sistem</span></a
+              >
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div
+        class="sidebar-bottom-inner flex items-center gap-3 border-t border-pine-hover bg-tertiary-container/40 p-4"
+      >
+        <div
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-gold/20 text-amber-gold"
+        >
+          <span class="material-symbols-outlined text-[20px]">verified</span>
+        </div>
+        <div class="sidebar-footer-text overflow-hidden">
+          <p class="truncate text-xs font-semibold text-on-primary">Attendly Cloud v2.4</p>
+          <p class="truncate text-[11px] text-primary-fixed-dim">Aktif • Sinkronisasi RFID</p>
+        </div>
+      </div>
+    </aside>
+    <div class="flex min-h-screen flex-col pl-72 transition-all duration-300" id="sidebar-wrapper">
+      <header
+        class="fixed top-0 right-0 left-72 z-30 flex h-20 items-center justify-between border-b border-border-subtle bg-surface-card/90 px-8 shadow-[0_1px_8px_rgba(23,63,54,0.03)] backdrop-blur-xl transition-all duration-300"
+        id="app-header"
+      >
+        <div class="flex items-center gap-6">
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span class="font-headline-sm text-base font-bold text-text-primary"
+                >SMP Negeri 1 Harapan Bangsa</span
+              ><span
+                class="inline-flex items-center rounded-full bg-status-present px-2 py-0.5 text-[11px] font-semibold tracking-wide text-pine-deep"
+                >TA 2026/2027 Ganjil</span
+              >
+            </div>
+            <div class="mt-0.5 flex items-center gap-2 text-xs text-text-muted">
+              <span class="material-symbols-outlined text-[14px] text-amber-dark"
+                >calendar_today</span
+              ><span>Kamis, 24 Okt 2026</span><span class="text-border-control">•</span
+              ><span class="flex items-center gap-1 font-medium text-pine-deep"
+                ><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-pine-deep"></span>Sesi Pagi
+                Berjalan</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="relative hidden w-72 md:block">
+            <span
+              class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+              >search</span
+            ><input
+              aria-label="Pencarian NIS, Nama Siswa, atau Guru"
+              class="h-10 w-full rounded-xl border border-border-control bg-canvas-base pr-4 pl-9 text-sm text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+              placeholder="Cari NIS, Siswa, Guru..."
+              type="search"
+            />
+          </div>
+          <button
+            aria-label="Notifikasi Terkini"
+            class="relative flex h-10 w-10 items-center justify-center rounded-xl bg-canvas-base text-text-primary transition-colors hover:bg-pine-light"
+            type="button"
+          >
+            <span class="material-symbols-outlined text-[20px]">notifications</span
+            ><span
+              class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold ring-2 ring-surface-card"
+            ></span>
+          </button>
+          <div class="mx-1 hidden h-8 w-px bg-border-subtle sm:block"></div>
+          <div class="flex items-center gap-3 pl-1">
+            <div class="hidden flex-col text-right sm:flex">
+              <span class="text-sm leading-snug font-semibold text-text-primary"
+                >Drs. Agus Subagyo</span
+              ><span class="text-xs leading-tight text-text-muted">Tim Piket &amp; Admin</span>
+            </div>
+            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary shadow-sm">
+              <span class="material-symbols-outlined text-[18px] text-on-primary">person</span>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="relative flex-1 bg-background pt-20">
+        <div class="flex w-full flex-col">
+          <div class="mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-6 py-8 lg:px-8">
+            <!-- Top Context & Header -->
+            <div class="flex flex-col gap-4">
+              <nav
+                aria-label="Breadcrumb"
+                class="flex items-center gap-2 font-caption text-caption text-text-muted"
+              >
+                <span class="cursor-pointer transition-colors hover:text-primary">Beranda</span>
+                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                <span class="cursor-pointer transition-colors hover:text-primary"
+                  >Perwalian Kelas VIII A</span
+                >
+                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                <span class="font-semibold text-pine-deep">Rekap &amp; Riwayat Presensi Siswa</span>
+              </nav>
+              <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-2xl space-y-2">
+                  <div
+                    class="inline-flex items-center gap-2 rounded-full bg-pine-light px-3 py-1 font-eyebrow text-eyebrow font-semibold tracking-wider text-pine-deep uppercase"
+                  >
+                    <span class="h-2 w-2 rounded-full bg-pine-deep"></span>
+                    Wali Kelas: Siti Wahyuni, S.Pd.
+                  </div>
+                  <h1
+                    class="font-headline-xl text-headline-xl font-bold tracking-tight text-text-primary"
+                  >
+                    Rekapitulasi Presensi Siswa Kelas VIII A
+                  </h1>
+                  <p class="font-body-md text-body-md leading-relaxed text-text-muted">
+                    Ringkasan performa kehadiran, distribusi status (Hadir, Izin, Sakit, Alpa),
+                    serta rekap komprehensif semester ganjil TA 2026/2027.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button
+                    class="flex items-center gap-2 rounded-xl bg-surface-card px-4 py-2.5 font-label-md text-label-md font-semibold text-pine-deep shadow-sm transition-all hover:bg-canvas-base"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">table_chart</span>
+                    Ekspor Excel (.xlsx)
+                  </button>
+                  <button
+                    class="flex items-center gap-2 rounded-xl bg-surface-card px-4 py-2.5 font-label-md text-label-md font-semibold text-pine-deep shadow-sm transition-all hover:bg-canvas-base"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+                    Cetak Lembar Presensi (PDF)
+                  </button>
+                  <button
+                    class="flex items-center gap-2 rounded-xl bg-pine-deep px-4 py-2.5 font-label-md text-label-md font-semibold text-amber-gold shadow-md transition-all hover:bg-pine-hover"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined text-[18px] text-amber-gold">share</span>
+                    Kirim Rekap WA ke Wali Murid
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Quick Action Filter Bar -->
+            <div
+              class="flex flex-col items-stretch justify-between gap-4 rounded-2xl bg-surface-card p-4 shadow-[0_8px_24px_rgba(23,63,54,0.04)] lg:flex-row lg:items-center lg:p-5"
+            >
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Periode Month Dropdown -->
+                <div class="relative min-w-[170px]">
+                  <label class="sr-only" for="periode-select">Pilih Bulan</label>
+                  <select
+                    class="h-11 w-full cursor-pointer appearance-none rounded-xl bg-canvas-base pr-9 pl-3.5 font-label-md text-label-md font-medium text-text-primary transition-all focus:ring-2 focus:ring-pine-deep/20 focus:outline-none"
+                    id="periode-select"
+                  >
+                    <option selected="">Oktober 2026</option>
+                    <option>September 2026</option>
+                    <option>Agustus 2026</option>
+                    <option>Juli 2026</option>
+                  </select>
+                  <span
+                    class="material-symbols-outlined pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[18px] text-text-muted"
+                    >expand_more</span
+                  >
+                </div>
+                <!-- Rentang Cepat Segmented Control -->
+                <div class="inline-flex rounded-xl bg-canvas-base p-1">
+                  <button
+                    class="rounded-lg px-3.5 py-1.5 font-label-md text-label-md text-text-muted transition-colors hover:text-text-primary"
+                    type="button"
+                  >
+                    Minggu Ini
+                  </button>
+                  <button
+                    class="rounded-lg bg-pine-deep px-3.5 py-1.5 font-label-md text-label-md font-semibold text-on-primary shadow-sm transition-all"
+                    type="button"
+                  >
+                    Bulan Ini
+                  </button>
+                  <button
+                    class="rounded-lg px-3.5 py-1.5 font-label-md text-label-md text-text-muted transition-colors hover:text-text-primary"
+                    type="button"
+                  >
+                    Semester Ganjil
+                  </button>
+                </div>
+                <div class="hidden h-6 w-px bg-border-subtle xl:block"></div>
+                <!-- Filter Status Kehadiran -->
+                <div class="flex items-center gap-2">
+                  <span
+                    class="hidden font-caption text-caption font-medium tracking-wider text-text-muted uppercase md:inline"
+                    >Status:</span
+                  >
+                  <button
+                    class="flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep"
+                    type="button"
+                  >
+                    Semua
+                  </button>
+                  <button
+                    class="flex items-center gap-1.5 rounded-full bg-canvas-base px-3 py-1.5 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light/60 hover:text-text-primary"
+                    type="button"
+                  >
+                    <span class="h-2 w-2 rounded-full bg-error"></span>
+                    Perlu Perhatian (2)
+                  </button>
+                  <button
+                    class="flex items-center gap-1.5 rounded-full bg-canvas-base px-3 py-1.5 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light/60 hover:text-text-primary"
+                    type="button"
+                  >
+                    <span class="h-2 w-2 rounded-full bg-status-present"></span>
+                    Sempurna 100% (7)
+                  </button>
+                </div>
+              </div>
+              <!-- Search Input -->
+              <div class="relative w-full lg:w-72">
+                <span
+                  class="material-symbols-outlined absolute top-1/2 left-3.5 -translate-y-1/2 text-[18px] text-text-muted"
+                  >search</span
+                >
+                <input
+                  class="h-11 w-full rounded-xl bg-canvas-base pr-4 pl-10 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:ring-2 focus:ring-pine-deep/20 focus:outline-none"
+                  placeholder="Cari nama siswa atau NIS..."
+                  type="search"
+                />
+              </div>
+            </div>
+            <!-- Bento KPI Summary Grid -->
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+              <!-- Card 1: Rata-rata Kehadiran -->
+              <div
+                class="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.04)] transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <div class="flex items-start justify-between">
+                  <div class="space-y-1">
+                    <span
+                      class="font-eyebrow text-eyebrow font-semibold tracking-wider text-text-muted uppercase"
+                      >Rata-rata Kelas</span
+                    >
+                    <div class="flex items-baseline gap-2 pt-1">
+                      <span
+                        class="font-headline-xl text-headline-xl font-extrabold tracking-tight text-pine-deep"
+                        >96.8%</span
+                      >
+                      <span
+                        class="inline-flex items-center rounded bg-status-present px-1.5 py-0.5 text-xs font-semibold text-pine-deep"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">arrow_upward</span>+1.4%
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-pine-light text-pine-deep"
+                  >
+                    <span class="material-symbols-outlined text-[22px]">trending_up</span>
+                  </div>
+                </div>
+                <div class="mt-5 space-y-2">
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-canvas-base">
+                    <div
+                      class="h-full rounded-full bg-pine-deep transition-all duration-500"
+                      style="width: 96.8%"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex items-center justify-between font-caption text-xs text-text-muted"
+                  >
+                    <span>Target Sekolah: 95.0%</span>
+                    <span class="font-semibold text-pine-deep">Tercapai (+1.8%)</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Card 2: Total Siswa -->
+              <div
+                class="group flex flex-col justify-between rounded-2xl bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.04)] transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <div class="flex items-start justify-between">
+                  <div class="space-y-1">
+                    <span
+                      class="font-eyebrow text-eyebrow font-semibold tracking-wider text-text-muted uppercase"
+                      >Total Siswa Terdata</span
+                    >
+                    <div class="flex items-baseline gap-2 pt-1">
+                      <span
+                        class="font-headline-xl text-headline-xl font-extrabold tracking-tight text-text-primary"
+                        >32</span
+                      >
+                      <span class="font-body-md text-text-muted">Siswa</span>
+                    </div>
+                  </div>
+                  <div
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-surface text-amber-dark"
+                  >
+                    <span class="material-symbols-outlined text-[22px]">school</span>
+                  </div>
+                </div>
+                <div
+                  class="mt-5 flex items-center justify-between border-t border-border-subtle pt-3 font-caption text-xs text-text-muted"
+                >
+                  <span class="flex items-center gap-1.5">
+                    <span class="h-2 w-2 rounded-full bg-pine-deep"></span>
+                    18 Laki-laki
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+                    14 Perempuan
+                  </span>
+                </div>
+              </div>
+              <!-- Card 3: Akumulasi Status -->
+              <div
+                class="group flex flex-col justify-between rounded-2xl bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.04)] transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <div class="flex items-start justify-between">
+                  <div class="space-y-1">
+                    <span
+                      class="font-eyebrow text-eyebrow font-semibold tracking-wider text-text-muted uppercase"
+                      >Distribusi Bulan Ini</span
+                    >
+                    <div class="flex items-baseline gap-2 pt-1">
+                      <span class="font-headline-sm text-headline-sm font-bold text-text-primary"
+                        >726</span
+                      >
+                      <span class="font-caption text-caption text-text-muted">Total Kehadiran</span>
+                    </div>
+                  </div>
+                  <div
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-canvas-base text-text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[22px]">pie_chart</span>
+                  </div>
+                </div>
+                <div class="mt-4 grid grid-cols-5 gap-1 text-center">
+                  <div class="rounded-lg bg-status-present/60 p-1.5">
+                    <span class="block text-[11px] font-bold text-pine-deep">684</span>
+                    <span class="text-[10px] text-text-muted">H</span>
+                  </div>
+                  <div class="rounded-lg bg-amber-gold/30 p-1.5">
+                    <span class="block text-[11px] font-bold text-amber-dark">18</span>
+                    <span class="text-[10px] text-text-muted">T</span>
+                  </div>
+                  <div class="rounded-lg bg-status-permission/70 p-1.5">
+                    <span class="block text-[11px] font-bold text-text-primary">12</span>
+                    <span class="text-[10px] text-text-muted">I</span>
+                  </div>
+                  <div class="rounded-lg bg-status-sick/70 p-1.5">
+                    <span class="block text-[11px] font-bold text-text-primary">8</span>
+                    <span class="text-[10px] text-text-muted">S</span>
+                  </div>
+                  <div class="rounded-lg bg-status-absent/80 p-1.5">
+                    <span class="block text-[11px] font-bold text-error">4</span>
+                    <span class="text-[10px] text-text-muted">A</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Card 4: Siswa Perlu Tindak Lanjut -->
+              <div
+                class="group flex flex-col justify-between rounded-2xl bg-amber-surface p-6 shadow-[0_8px_24px_rgba(23,63,54,0.04)] transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <div class="flex items-start justify-between">
+                  <div class="space-y-1">
+                    <span
+                      class="font-eyebrow text-eyebrow font-semibold tracking-wider text-amber-dark uppercase"
+                      >Tindak Lanjut Wali</span
+                    >
+                    <div class="flex items-baseline gap-2 pt-1">
+                      <span
+                        class="font-headline-xl text-headline-xl font-extrabold tracking-tight text-error"
+                        >2</span
+                      >
+                      <span class="font-body-md font-medium text-amber-dark">Siswa Kritis</span>
+                    </div>
+                  </div>
+                  <div
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-gold text-pine-deep shadow-sm"
+                  >
+                    <span class="material-symbols-outlined text-[22px]">warning</span>
+                  </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between pt-2">
+                  <span class="font-caption text-xs text-amber-dark"
+                    >Alpa ≥ 2x / Hadir &lt; 85%</span
+                  >
+                  <button
+                    class="inline-flex items-center gap-1 text-xs font-semibold text-pine-deep underline decoration-amber-gold decoration-2 underline-offset-4 hover:text-pine-hover"
+                    type="button"
+                  >
+                    Hubungi Wali
+                    <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Navigation Tabs -->
+            <div class="flex items-center gap-8 overflow-x-auto border-b border-border-subtle">
+              <button
+                class="group relative flex shrink-0 items-center gap-2 pb-3 font-label-md text-label-md font-bold text-pine-deep"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">format_list_bulleted</span>
+                Daftar Agregat &amp; Persentase Siswa
+                <span
+                  class="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-pine-deep"
+                ></span>
+              </button>
+              <button
+                class="relative flex shrink-0 items-center gap-2 pb-3 font-label-md text-label-md font-medium text-text-muted transition-colors hover:text-text-primary"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">insights</span>
+                Grafik Tren Mingguan &amp; Rekonsiliasi
+              </button>
+            </div>
+            <!-- Clean Summary Table Container -->
+            <div
+              class="overflow-hidden rounded-2xl bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.04)]"
+            >
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr
+                      class="border-b border-border-subtle bg-canvas-base/80 font-caption text-caption font-semibold tracking-wider text-text-muted uppercase"
+                    >
+                      <th class="w-14 px-5 py-4 text-center" scope="col">No</th>
+                      <th class="min-w-[240px] px-5 py-4" scope="col">Data Siswa</th>
+                      <th class="px-4 py-4 text-center" scope="col">Total Hadir (H)</th>
+                      <th class="px-4 py-4 text-center" scope="col">Terlambat (T)</th>
+                      <th class="px-4 py-4 text-center" scope="col">Izin (I)</th>
+                      <th class="px-4 py-4 text-center" scope="col">Sakit (S)</th>
+                      <th class="px-4 py-4 text-center" scope="col">Alpa (A)</th>
+                      <th class="min-w-[180px] px-5 py-4" scope="col">Persentase Kehadiran</th>
+                      <th class="px-5 py-4 text-center" scope="col">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border-subtle font-label-md text-label-md">
+                    <!-- Row 1: Rizky Pratama -->
+                    <tr class="group transition-colors hover:bg-canvas-base/50">
+                      <td class="px-5 py-4 text-center font-caption text-text-muted">01</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine-light text-sm font-bold text-pine-deep"
+                          >
+                            RP
+                          </div>
+                          <div class="flex min-w-0 flex-col">
+                            <span class="truncate font-semibold text-text-primary"
+                              >Rizky Pratama</span
+                            >
+                            <span class="font-caption text-xs text-text-muted"
+                              >NIS: 00829103 • L</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-present/60 px-2.5 py-1 font-bold text-pine-deep"
+                          >18</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-amber-gold/30 px-2.5 py-1 font-semibold text-amber-dark"
+                          >2</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">1</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas-base">
+                            <div
+                              class="h-full rounded-full bg-pine-deep"
+                              style="width: 95.2%"
+                            ></div>
+                          </div>
+                          <span class="w-11 text-right text-xs font-bold text-pine-deep"
+                            >95.2%</span
+                          >
+                        </div>
+                      </td>
+                      <td class="px-5 py-4 text-center">
+                        <button
+                          class="open-calendar-btn inline-flex items-center gap-1.5 rounded-xl bg-pine-light px-3.5 py-2 text-xs font-semibold text-pine-deep transition-all hover:bg-pine-deep hover:text-on-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                          Lihat Kalender
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- Row 2: Alya Putri Azzahra -->
+                    <tr class="group transition-colors hover:bg-canvas-base/50">
+                      <td class="px-5 py-4 text-center font-caption text-text-muted">02</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-surface text-sm font-bold text-amber-dark"
+                          >
+                            AP
+                          </div>
+                          <div class="flex min-w-0 flex-col">
+                            <span class="truncate font-semibold text-text-primary"
+                              >Alya Putri Azzahra</span
+                            >
+                            <span class="font-caption text-xs text-text-muted"
+                              >NIS: 00829104 • P</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-present/60 px-2.5 py-1 font-bold text-pine-deep"
+                          >20</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas-base">
+                            <div class="h-full rounded-full bg-pine-deep" style="width: 100%"></div>
+                          </div>
+                          <span class="w-11 text-right text-xs font-bold text-pine-deep">100%</span>
+                        </div>
+                      </td>
+                      <td class="px-5 py-4 text-center">
+                        <button
+                          class="open-calendar-btn inline-flex items-center gap-1.5 rounded-xl bg-pine-light px-3.5 py-2 text-xs font-semibold text-pine-deep transition-all hover:bg-pine-deep hover:text-on-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                          Lihat Kalender
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- Row 3: Dimas Saputra -->
+                    <tr class="group transition-colors hover:bg-canvas-base/50">
+                      <td class="px-5 py-4 text-center font-caption text-text-muted">03</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas-base text-sm font-bold text-text-primary"
+                          >
+                            DS
+                          </div>
+                          <div class="flex min-w-0 flex-col">
+                            <span class="truncate font-semibold text-text-primary"
+                              >Dimas Saputra</span
+                            >
+                            <span class="font-caption text-xs text-text-muted"
+                              >NIS: 00829105 • L</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-present/60 px-2.5 py-1 font-bold text-pine-deep"
+                          >16</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-amber-gold/30 px-2.5 py-1 font-semibold text-amber-dark"
+                          >1</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-permission/70 px-2.5 py-1 font-semibold text-text-primary"
+                          >2</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-sick/70 px-2.5 py-1 font-semibold text-text-primary"
+                          >2</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas-base">
+                            <div
+                              class="h-full rounded-full bg-pine-deep"
+                              style="width: 90.5%"
+                            ></div>
+                          </div>
+                          <span class="w-11 text-right text-xs font-bold text-text-primary"
+                            >90.5%</span
+                          >
+                        </div>
+                      </td>
+                      <td class="px-5 py-4 text-center">
+                        <button
+                          class="open-calendar-btn inline-flex items-center gap-1.5 rounded-xl bg-pine-light px-3.5 py-2 text-xs font-semibold text-pine-deep transition-all hover:bg-pine-deep hover:text-on-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                          Lihat Kalender
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- Row 4: Fajar Maulana (PERINGATAN WALI) -->
+                    <tr
+                      class="group bg-error-container/20 transition-colors hover:bg-error-container/30"
+                    >
+                      <td class="px-5 py-4 text-center font-caption text-text-muted">04</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-status-absent text-sm font-bold text-error"
+                          >
+                            FM
+                          </div>
+                          <div class="flex min-w-0 flex-col">
+                            <span class="truncate font-semibold text-text-primary"
+                              >Fajar Maulana</span
+                            >
+                            <span class="font-caption text-xs font-semibold text-error"
+                              >NIS: 00829106 • L • 2x Alpa</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-present/60 px-2.5 py-1 font-bold text-pine-deep"
+                          >15</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-amber-gold/30 px-2.5 py-1 font-semibold text-amber-dark"
+                          >3</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-sick/70 px-2.5 py-1 font-semibold text-text-primary"
+                          >1</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-absent/80 px-2.5 py-1 font-extrabold text-error"
+                          >2</span
+                        >
+                      </td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas-base">
+                            <div class="h-full rounded-full bg-error" style="width: 81%"></div>
+                          </div>
+                          <span class="w-11 text-right text-xs font-bold text-error">81.0%</span>
+                        </div>
+                      </td>
+                      <td class="px-5 py-4 text-center">
+                        <button
+                          class="open-calendar-btn inline-flex items-center gap-1.5 rounded-xl bg-pine-deep px-3.5 py-2 text-xs font-semibold text-amber-gold shadow-sm transition-all hover:bg-pine-hover"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                          Lihat Kalender
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- Row 5: Nabila Radhitya -->
+                    <tr class="group transition-colors hover:bg-canvas-base/50">
+                      <td class="px-5 py-4 text-center font-caption text-text-muted">05</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine-light text-sm font-bold text-pine-deep"
+                          >
+                            NR
+                          </div>
+                          <div class="flex min-w-0 flex-col">
+                            <span class="truncate font-semibold text-text-primary"
+                              >Nabila Radhitya</span
+                            >
+                            <span class="font-caption text-xs text-text-muted"
+                              >NIS: 00829107 • P</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-present/60 px-2.5 py-1 font-bold text-pine-deep"
+                          >20</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-amber-gold/30 px-2.5 py-1 font-semibold text-amber-dark"
+                          >1</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas-base">
+                            <div class="h-full rounded-full bg-pine-deep" style="width: 98%"></div>
+                          </div>
+                          <span class="w-11 text-right text-xs font-bold text-pine-deep"
+                            >98.0%</span
+                          >
+                        </div>
+                      </td>
+                      <td class="px-5 py-4 text-center">
+                        <button
+                          class="open-calendar-btn inline-flex items-center gap-1.5 rounded-xl bg-pine-light px-3.5 py-2 text-xs font-semibold text-pine-deep transition-all hover:bg-pine-deep hover:text-on-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                          Lihat Kalender
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- Row 6: Aldo Firmansyah -->
+                    <tr class="group transition-colors hover:bg-canvas-base/50">
+                      <td class="px-5 py-4 text-center font-caption text-text-muted">06</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas-base text-sm font-bold text-text-primary"
+                          >
+                            AF
+                          </div>
+                          <div class="flex min-w-0 flex-col">
+                            <span class="truncate font-semibold text-text-primary"
+                              >Aldo Firmansyah</span
+                            >
+                            <span class="font-caption text-xs text-text-muted"
+                              >NIS: 00829108 • L</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-present/60 px-2.5 py-1 font-bold text-pine-deep"
+                          >17</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-amber-gold/30 px-2.5 py-1 font-semibold text-amber-dark"
+                          >2</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-permission/70 px-2.5 py-1 font-semibold text-text-primary"
+                          >1</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-sick/70 px-2.5 py-1 font-semibold text-text-primary"
+                          >1</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas-base">
+                            <div class="h-full rounded-full bg-pine-deep" style="width: 90%"></div>
+                          </div>
+                          <span class="w-11 text-right text-xs font-bold text-text-primary"
+                            >90.0%</span
+                          >
+                        </div>
+                      </td>
+                      <td class="px-5 py-4 text-center">
+                        <button
+                          class="open-calendar-btn inline-flex items-center gap-1.5 rounded-xl bg-pine-light px-3.5 py-2 text-xs font-semibold text-pine-deep transition-all hover:bg-pine-deep hover:text-on-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                          Lihat Kalender
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- Row 7: Citra Kirana -->
+                    <tr class="group transition-colors hover:bg-canvas-base/50">
+                      <td class="px-5 py-4 text-center font-caption text-text-muted">07</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine-light text-sm font-bold text-pine-deep"
+                          >
+                            CK
+                          </div>
+                          <div class="flex min-w-0 flex-col">
+                            <span class="truncate font-semibold text-text-primary"
+                              >Citra Kirana</span
+                            >
+                            <span class="font-caption text-xs text-text-muted"
+                              >NIS: 00829109 • P</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-present/60 px-2.5 py-1 font-bold text-pine-deep"
+                          >19</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">1</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas-base">
+                            <div class="h-full rounded-full bg-pine-deep" style="width: 95%"></div>
+                          </div>
+                          <span class="w-11 text-right text-xs font-bold text-pine-deep"
+                            >95.0%</span
+                          >
+                        </div>
+                      </td>
+                      <td class="px-5 py-4 text-center">
+                        <button
+                          class="open-calendar-btn inline-flex items-center gap-1.5 rounded-xl bg-pine-light px-3.5 py-2 text-xs font-semibold text-pine-deep transition-all hover:bg-pine-deep hover:text-on-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                          Lihat Kalender
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- Row 8: Ahmad Fauzan -->
+                    <tr class="group transition-colors hover:bg-canvas-base/50">
+                      <td class="px-5 py-4 text-center font-caption text-text-muted">08</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-surface text-sm font-bold text-amber-dark"
+                          >
+                            AF
+                          </div>
+                          <div class="flex min-w-0 flex-col">
+                            <span class="truncate font-semibold text-text-primary"
+                              >Ahmad Fauzan</span
+                            >
+                            <span class="font-caption text-xs text-text-muted"
+                              >NIS: 00829110 • L</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-status-present/60 px-2.5 py-1 font-bold text-pine-deep"
+                          >18</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center">
+                        <span
+                          class="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-amber-gold/30 px-2.5 py-1 font-semibold text-amber-dark"
+                          >1</span
+                        >
+                      </td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">1</td>
+                      <td class="px-4 py-4 text-center font-medium text-text-muted">0</td>
+                      <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas-base">
+                            <div class="h-full rounded-full bg-pine-deep" style="width: 90%"></div>
+                          </div>
+                          <span class="w-11 text-right text-xs font-bold text-pine-deep"
+                            >90.0%</span
+                          >
+                        </div>
+                      </td>
+                      <td class="px-5 py-4 text-center">
+                        <button
+                          class="open-calendar-btn inline-flex items-center gap-1.5 rounded-xl bg-pine-light px-3.5 py-2 text-xs font-semibold text-pine-deep transition-all hover:bg-pine-deep hover:text-on-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                          Lihat Kalender
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Table Footer Note -->
+              <div
+                class="flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle bg-canvas-base/60 p-4 lg:px-6"
+              >
+                <div class="flex items-center gap-1.5 font-caption text-xs text-text-muted">
+                  <span class="material-symbols-outlined text-[16px] text-pine-deep">info</span>
+                  Klik tombol <strong class="text-pine-deep">Lihat Kalender</strong> pada baris
+                  siswa untuk meninjau detail presensi harian (1 – 31 Oktober 2026).
+                </div>
+                <div class="font-caption text-xs text-text-muted">
+                  Data tersinkronisasi otomatis dengan RFID Gerbang Sekolah.
+                </div>
+              </div>
+            </div>
+            <!-- Bottom Panel: Insight & Actions -->
+            <div class="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+              <!-- Rekomendasi Aksi Wali Kelas (8 Cols) -->
+              <div
+                class="flex flex-col justify-between gap-4 rounded-2xl bg-surface-card p-6 shadow-[0_8px_24px_rgba(23,63,54,0.04)] lg:col-span-8"
+              >
+                <div class="flex items-start gap-4">
+                  <div
+                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-surface text-amber-dark"
+                  >
+                    <span class="material-symbols-outlined text-[24px]">assignment_late</span>
+                  </div>
+                  <div class="space-y-1">
+                    <span
+                      class="font-eyebrow text-eyebrow font-semibold tracking-wider text-amber-dark uppercase"
+                      >Rekomendasi Wali Kelas</span
+                    >
+                    <h4 class="font-headline-sm text-base font-bold text-text-primary">
+                      2 siswa memiliki catatan presensi kritis minggu ini
+                    </h4>
+                    <p class="font-body-md text-sm text-text-muted">
+                      Siswa bernama
+                      <strong class="text-text-primary">Fajar Maulana</strong> terakumulasi 2 kali
+                      Alpa dan memerlukan klarifikasi surat izin orang tua / kunjungan wali.
+                      Rekomendasikan konseling dengan Guru BK jika berulang pekan depan.
+                    </p>
+                  </div>
+                </div>
+                <div
+                  class="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4"
+                >
+                  <span class="font-caption text-xs text-text-muted"
+                    >Status Validasi Kelas:
+                    <strong class="text-pine-deep">93.7% Terverifikasi</strong></span
+                  >
+                  <div class="flex items-center gap-2">
+                    <button
+                      class="rounded-xl px-3.5 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-canvas-base"
+                      type="button"
+                    >
+                      Lihat Detail BK
+                    </button>
+                    <button
+                      class="flex items-center gap-1.5 rounded-xl bg-pine-deep px-4 py-2 text-xs font-semibold text-amber-gold shadow-sm transition-all hover:bg-pine-hover"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">mail</span>
+                      Kirim Panggilan Wali Murid
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Pengesahan Bulanan (4 Cols) -->
+              <div
+                class="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-pine-deep p-6 text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.12)] lg:col-span-4"
+              >
+                <div class="relative z-10 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span
+                      class="text-xs font-semibold tracking-wider text-primary-fixed-dim uppercase"
+                      >Pengesahan Resmi</span
+                    >
+                    <span
+                      class="rounded bg-amber-gold px-2 py-0.5 text-[11px] font-bold text-pine-deep"
+                      >Draft Terbuka</span
+                    >
+                  </div>
+                  <h4 class="font-headline-sm text-lg font-bold text-on-primary">
+                    Sahkan Rekap Bulan Oktober
+                  </h4>
+                  <p class="text-xs leading-relaxed text-primary-fixed-dim">
+                    Menandatangani lembar rekap secara digital untuk diserahkan ke Waka Kesiswaan
+                    &amp; Kepala Sekolah.
+                  </p>
+                </div>
+                <div class="relative z-10 pt-4">
+                  <button
+                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-gold px-4 py-3 text-sm font-semibold text-pine-deep shadow-md transition-all hover:bg-amber-hover"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">verified</span>
+                    Sahkan &amp; Kunci Rekap
+                  </button>
+                </div>
+                <!-- Decorative Watermark Stamp Background -->
+                <div
+                  class="pointer-events-none absolute -right-6 -bottom-6 flex h-36 w-36 rotate-12 items-center justify-center rounded-full border-4 border-pine-hover/60 opacity-30 select-none"
+                >
+                  <span class="text-xs font-bold tracking-widest uppercase">Attendly SMP 1</span>
+                </div>
+              </div>
+            </div>
+            <!-- Pagination Controls -->
+            <div class="flex flex-col items-center justify-between gap-4 pt-2 pb-6 sm:flex-row">
+              <span class="font-caption text-sm text-text-muted"
+                >Menampilkan <strong class="text-text-primary">1 - 8</strong> dari
+                <strong class="text-text-primary">32 Siswa</strong> (Kelas VIII A)</span
+              >
+              <div class="flex items-center gap-1.5">
+                <button
+                  class="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-card text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary disabled:opacity-40"
+                  disabled=""
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl bg-pine-deep text-xs font-semibold text-on-primary shadow-sm"
+                  type="button"
+                >
+                  1
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl bg-surface-card text-xs font-medium text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+                  type="button"
+                >
+                  2
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl bg-surface-card text-xs font-medium text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+                  type="button"
+                >
+                  3
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl bg-surface-card text-xs font-medium text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+                  type="button"
+                >
+                  4
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl bg-surface-card text-xs font-medium text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+                  type="button"
+                >
+                  5
+                </button>
+                <button
+                  class="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-card text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <!-- Extra-Large Modal (XL Modal): Visualisasi Kalender Presensi Harian Siswa (Jira Calendar Style) -->
+    <script>
+      document.getElementById('sidebar-toggle-btn')?.addEventListener('click', function () {
+        document.body.classList.toggle('sidebar-collapsed');
+        const icon = this.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.textContent = document.body.classList.contains('sidebar-collapsed')
+            ? 'menu'
+            : 'menu_open';
+        }
+      });
+
+      const modal = document.getElementById('student-calendar-modal');
+      document.querySelectorAll('.open-calendar-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modal?.classList.remove('hidden');
+        });
+      });
+      document.querySelectorAll('.close-calendar-modal').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modal?.classList.add('hidden');
+        });
+      });
+    </script>
+  </body>
+</html>

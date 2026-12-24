@@ -1,0 +1,564 @@
+<!doctype html>
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Attendly — Master Data Tahun Ajaran &amp; Aktivasi Periode</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'secondary-fixed-dim': '#eac165',
+              'text-muted': '#6E7A76',
+              background: '#f9f9f8',
+              'on-primary-fixed': '#00201a',
+              'on-secondary': '#ffffff',
+              'surface-variant': '#e1e3e2',
+              'on-secondary-container': '#795a00',
+              'amber-gold': '#F2C96C',
+              'tertiary-fixed': '#cbe9df',
+              'on-error': '#ffffff',
+              tertiary: '#0c2721',
+              'on-primary-fixed-variant': '#274e44',
+              'surface-dim': '#d9dad9',
+              'pine-deep': '#173F36',
+              'inverse-surface': '#2e3131',
+              'pine-hover': '#1F4F44',
+              'secondary-fixed': '#ffdf9b',
+              'inverse-primary': '#a6cfc3',
+              'on-primary': '#ffffff',
+              'on-secondary-fixed-variant': '#5b4300',
+              'surface-bright': '#f9f9f8',
+              'status-present': '#C5DCD8',
+              surface: '#f9f9f8',
+              'on-tertiary-container': '#8ca89f',
+              outline: '#717975',
+              'tertiary-container': '#233d36',
+              'amber-surface': '#FDF8ED',
+              secondary: '#785a00',
+              'surface-container': '#edeeed',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'outline-variant': '#c0c8c4',
+              'amber-dark': '#7A5E12',
+              'surface-container-high': '#e7e8e7',
+              'on-tertiary-fixed': '#05201a',
+              'surface-card': '#FFFFFF',
+              'status-permission': '#C7D5E5',
+              'on-primary-container': '#82aa9e',
+              'on-surface': '#191c1c',
+              'border-control': '#D4DAD7',
+              'on-background': '#191c1c',
+              'pine-light': '#E9F0EE',
+              'inverse-on-surface': '#f0f1f0',
+              'surface-container-low': '#f3f4f3',
+              'status-sick': '#E9D9A7',
+              'text-primary': '#111816',
+              'on-secondary-fixed': '#251a00',
+              'surface-container-highest': '#e1e3e2',
+              'error-container': '#ffdad6',
+              'on-tertiary': '#ffffff',
+              'primary-container': '#173f36',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-absent': '#E7B9B9',
+              'on-error-container': '#93000a',
+              'secondary-container': '#ffd576',
+              'status-active': '#D9A7E8',
+              'primary-fixed': '#c1ebde',
+              'surface-container-lowest': '#ffffff',
+              'canvas-base': '#F8F9F8',
+              primary: '#002921',
+              'on-surface-variant': '#414846',
+              'surface-tint': '#3f665b',
+              error: '#ba1a1a',
+              'on-tertiary-fixed-variant': '#324c45',
+              'border-subtle': '#E4E8E6',
+              'amber-hover': '#E5BB5A',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-sm': '0.5rem',
+              'space-lg': '1.5rem',
+              'gutter-mobile': '0.75rem',
+              gutter: '1.25rem',
+              'space-md': '1rem',
+              'space-3xl': '4.5rem',
+              'space-xs': '0.25rem',
+              'space-xl': '2rem',
+              'margin-mobile': '1rem',
+              'space-2xl': '3rem',
+              margin: '2rem',
+            },
+            fontFamily: {
+              eyebrow: ['Inter'],
+              'headline-sm': ['Inter'],
+              caption: ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-lg': ['Inter'],
+              'body-md': ['Inter'],
+              'display-hero': ['Inter'],
+              'body-lg': ['Inter'],
+              'label-md': ['Inter'],
+              'headline-xl': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+            },
+            fontSize: {
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .material-symbols-outlined {
+        font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+      }
+    </style>
+  </head>
+  <body
+    class="overflow-hidden bg-canvas-base font-body-md text-body-md text-text-primary antialiased selection:bg-pine-light selection:text-pine-deep"
+  >
+    <div class="flex h-screen w-full overflow-hidden">
+      <!-- SideNavBar -->
+      <aside
+        class="hidden h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg shadow-none md:flex dark:bg-pine-deep"
+      >
+        <div class="flex flex-col gap-space-xl">
+          <div class="flex items-center gap-space-sm px-space-sm">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold text-pine-deep"
+            >
+              <span
+                class="material-symbols-outlined"
+                data-icon="school"
+                data-weight="fill"
+                style="font-variation-settings: 'FILL' 1"
+                >school</span
+              >
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline-sm text-headline-sm text-on-primary dark:text-on-primary"
+                >Attendly</span
+              >
+              <span class="font-caption text-caption text-on-primary-container"
+                >Admin Workspace</span
+              >
+            </div>
+          </div>
+          <nav class="flex flex-col gap-space-xs">
+            <a
+              class="flex items-center gap-space-sm rounded-xl px-space-sm py-3 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+              <span>Pusat Kendali</span>
+            </a>
+            <a
+              class="flex items-center gap-space-sm rounded-xl bg-pine-hover/70 px-space-sm py-3 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 hover:bg-pine-hover active:scale-[0.98] dark:text-amber-gold dark:hover:bg-pine-hover"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined"
+                data-icon="groups"
+                data-weight="fill"
+                style="font-variation-settings: 'FILL' 1"
+                >groups</span
+              >
+              <span>Master Data &amp; Rombel</span>
+            </a>
+            <a
+              class="flex items-center gap-space-sm rounded-xl px-space-sm py-3 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined" data-icon="fact_check">fact_check</span>
+              <span>Presensi &amp; Regulasi</span>
+            </a>
+            <a
+              class="flex items-center gap-space-sm rounded-xl px-space-sm py-3 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined" data-icon="admin_panel_settings"
+                >admin_panel_settings</span
+              >
+              <span>Governance &amp; Root</span>
+            </a>
+          </nav>
+        </div>
+        <div
+          class="flex items-center gap-space-sm rounded-xl bg-pine-hover/50 px-space-sm py-space-md"
+        >
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-full bg-on-primary-container/30 font-caption text-caption text-on-primary"
+          >
+            AD
+          </div>
+          <div class="flex min-w-0 flex-col">
+            <span class="truncate font-label-md text-label-md text-on-primary">Administrator</span>
+            <span class="truncate font-caption text-caption text-on-primary-container"
+              >Root Access</span
+            >
+          </div>
+        </div>
+      </aside>
+      <!-- Main Content Area -->
+      <div class="relative flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+        <!-- TopNavBar -->
+        <header
+          class="z-10 shrink-0 bg-surface-card shadow-[0_1px_3px_rgba(23,63,54,0.06)] dark:bg-inverse-surface"
+        >
+          <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-margin">
+            <div class="flex items-center gap-space-md">
+              <span
+                class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+                >SMP Negeri 1 Harapan Bangsa</span
+              >
+            </div>
+            <div class="flex items-center gap-space-md">
+              <div
+                class="hidden h-10 w-64 items-center gap-space-xs rounded-xl border border-border-control bg-canvas-base px-space-sm sm:flex"
+              >
+                <span
+                  class="material-symbols-outlined text-[20px] text-text-muted"
+                  data-icon="search"
+                  >search</span
+                >
+                <input
+                  class="w-full border-0 bg-transparent p-0 font-label-md text-label-md text-text-primary placeholder:text-text-muted focus:ring-0"
+                  placeholder="Cari periode atau rombel..."
+                  type="text"
+                />
+              </div>
+              <span
+                class="hidden items-center rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption text-pine-deep lg:inline-flex"
+              >
+                Tahun Ajaran 2024/2025
+              </span>
+              <button
+                class="flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined" data-icon="notifications"
+                  >notifications</span
+                >
+              </button>
+              <div
+                class="flex h-9 w-9 items-center justify-center rounded-full bg-pine-deep font-label-md text-label-md text-on-primary"
+              >
+                AD
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- Background Workspace (Slightly Dimmed) -->
+        <main class="mx-auto w-full max-w-7xl flex-1 overflow-y-auto px-margin py-space-xl">
+          <div
+            class="mb-space-xl flex flex-col justify-between gap-space-md md:flex-row md:items-end"
+          >
+            <div class="flex flex-col gap-space-xs">
+              <span class="font-eyebrow text-eyebrow text-pine-deep uppercase"
+                >MASTER DATA &amp; ROMBEL</span
+              >
+              <h1 class="font-headline-lg text-headline-lg text-text-primary">
+                Tahun Ajaran &amp; Semester
+              </h1>
+              <p class="font-body-md text-body-md text-text-muted">
+                Kelola siklus periode akademik, tanggal efektif kalender pendidikan, dan status
+                aktivasi semester.
+              </p>
+            </div>
+            <button
+              class="flex h-11 shrink-0 items-center gap-space-sm rounded-xl bg-pine-deep px-5 font-label-md text-label-md text-on-primary"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+              <span>Tambah Tahun Ajaran</span>
+            </button>
+          </div>
+          <!-- Bento Grid of Academic Periods -->
+          <div class="grid grid-cols-1 gap-gutter lg:grid-cols-12">
+            <!-- Active Period Hero Card -->
+            <div
+              class="flex flex-col justify-between gap-space-lg rounded-[20px] bg-pine-deep p-space-lg text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.08)] lg:col-span-5"
+            >
+              <div class="flex items-start justify-between">
+                <div class="flex flex-col gap-space-xs">
+                  <span class="font-eyebrow text-eyebrow text-amber-gold uppercase"
+                    >PERIODE AKTIF SAAT INI</span
+                  >
+                  <h2 class="font-headline-sm text-headline-sm text-on-primary">
+                    2024/2025 — Semester Ganjil
+                  </h2>
+                </div>
+                <span
+                  class="flex items-center gap-1 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                >
+                  <span
+                    class="material-symbols-outlined text-[14px]"
+                    data-icon="check_circle"
+                    data-weight="fill"
+                    style="font-variation-settings: 'FILL' 1"
+                    >check_circle</span
+                  >
+                  Aktif
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-space-md border-t border-on-primary/15 pt-space-md">
+                <div class="flex flex-col">
+                  <span class="font-caption text-caption text-on-primary-container"
+                    >Mulai Berlaku</span
+                  >
+                  <span class="font-label-md text-label-md text-on-primary">15 Jul 2024</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-caption text-caption text-on-primary-container">Berakhir</span>
+                  <span class="font-label-md text-label-md text-on-primary">20 Des 2024</span>
+                </div>
+              </div>
+            </div>
+            <!-- Upcoming Period Card (Target of Activation) -->
+            <div
+              class="flex flex-col justify-between gap-space-lg rounded-[20px] border border-border-subtle bg-surface-card p-space-lg shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-7"
+            >
+              <div class="flex flex-col justify-between gap-space-md sm:flex-row sm:items-start">
+                <div class="flex flex-col gap-space-xs">
+                  <div class="flex items-center gap-space-sm">
+                    <span
+                      class="rounded-full border border-amber-gold bg-amber-surface px-3 py-1 font-caption text-caption text-amber-dark"
+                      >Siap Diaktifkan</span
+                    >
+                    <span class="font-caption text-caption text-text-muted"
+                      >Periode Berikutnya</span
+                    >
+                  </div>
+                  <h3 class="font-headline-sm text-headline-sm text-text-primary">
+                    2024/2025 — Semester Genap
+                  </h3>
+                  <p class="font-label-md text-label-md text-text-muted">
+                    06 Jan 2025 — 20 Jun 2025 • 24 Rombongan Belajar Terjadwal
+                  </p>
+                </div>
+                <button
+                  class="flex h-11 shrink-0 items-center gap-space-xs rounded-xl bg-amber-gold px-5 font-label-md text-label-md text-pine-deep"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+                  <span>Aktifkan Periode</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-space-md border-t border-border-subtle pt-space-md">
+                <div class="flex flex-col">
+                  <span class="font-caption text-caption text-text-muted">Total Siswa</span>
+                  <span class="font-label-md text-label-md text-text-primary">864 Siswa</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-caption text-caption text-text-muted">Hari Efektif</span>
+                  <span class="font-label-md text-label-md text-text-primary">112 Hari</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-caption text-caption text-text-muted">Status Kurikulum</span>
+                  <span class="font-label-md text-label-md text-pine-deep">Merdeka</span>
+                </div>
+              </div>
+            </div>
+            <!-- Historical Period Row -->
+            <div
+              class="flex flex-col justify-between gap-space-md rounded-[20px] border border-border-subtle bg-surface-card p-space-lg sm:flex-row sm:items-center lg:col-span-12"
+            >
+              <div class="flex items-center gap-space-md">
+                <div
+                  class="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-container text-text-muted"
+                >
+                  <span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md text-text-primary"
+                    >2023/2024 — Semester Genap</span
+                  >
+                  <span class="font-caption text-caption text-text-muted"
+                    >08 Jan 2024 — 21 Jun 2024 • Diarsipkan</span
+                  >
+                </div>
+              </div>
+              <span
+                class="self-start rounded-full bg-surface-container px-3 py-1 font-caption text-caption text-text-muted sm:self-center"
+                >Arsip Historis</span
+              >
+            </div>
+          </div>
+        </main>
+        <!-- Modal Backdrop & Centered Confirmation Modal Dialog -->
+        <div
+          aria-labelledby="modal-title"
+          aria-modal="true"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-margin-mobile backdrop-blur-[2px] sm:p-margin"
+          role="dialog"
+        >
+          <div
+            class="w-full max-w-lg overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+          >
+            <!-- Modal Header -->
+            <div class="flex items-start gap-space-md px-space-lg pt-space-lg pb-space-md">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-gold bg-amber-surface text-amber-dark"
+              >
+                <span
+                  class="material-symbols-outlined text-[26px]"
+                  data-icon="warning"
+                  data-weight="fill"
+                  style="font-variation-settings: 'FILL' 1"
+                  >warning</span
+                >
+              </div>
+              <div class="flex flex-1 flex-col gap-space-xs">
+                <span class="font-eyebrow text-eyebrow text-amber-dark uppercase"
+                  >KONFIRMASI PERUBAHAN PERIODE</span
+                >
+                <h2 class="font-headline-sm text-headline-sm text-text-primary" id="modal-title">
+                  Aktifkan Tahun Ajaran?
+                </h2>
+              </div>
+              <button
+                aria-label="Tutup dialog"
+                class="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-container hover:text-text-primary"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+              </button>
+            </div>
+            <!-- Modal Body -->
+            <div class="flex flex-col gap-space-md px-space-lg pb-space-lg">
+              <p class="font-body-md text-body-md text-on-surface-variant">
+                Anda akan mengaktifkan periode
+                <span class="font-semibold text-text-primary"
+                  >2024/2025 — Semester Genap (06 Jan 2025 — 20 Jun 2025)</span
+                >. Periode aktif saat ini (2024/2025 — Semester Ganjil) akan dinonaktifkan secara
+                otomatis.
+              </p>
+              <!-- Comparison Box -->
+              <div class="overflow-hidden rounded-xl border border-border-subtle bg-canvas-base">
+                <div
+                  class="flex items-center justify-between gap-space-sm border-b border-border-subtle px-space-md py-3"
+                >
+                  <div class="flex items-center gap-space-sm">
+                    <span class="h-2 w-2 shrink-0 rounded-full bg-text-muted"></span>
+                    <span class="font-caption text-caption text-text-muted"
+                      >Periode Saat Ini (Akan Dinonaktifkan)</span
+                    >
+                  </div>
+                  <span class="font-label-md text-label-md text-text-primary"
+                    >2024/2025 — Ganjil</span
+                  >
+                </div>
+                <div
+                  class="flex items-center justify-between gap-space-sm bg-pine-light/60 px-space-md py-3"
+                >
+                  <div class="flex items-center gap-space-sm">
+                    <span class="h-2 w-2 shrink-0 rounded-full bg-pine-deep"></span>
+                    <span class="font-caption text-caption text-pine-deep"
+                      >Periode Baru (Akan Diaktifkan)</span
+                    >
+                  </div>
+                  <span class="font-label-md text-label-md font-semibold text-pine-deep"
+                    >2024/2025 — Genap</span
+                  >
+                </div>
+              </div>
+              <!-- Safety Note -->
+              <div
+                class="flex items-start gap-space-sm rounded-xl border border-amber-gold bg-amber-surface px-space-md py-3"
+              >
+                <span
+                  class="material-symbols-outlined mt-0.5 shrink-0 text-[20px] text-amber-dark"
+                  data-icon="info"
+                  >info</span
+                >
+                <p class="font-label-md text-label-md text-amber-dark">
+                  Aktivasi periode tidak memindahkan siswa atau mengubah data absensi historis
+                  secara otomatis.
+                </p>
+              </div>
+            </div>
+            <!-- Modal Footer -->
+            <div
+              class="flex flex-col-reverse gap-space-sm border-t border-border-subtle bg-canvas-base px-space-lg py-space-md sm:flex-row sm:justify-end"
+            >
+              <button
+                class="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all duration-150 hover:bg-canvas-base active:scale-[0.98]"
+                type="button"
+              >
+                Batal
+              </button>
+              <button
+                class="flex h-11 items-center justify-center gap-space-xs rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:-translate-y-[1px] hover:bg-pine-hover active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+                <span>Ya, Aktifkan Periode</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

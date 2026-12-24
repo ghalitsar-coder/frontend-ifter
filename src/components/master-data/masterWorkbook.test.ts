@@ -10,7 +10,7 @@ import {
 } from './masterWorkbook';
 
 const school: MasterData = {
-  school: { id: 1, nama: 'Sekolah', jenjang: 'SD' },
+  school: { id: 1, nama: 'Sekolah', jenjang: 'SD', time_zone: 'Asia/Jakarta' },
   academic_years: [
     {
       id: 1,
@@ -35,7 +35,7 @@ const school: MasterData = {
       auth_version: 1,
     },
   ],
-  subjects: [{ id: 4, kode: 'IPA', nama: 'IPA' }],
+  subjects: [{ id: 4, kode: 'IPA', nama: 'IPA', is_active: true, is_shared: false }],
   assignments: [{ id: 5, class_id: 2, subject_id: 4, teacher_id: 3 }],
   holidays: [
     { id: 6, academic_year_id: 1, tanggal: '2026-08-17', keterangan: 'Libur', jenis: 'nasional' },

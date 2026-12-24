@@ -1,0 +1,1075 @@
+<!doctype html>
+
+<html class="light" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Master Data Guru &amp; Pegawai — Attendly Admin Workspace</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'amber-hover': '#E5BB5A',
+              'on-surface': '#191c1c',
+              'inverse-on-surface': '#f0f1f0',
+              'on-error': '#ffffff',
+              error: '#ba1a1a',
+              'amber-gold': '#F2C96C',
+              'surface-container-highest': '#e1e3e2',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-present': '#C5DCD8',
+              'secondary-fixed': '#ffdf9b',
+              'surface-container': '#edeeed',
+              'border-subtle': '#E4E8E6',
+              outline: '#717975',
+              'surface-dim': '#d9dad9',
+              'status-sick': '#E9D9A7',
+              'surface-container-lowest': '#ffffff',
+              'primary-fixed': '#c1ebde',
+              'on-primary-fixed': '#00201a',
+              'pine-light': '#E9F0EE',
+              'amber-dark': '#7A5E12',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'surface-tint': '#3f665b',
+              'status-absent': '#E7B9B9',
+              'on-tertiary': '#ffffff',
+              background: '#f9f9f8',
+              'status-permission': '#C7D5E5',
+              'on-primary-container': '#82aa9e',
+              'surface-card': '#FFFFFF',
+              'border-control': '#D4DAD7',
+              'surface-variant': '#e1e3e2',
+              'on-primary-fixed-variant': '#274e44',
+              'on-error-container': '#93000a',
+              'inverse-primary': '#a6cfc3',
+              'on-tertiary-fixed': '#05201a',
+              'error-container': '#ffdad6',
+              'inverse-surface': '#2e3131',
+              'on-secondary-container': '#795a00',
+              'on-tertiary-fixed-variant': '#324c45',
+              'pine-deep': '#173F36',
+              primary: '#002921',
+              'on-secondary': '#ffffff',
+              'surface-container-high': '#e7e8e7',
+              'on-tertiary-container': '#8ca89f',
+              'text-muted': '#6E7A76',
+              'text-primary': '#111816',
+              'status-active': '#D9A7E8',
+              'on-surface-variant': '#414846',
+              'surface-container-low': '#f3f4f3',
+              'pine-hover': '#1F4F44',
+              'secondary-container': '#ffd576',
+              'primary-container': '#173f36',
+              'on-background': '#191c1c',
+              'on-secondary-fixed': '#251a00',
+              surface: '#f9f9f8',
+              'outline-variant': '#c0c8c4',
+              'secondary-fixed-dim': '#eac165',
+              'canvas-base': '#F8F9F8',
+              'on-primary': '#ffffff',
+              'tertiary-container': '#233d36',
+              'surface-bright': '#f9f9f8',
+              tertiary: '#0c2721',
+              secondary: '#785a00',
+              'tertiary-fixed': '#cbe9df',
+              'on-secondary-fixed-variant': '#5b4300',
+              'amber-surface': '#FDF8ED',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-xs': '0.25rem',
+              gutter: '1.25rem',
+              'margin-mobile': '1rem',
+              'gutter-mobile': '0.75rem',
+              'space-xl': '2rem',
+              'space-md': '1rem',
+              'space-3xl': '4.5rem',
+              'space-lg': '1.5rem',
+              'space-sm': '0.5rem',
+              margin: '2rem',
+              'space-2xl': '3rem',
+            },
+            fontFamily: {
+              'body-lg': ['Inter'],
+              'headline-sm': ['Inter'],
+              'display-hero': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'body-md': ['Inter'],
+              'headline-lg': ['Inter'],
+              'label-md': ['Inter'],
+              eyebrow: ['Inter'],
+              caption: ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-xl': ['Inter'],
+            },
+            fontSize: {
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+      }
+      .ambient-shadow {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+    </style>
+  </head>
+  <body class="flex min-h-screen bg-canvas-base text-text-primary antialiased">
+    <!-- Left SideNavBar (Docked Full-Height) -->
+    <aside
+      class="sticky top-0 left-0 hidden h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg shadow-none lg:flex dark:bg-pine-deep"
+    >
+      <div class="flex flex-col gap-space-xl">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 px-2">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-headline-sm text-headline-sm font-bold text-pine-deep"
+          >
+            A
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="font-headline-sm text-headline-sm leading-tight text-on-primary dark:text-on-primary"
+              >Attendly</span
+            >
+            <span class="font-caption text-caption text-on-primary-container">Admin Workspace</span>
+          </div>
+        </div>
+        <!-- Navigation Links -->
+        <nav aria-label="Navigasi Utama" class="flex flex-col gap-1.5">
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]" data-icon="dashboard"
+              >dashboard</span
+            >
+            <span>Pusat Kendali</span>
+          </a>
+          <div class="flex flex-col gap-1">
+            <a
+              aria-current="page"
+              class="flex items-center gap-3 rounded-xl bg-pine-hover/70 px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 active:scale-[0.98] dark:text-amber-gold"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="groups"
+                style="font-variation-settings: 'FILL' 1"
+                >groups</span
+              >
+              <span>Master Data &amp; Rombel</span>
+            </a>
+            <!-- Active Sub-item -->
+            <div class="flex flex-col gap-1 py-1 pr-2 pl-9">
+              <a
+                class="flex items-center gap-2 rounded-lg bg-pine-deep/60 px-3 py-1.5 font-caption text-caption font-semibold text-amber-gold"
+                href="#"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-gold"></span>
+                <span>Data Guru &amp; PTK</span>
+              </a>
+              <a
+                class="flex items-center gap-2 rounded-lg px-3 py-1.5 font-caption text-caption text-on-primary-container transition-colors hover:text-on-primary"
+                href="#"
+              >
+                <span>Data Siswa &amp; Rombel</span>
+              </a>
+            </div>
+          </div>
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]" data-icon="fact_check"
+              >fact_check</span
+            >
+            <span>Presensi &amp; Regulasi</span>
+          </a>
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]" data-icon="admin_panel_settings"
+              >admin_panel_settings</span
+            >
+            <span>Governance &amp; Root</span>
+          </a>
+        </nav>
+      </div>
+      <!-- Bottom Workspace Info -->
+      <div class="flex items-center gap-3 rounded-xl bg-pine-hover/50 px-3 py-3">
+        <span
+          class="material-symbols-outlined text-[20px] text-amber-gold"
+          data-icon="verified_user"
+          >verified_user</span
+        >
+        <div class="flex flex-col">
+          <span class="font-caption text-caption font-semibold text-on-primary"
+            >Sinkronisasi Dapodik</span
+          >
+          <span class="font-caption text-caption text-on-primary-container"
+            >Terakhir: Hari ini, 08:15</span
+          >
+        </div>
+      </div>
+    </aside>
+    <!-- Main Content Wrapper -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- TopNavBar (No bottom border per Shell Border Ban, separated by subtle tonal shift & shadow) -->
+      <header class="sticky top-0 z-30 bg-surface-card shadow-sm dark:bg-inverse-surface">
+        <div
+          class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-margin-mobile lg:px-margin"
+        >
+          <!-- Mobile Menu & Brand -->
+          <div class="flex items-center gap-3">
+            <button
+              aria-label="Buka Menu"
+              class="rounded-lg p-2 text-pine-deep hover:bg-pine-light lg:hidden"
+              type="button"
+            >
+              <span class="material-symbols-outlined" data-icon="menu">menu</span>
+            </button>
+            <span
+              class="truncate font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+            >
+              SMP Negeri 1 Harapan Bangsa
+            </span>
+          </div>
+          <!-- Right Cluster: Search, Academic Year, Notifications, Profile -->
+          <div class="flex items-center gap-3 md:gap-4">
+            <div
+              class="hidden h-10 w-64 items-center rounded-xl border border-border-control bg-canvas-base px-3 transition-all focus-within:border-pine-deep focus-within:ring-2 focus-within:ring-pine-deep/10 md:flex"
+            >
+              <span
+                class="material-symbols-outlined mr-2 text-[18px] text-text-muted"
+                data-icon="search"
+                >search</span
+              >
+              <input
+                class="w-full border-none bg-transparent p-0 font-label-md text-label-md text-text-primary placeholder:text-text-muted focus:ring-0"
+                placeholder="Cari cepat menu atau NIP..."
+                type="text"
+              />
+            </div>
+            <span
+              class="hidden items-center rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep sm:inline-flex"
+            >
+              Tahun Ajaran 2024/2025
+            </span>
+            <button
+              aria-label="Notifikasi"
+              class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]" data-icon="notifications"
+                >notifications</span
+              >
+              <span class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold"></span>
+            </button>
+            <div class="flex items-center gap-2.5 pl-1">
+              <img
+                alt="Profil Administrator"
+                class="h-9 w-9 rounded-full border border-border-control object-cover"
+                data-alt="A clean, warm editorial portrait of an Indonesian school administrator in a modern minimalist office setting. The subject wears a tailored deep forest pine blazer over a crisp white shirt, illuminated by soft natural daylight. The background features subtle warm off-white walls and soft green foliage, matching a Scandinavian SaaS aesthetic with calm certainty and dignified professionalism."
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKJ3YnsYzDM80-BN_fsaUdRDVnaoBZJJ_VIkks8W80-rBGB9ssxNraWg9WajLbtvBKPrjJya43bhYDIS5GysOq5rzoHRWui7C_LwQoF0B_X6BB9WuUfGQGh7kB67PrISO-BGIdgM2TTrSKoQfJ9lsAi53hcaa7D09HuBMcHmdVvytIUGc_-_0FjHYNGPNXVaNdC3uZDa551uuw470KK0wmXhKg5L8_49xcELIPUYWH"
+              />
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- Main Canvas -->
+      <main
+        class="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-space-lg px-margin-mobile py-space-lg lg:px-margin lg:py-space-xl"
+      >
+        <!-- Editorial Page Header -->
+        <section class="flex flex-col justify-between gap-space-md md:flex-row md:items-end">
+          <div class="flex max-w-2xl flex-col gap-2">
+            <div class="inline-flex items-center gap-2">
+              <span
+                class="rounded-full bg-pine-light px-2.5 py-1 font-eyebrow text-eyebrow text-pine-deep uppercase"
+              >
+                TA 2024/2025 • Semester Ganjil
+              </span>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg text-text-primary">
+              Master Data Guru &amp; Pegawai
+            </h1>
+            <p class="font-body-md text-body-md text-text-muted">
+              Kelola identitas personel sekolah, status kepegawaian, dan penugasan akademik secara
+              terpadu.
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-wrap items-center gap-3">
+            <button
+              class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all duration-150 hover:bg-canvas-base active:scale-[0.98]"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[18px]" data-icon="upload_file"
+                >upload_file</span
+              >
+              <span>Import / Export</span>
+            </button>
+            <button
+              class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:bg-pine-hover active:scale-[0.98]"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+              <span>+ Tambah Personel</span>
+            </button>
+          </div>
+        </section>
+        <!-- Workspace Navigation (Segmented Tabs) -->
+        <section class="flex items-center">
+          <div class="inline-flex rounded-xl border border-border-subtle bg-surface-container p-1">
+            <button
+              class="rounded-lg bg-surface-card px-5 py-2 font-label-md text-label-md font-semibold text-pine-deep shadow-sm transition-all"
+              type="button"
+            >
+              Direktori Personel
+            </button>
+            <button
+              class="rounded-lg px-5 py-2 font-label-md text-label-md font-medium text-text-muted transition-all hover:text-text-primary"
+              type="button"
+            >
+              Penugasan Akademik
+            </button>
+          </div>
+        </section>
+        <!-- Editorial Overview Summary (Asymmetric Bento Grid) -->
+        <section class="grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-12">
+          <!-- Deep Pine Focus Card: Total Personel -->
+          <div
+            class="ambient-shadow flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary lg:col-span-4"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md text-on-primary-container"
+                >Total Personel</span
+              >
+              <span class="material-symbols-outlined text-[22px] text-amber-gold" data-icon="badge"
+                >badge</span
+              >
+            </div>
+            <div class="mt-4 flex items-baseline gap-3">
+              <span class="font-headline-xl text-headline-xl text-amber-gold">46</span>
+              <span class="font-caption text-caption text-on-primary-container"
+                >Terdaftar di Dapodik</span
+              >
+            </div>
+          </div>
+          <!-- Standard Card: Guru -->
+          <div
+            class="ambient-shadow flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-3"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md text-text-muted">Guru</span>
+              <span class="material-symbols-outlined text-[22px] text-pine-deep" data-icon="school"
+                >school</span
+              >
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="font-headline-lg text-headline-lg text-text-primary">38</span>
+              <span class="font-caption text-caption text-text-muted">Pendidik</span>
+            </div>
+          </div>
+          <!-- Standard Card: Staff & TU -->
+          <div
+            class="ambient-shadow flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-2"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md text-text-muted">Staff &amp; TU</span>
+              <span
+                class="material-symbols-outlined text-[22px] text-pine-deep"
+                data-icon="support_agent"
+                >support_agent</span
+              >
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="font-headline-lg text-headline-lg text-text-primary">8</span>
+              <span class="font-caption text-caption text-text-muted">Tenaga Kependidikan</span>
+            </div>
+          </div>
+          <!-- Amber Metric Banner: Status Aktif -->
+          <div
+            class="flex flex-col justify-between rounded-[20px] border border-amber-gold bg-amber-surface p-6 lg:col-span-3"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md font-semibold text-amber-dark"
+                >Status Aktif</span
+              >
+              <span
+                class="material-symbols-outlined text-[22px] text-amber-dark"
+                data-icon="verified"
+                >verified</span
+              >
+            </div>
+            <div class="mt-4 flex flex-col gap-1">
+              <span class="font-headline-sm text-headline-sm text-amber-dark"
+                >44 Aktif • 2 Nonaktif</span
+              >
+              <span class="font-caption text-caption text-amber-dark/80"
+                >2 personel sedang cuti / tugas belajar</span
+              >
+            </div>
+          </div>
+        </section>
+        <!-- Main Directory Card (Sub-nav, Filters, & Editorial Table) -->
+        <section
+          class="ambient-shadow flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card"
+        >
+          <!-- Sub-navigasi Kategori & Filter Bar -->
+          <div
+            class="flex flex-col justify-between gap-4 border-b border-border-subtle p-6 lg:flex-row lg:items-center"
+          >
+            <!-- Category Pills -->
+            <div class="flex flex-wrap items-center gap-2" id="category-tabs">
+              <button
+                class="category-tab rounded-full bg-pine-deep px-4 py-2 font-label-md text-label-md font-semibold text-on-primary transition-all"
+                data-category="all"
+                type="button"
+              >
+                Semua Personel (46)
+              </button>
+              <button
+                class="category-tab rounded-full bg-canvas-base px-4 py-2 font-label-md text-label-md font-medium text-text-muted transition-all hover:bg-pine-light hover:text-text-primary"
+                data-category="Guru"
+                type="button"
+              >
+                Guru (38)
+              </button>
+              <button
+                class="category-tab rounded-full bg-canvas-base px-4 py-2 font-label-md text-label-md font-medium text-text-muted transition-all hover:bg-pine-light hover:text-text-primary"
+                data-category="Staff"
+                type="button"
+              >
+                Staff &amp; TU (8)
+              </button>
+            </div>
+            <!-- Status Filter & Global Search -->
+            <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <div class="relative">
+                <select
+                  class="h-11 rounded-xl border border-border-control bg-surface-card pr-9 pl-4 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10"
+                  id="status-filter"
+                >
+                  <option value="all">Status: Semua</option>
+                  <option value="Aktif">Status: Aktif</option>
+                  <option value="Nonaktif">Status: Nonaktif</option>
+                </select>
+              </div>
+              <div
+                class="flex h-11 w-full items-center rounded-xl border border-border-control bg-surface-card px-3.5 transition-all focus-within:border-pine-deep focus-within:ring-2 focus-within:ring-pine-deep/10 sm:w-72"
+              >
+                <span
+                  class="material-symbols-outlined mr-2 text-[18px] text-text-muted"
+                  data-icon="search"
+                  >search</span
+                >
+                <input
+                  class="w-full border-none bg-transparent p-0 font-label-md text-label-md text-text-primary placeholder:text-text-muted focus:ring-0"
+                  id="search-input"
+                  placeholder="Cari nama, NIP/NIK, atau mapel..."
+                  type="text"
+                />
+              </div>
+            </div>
+          </div>
+          <!-- Editorial Personnel Directory Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-subtle bg-canvas-base">
+                  <th class="w-10 py-3.5 pr-3 pl-6">
+                    <input
+                      class="h-5 w-5 rounded-[6px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      id="select-all"
+                      type="checkbox"
+                    />
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Nama &amp; NIP/NIK
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Kontak
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Jenis Personel
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Ringkasan Penugasan
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Status
+                  </th>
+                  <th
+                    class="py-3.5 pr-6 pl-4 text-right font-eyebrow text-eyebrow text-text-muted uppercase"
+                  >
+                    Aksi
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle" id="personnel-tbody">
+                <!-- Row 1 -->
+                <tr
+                  class="personnel-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-category="Guru"
+                  data-status="Aktif"
+                >
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      class="row-checkbox h-5 w-5 rounded-[6px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Dra. Siti Aminah, M.Pd."
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="A warm, natural editorial headshot of a female Indonesian mathematics teacher in her late 30s, wearing a neat olive-green hijab and a cream blazer. Soft studio daylight, clean off-white background, calm and approachable expression, matching a Scandinavian SaaS design system."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8VIC0E2DgZN6BGmabs4g9XajC0N5E0eqlTf2HVx_HwX5uhCtL40TrbzTk1rov0-WpWLRN23Xz8fdoVWO19IBTZEJSd8pLbW66uO_JOmAGguYsl3VGY4qQyAYsGKxaMiQQ-IMn2bXf1brmf7WUbZq8P2vOgJziu0_gQOWIDJp4HWptCOSfG1tEQCf9hXiOupKLQqxkofu8QMo6sqxat3olIxciG3Sa0BMB59PC9Xi9"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Dra. Siti Aminah, M.Pd.</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >NIP. 19780412 200501 2 008</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md text-text-primary"
+                        >siti.aminah@smpn1hb.sch.id</span
+                      >
+                      <span class="font-caption text-caption text-text-muted">0812-3456-7890</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      Guru
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md font-medium text-text-primary"
+                        >Wali Kelas IX-A</span
+                      >
+                      <span class="font-caption text-caption text-text-muted"
+                        >Matematika • 24 Jam/Minggu</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3.5 py-1.5 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]" data-icon="check"
+                        >check</span
+                      >
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <button
+                      class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      type="button"
+                    >
+                      <span>Detail</span>
+                      <span class="material-symbols-outlined text-[16px]" data-icon="chevron_right"
+                        >chevron_right</span
+                      >
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 2 -->
+                <tr
+                  class="personnel-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-category="Guru"
+                  data-status="Aktif"
+                >
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      class="row-checkbox h-5 w-5 rounded-[6px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Budi Santoso, S.Pd."
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="A dignified editorial portrait of a male Indonesian science teacher in his 40s wearing glasses and a crisp batik shirt in subtle forest green tones. Soft natural window lighting, minimalist off-white background, calm and trustworthy demeanor."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwS_IpLxytmiNr9nRXQbcibZ-ACFCZCUW3NyBOYzeYWM85lFwKhlEmVdrWtQKZLXAYBsplAqqdi0xdwYeA9zTKWndyWUe3BPX_V9itR4c1yZL3miKHr47JIfgFt9N4y0AztnVbJ_fvdI08_Wj-Ebju1lyY7UtPAsZ_IxBM8NEgHocfZtZy2aGY91bfo5mRYYIAOscfk6KkiomB30s8fewHeWaHQDngTuPZdGnZeFQJ"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Budi Santoso, S.Pd.</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >NIP. 19820915 200902 1 004</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md text-text-primary"
+                        >budi.santoso@smpn1hb.sch.id</span
+                      >
+                      <span class="font-caption text-caption text-text-muted">0813-9876-5432</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      Guru
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md font-medium text-text-primary"
+                        >Guru Mapel IPA</span
+                      >
+                      <span class="font-caption text-caption text-text-muted"
+                        >Kepala Lab IPA • 22 Jam/Minggu</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3.5 py-1.5 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]" data-icon="check"
+                        >check</span
+                      >
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <button
+                      class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      type="button"
+                    >
+                      <span>Detail</span>
+                      <span class="material-symbols-outlined text-[16px]" data-icon="chevron_right"
+                        >chevron_right</span
+                      >
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 3 -->
+                <tr
+                  class="personnel-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-category="Staff"
+                  data-status="Aktif"
+                >
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      class="row-checkbox h-5 w-5 rounded-[6px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Ahmad Fauzi, S.Kom."
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="A clean editorial portrait of a young Indonesian male administrative staff member in his late 20s wearing a neat light-gray collared shirt. Soft, even lighting against a warm off-white backdrop, reflecting modern Scandinavian SaaS clarity."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQyYqEVdxuO2hsOE6sJR_UF2VrIiLlVVl_aZYLFK4wQA8OH6_0zCIbyUJykOqs300U9pKkb-huURehqawS0ks453qJihd-ayyA3kTm0cnv5X6nHbRaWrUBK4ngd7_5t-PxEZQJOn_j4sxQBt80-rjjHhaxKyfCtUe1XjTISDeMCvsaBVBTElLLoN0O4Qp9eOxmjjXPC-BYN2OqrU7HSPosKpudKHQEb9J2O-VvhaXk"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Ahmad Fauzi, S.Kom.</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >NIK. 3273011505940002</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md text-text-primary"
+                        >ahmad.fauzi@smpn1hb.sch.id</span
+                      >
+                      <span class="font-caption text-caption text-text-muted">0857-2233-4455</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center rounded-full bg-surface-container px-3 py-1 font-caption text-caption font-medium text-on-surface-variant"
+                    >
+                      Staff &amp; TU
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md font-medium text-text-primary"
+                        >Unit Tata Usaha &amp; Operator</span
+                      >
+                      <span class="font-caption text-caption text-text-muted"
+                        >Operator Dapodik &amp; Kurikulum</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3.5 py-1.5 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]" data-icon="check"
+                        >check</span
+                      >
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <button
+                      class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      type="button"
+                    >
+                      <span>Detail</span>
+                      <span class="material-symbols-outlined text-[16px]" data-icon="chevron_right"
+                        >chevron_right</span
+                      >
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 4 -->
+                <tr
+                  class="personnel-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-category="Guru"
+                  data-status="Nonaktif"
+                >
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      class="row-checkbox h-5 w-5 rounded-[6px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Ratna Dewi, S.Pd."
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="A calm editorial portrait of a female Indonesian English teacher in her early 30s wearing a soft beige blouse. High-key natural lighting, minimalist warm off-white background, composed and professional expression."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXRq0p4ej1iz9AV7H8pEF_M9t6X2gDTw7FDuTngSQwq8C5uxGDi26ZBYlSHqUdVI_GkWEHFJhR1SvAprVT1kL5lzUftRYGgqLF38YpXEE5DRq0mFD-Ag8AZA29DHqYquXMxUt3vU22s0kPlUnE0OgM9LhoJ9W1pdYAYadFqlzmijbI4Q9whJ1U1ZlmES2Ig4xUEntYAh1om-HL62ZWV6tIbPuIEsXzUV1k4iZtx-Ui"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Ratna Dewi, S.Pd.</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >NIP. 19900321 201903 2 011</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md text-text-primary"
+                        >ratna.dewi@smpn1hb.sch.id</span
+                      >
+                      <span class="font-caption text-caption text-text-muted">0819-0011-2233</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      Guru
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md font-medium text-text-primary"
+                        >Guru Mapel Bahasa Inggris</span
+                      >
+                      <span class="font-caption text-caption text-text-muted"
+                        >Cuti Tugas Belajar S2</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-absent px-3.5 py-1.5 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]" data-icon="close"
+                        >close</span
+                      >
+                      Nonaktif
+                    </span>
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <button
+                      class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      type="button"
+                    >
+                      <span>Detail</span>
+                      <span class="material-symbols-outlined text-[16px]" data-icon="chevron_right"
+                        >chevron_right</span
+                      >
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 5 -->
+                <tr
+                  class="personnel-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-category="Staff"
+                  data-status="Aktif"
+                >
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      class="row-checkbox h-5 w-5 rounded-[6px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Sri Wahyuni, A.Md."
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="A warm editorial portrait of a female Indonesian school treasurer in her 40s wearing a neat navy-green cardigan. Soft studio daylight, clean off-white background, conveying reliability and precision."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsu1zYhQeuezVVCfVWGJWMD7BqHIcw39qsMaGcRTey_FJm4hSFjwA5gvH4nBzAmOAskjCGcCfvZ0PGQe0fpfSplfWDM977cJh-DxBxXfJ3QNeoDluWmkW4cS7x9arKyPnT9lfLaMzr6syNYr7RoQ9kMXVF8t9R1OLgDRf6Am6cBe0Y1PJfoAGrm31JevaPSfBOC-VBbhbyVvJ7tZa1NBz79ko2D4rVEwNA_jNz3Ym4"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Sri Wahyuni, A.Md.</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >NIP. 19811108 201001 2 005</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md text-text-primary"
+                        >sri.wahyuni@smpn1hb.sch.id</span
+                      >
+                      <span class="font-caption text-caption text-text-muted">0812-8877-6655</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center rounded-full bg-surface-container px-3 py-1 font-caption text-caption font-medium text-on-surface-variant"
+                    >
+                      Staff &amp; TU
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md font-medium text-text-primary"
+                        >Unit Keuangan &amp; BOS</span
+                      >
+                      <span class="font-caption text-caption text-text-muted"
+                        >Bendahara Pengeluaran Sekolah</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3.5 py-1.5 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]" data-icon="check"
+                        >check</span
+                      >
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <button
+                      class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      type="button"
+                    >
+                      <span>Detail</span>
+                      <span class="material-symbols-outlined text-[16px]" data-icon="chevron_right"
+                        >chevron_right</span
+                      >
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination Footer -->
+          <div
+            class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-canvas-base px-6 py-4 sm:flex-row"
+          >
+            <span class="font-caption text-caption text-text-muted" id="table-count">
+              Menampilkan 1–5 dari 46 personel
+            </span>
+            <div class="flex items-center gap-2">
+              <button
+                class="rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-medium text-text-muted hover:text-text-primary disabled:opacity-50"
+                disabled=""
+                type="button"
+              >
+                Sebelumnya
+              </button>
+              <button
+                class="h-8 w-8 rounded-lg bg-pine-deep font-caption text-caption font-semibold text-on-primary"
+                type="button"
+              >
+                1
+              </button>
+              <button
+                class="h-8 w-8 rounded-lg font-caption text-caption font-medium text-text-primary hover:bg-pine-light"
+                type="button"
+              >
+                2
+              </button>
+              <button
+                class="h-8 w-8 rounded-lg font-caption text-caption font-medium text-text-primary hover:bg-pine-light"
+                type="button"
+              >
+                3
+              </button>
+              <button
+                class="rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-medium text-pine-deep hover:bg-pine-light"
+                type="button"
+              >
+                Berikutnya
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <!-- Interactive Filtering & Selection Script -->
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const categoryTabs = document.querySelectorAll('.category-tab');
+        const statusFilter = document.getElementById('status-filter');
+        const searchInput = document.getElementById('search-input');
+        const rows = document.querySelectorAll('.personnel-row');
+        const selectAll = document.getElementById('select-all');
+        const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+        const tableCount = document.getElementById('table-count');
+
+        let currentCategory = 'all';
+
+        function filterRows() {
+          const statusVal = statusFilter.value;
+          const query = searchInput.value.toLowerCase().trim();
+          let visibleCount = 0;
+
+          rows.forEach((row) => {
+            const rowCategory = row.dataset.category;
+            const rowStatus = row.dataset.status;
+            const rowText = row.textContent.toLowerCase();
+
+            const matchesCategory = currentCategory === 'all' || rowCategory === currentCategory;
+            const matchesStatus = statusVal === 'all' || rowStatus === statusVal;
+            const matchesSearch = query === '' || rowText.includes(query);
+
+            if (matchesCategory && matchesStatus && matchesSearch) {
+              row.style.display = '';
+              visibleCount++;
+            } else {
+              row.style.display = 'none';
+            }
+          });
+
+          tableCount.textContent = `Menampilkan ${visibleCount} personel pada halaman ini`;
+        }
+
+        categoryTabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            categoryTabs.forEach((t) => {
+              t.classList.remove('bg-pine-deep', 'text-on-primary', 'font-semibold');
+              t.classList.add('bg-canvas-base', 'text-text-muted', 'font-medium');
+            });
+            tab.classList.remove('bg-canvas-base', 'text-text-muted', 'font-medium');
+            tab.classList.add('bg-pine-deep', 'text-on-primary', 'font-semibold');
+            currentCategory = tab.dataset.category;
+            filterRows();
+          });
+        });
+
+        statusFilter.addEventListener('change', filterRows);
+        searchInput.addEventListener('input', filterRows);
+
+        selectAll.addEventListener('change', (e) => {
+          rowCheckboxes.forEach((cb) => {
+            if (cb.closest('tr').style.display !== 'none') {
+              cb.checked = e.target.checked;
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

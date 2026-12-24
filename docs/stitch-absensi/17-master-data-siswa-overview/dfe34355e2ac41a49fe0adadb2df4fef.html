@@ -1,0 +1,1071 @@
+<!doctype html>
+
+<html class="light" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Master Data Siswa &amp; Rombongan Belajar — Attendly</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'primary-fixed-dim': '#a6cfc3',
+              'error-container': '#ffdad6',
+              'on-surface': '#191c1c',
+              'on-secondary-container': '#795a00',
+              'status-active': '#D9A7E8',
+              secondary: '#785a00',
+              'status-present': '#C5DCD8',
+              outline: '#717975',
+              'surface-variant': '#e1e3e2',
+              'on-primary': '#ffffff',
+              'on-secondary-fixed-variant': '#5b4300',
+              'pine-deep': '#173F36',
+              'primary-container': '#173f36',
+              'on-surface-variant': '#414846',
+              'amber-gold': '#F2C96C',
+              'on-background': '#191c1c',
+              'inverse-on-surface': '#f0f1f0',
+              'on-secondary': '#ffffff',
+              'secondary-fixed': '#ffdf9b',
+              'on-error': '#ffffff',
+              primary: '#002921',
+              'on-tertiary-fixed': '#05201a',
+              'on-tertiary-fixed-variant': '#324c45',
+              'on-secondary-fixed': '#251a00',
+              'on-tertiary': '#ffffff',
+              'border-control': '#D4DAD7',
+              'surface-container-high': '#e7e8e7',
+              'status-absent': '#E7B9B9',
+              'surface-container-highest': '#e1e3e2',
+              'surface-dim': '#d9dad9',
+              'surface-container': '#edeeed',
+              'on-primary-fixed-variant': '#274e44',
+              'secondary-container': '#ffd576',
+              'secondary-fixed-dim': '#eac165',
+              'tertiary-container': '#233d36',
+              'amber-surface': '#FDF8ED',
+              'tertiary-fixed': '#cbe9df',
+              'status-sick': '#E9D9A7',
+              'amber-dark': '#7A5E12',
+              'border-subtle': '#E4E8E6',
+              'text-muted': '#6E7A76',
+              'surface-container-low': '#f3f4f3',
+              error: '#ba1a1a',
+              'amber-hover': '#E5BB5A',
+              'on-primary-container': '#82aa9e',
+              'status-permission': '#C7D5E5',
+              'surface-bright': '#f9f9f8',
+              'canvas-base': '#F8F9F8',
+              surface: '#f9f9f8',
+              'text-primary': '#111816',
+              'pine-light': '#E9F0EE',
+              'outline-variant': '#c0c8c4',
+              'on-primary-fixed': '#00201a',
+              'inverse-surface': '#2e3131',
+              tertiary: '#0c2721',
+              'on-tertiary-container': '#8ca89f',
+              'primary-fixed': '#c1ebde',
+              'surface-tint': '#3f665b',
+              'surface-container-lowest': '#ffffff',
+              'pine-hover': '#1F4F44',
+              'inverse-primary': '#a6cfc3',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'surface-card': '#FFFFFF',
+              'on-error-container': '#93000a',
+              background: '#f9f9f8',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-xs': '0.25rem',
+              'space-2xl': '3rem',
+              'space-md': '1rem',
+              'space-3xl': '4.5rem',
+              'gutter-mobile': '0.75rem',
+              'margin-mobile': '1rem',
+              margin: '2rem',
+              gutter: '1.25rem',
+              'space-xl': '2rem',
+              'space-sm': '0.5rem',
+              'space-lg': '1.5rem',
+            },
+            fontFamily: {
+              'headline-xl': ['Inter'],
+              'headline-lg': ['Inter'],
+              'display-hero': ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'body-md': ['Inter'],
+              'body-lg': ['Inter'],
+              eyebrow: ['Inter'],
+              caption: ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'label-md': ['Inter'],
+              'headline-sm': ['Inter'],
+            },
+            fontSize: {
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .ambient-card {
+        box-shadow: 0 4px 16px rgba(23, 63, 54, 0.04);
+      }
+      .ambient-popover {
+        box-shadow: 0 16px 40px rgba(17, 24, 22, 0.12);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-canvas-base text-text-primary antialiased selection:bg-amber-gold selection:text-pine-deep"
+  >
+    <div class="flex min-h-screen w-full">
+      <!-- Left Sidebar (SideNavBar) -->
+      <aside
+        class="sticky top-0 left-0 hidden h-screen w-64 shrink-0 flex-col justify-between bg-[#173F36] px-4 py-6 shadow-none lg:flex"
+      >
+        <div class="flex flex-col gap-7">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-3 px-2">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-headline-sm text-headline-sm font-extrabold text-pine-deep"
+            >
+              A
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline-sm text-headline-sm leading-tight text-on-primary"
+                >Attendly</span
+              >
+              <span class="font-caption text-caption text-on-primary-container"
+                >Admin Workspace</span
+              >
+            </div>
+          </div>
+          <!-- Navigation Links (Grouped) -->
+          <nav aria-label="Navigasi Utama" class="flex flex-col gap-5">
+            <!-- Group 1: PUSAT KENDALI -->
+            <div class="flex flex-col gap-1">
+              <span
+                class="mb-1 px-3 text-[10px] font-bold tracking-[0.12em] text-on-primary-container/80 uppercase"
+                >Pusat Kendali</span
+              >
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                <span>Ringkasan Eksekutif</span>
+              </a>
+            </div>
+            <!-- Group 2: MASTER DATA & ROMBEL -->
+            <div class="flex flex-col gap-1">
+              <span
+                class="mb-1 px-3 text-[10px] font-bold tracking-[0.12em] text-on-primary-container/80 uppercase"
+                >Master Data &amp; Rombel</span
+              >
+              <a
+                aria-current="page"
+                class="flex items-center gap-3 rounded-xl bg-amber-gold px-3 py-2.5 font-label-md text-label-md font-bold text-pine-deep shadow-sm transition-all duration-150 active:scale-[0.98]"
+                href="#"
+              >
+                <span
+                  class="material-symbols-outlined text-[20px]"
+                  style="font-variation-settings: 'FILL' 1"
+                  >groups</span
+                >
+                <span>Data Siswa &amp; Rombel</span>
+              </a>
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">badge</span>
+                <span>Data Guru &amp; Penugasan</span>
+              </a>
+            </div>
+            <!-- Group 3: PRESENSI & REGULASI -->
+            <div class="flex flex-col gap-1">
+              <span
+                class="mb-1 px-3 text-[10px] font-bold tracking-[0.12em] text-on-primary-container/80 uppercase"
+                >Presensi &amp; Regulasi</span
+              >
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">fact_check</span>
+                <span>Rekap Presensi</span>
+              </a>
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">rule</span>
+                <span>Regulasi &amp; Jam Kerja</span>
+              </a>
+            </div>
+            <!-- Group 4: GOVERNANCE & ROOT -->
+            <div class="flex flex-col gap-1">
+              <span
+                class="mb-1 px-3 text-[10px] font-bold tracking-[0.12em] text-on-primary-container/80 uppercase"
+                >Governance &amp; Root</span
+              >
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+                <span>Otoritas &amp; Audit Log</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+        <!-- Sidebar Bottom User Profile Card -->
+        <div
+          class="flex items-center gap-3 rounded-xl border border-white/10 bg-pine-hover/70 px-3 py-3"
+        >
+          <img
+            alt="Profil Administrator"
+            class="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-amber-gold/60"
+            data-alt="Portrait photograph of an Indonesian school administrator in a clean, warm editorial SaaS interface, wearing a neat dark pine blazer over a crisp white shirt, soft natural studio lighting, calm confident expression, neutral warm off-white background matching a dignified Scandinavian minimalist aesthetic."
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBM75OOGgS0NLe6VyOMlJ0hf8CtyWK2uj4FPLl7i_WgoYXW5jXb_DX2wFXatdRODHZlrzuYiMKAVbR6Igv6RFc05kS8tMW7AMPAIANTMaAahrZfXip61Ail4uvQ2dtE0L0Oz_iOIu-96QwfQxaX-h6iSmM-18JwmcwNta8zmRxsf59-7cMxBIaYmXF9vSz0X5o8T_XIFNhhS7kiTQwbEO8wwAUwlWubs_Ld1d54KPzN"
+          />
+          <div class="flex min-w-0 flex-col">
+            <span class="truncate font-caption text-caption font-semibold text-on-primary"
+              >Drs. Hendra Wijaya</span
+            >
+            <span class="truncate font-caption text-[11px] text-on-primary-container"
+              >Kepala Tata Usaha</span
+            >
+          </div>
+        </div>
+      </aside>
+      <!-- Main Workspace -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <!-- Top Header Bar (TopNavBar) -->
+        <header class="sticky top-0 z-30 border-b border-border-subtle bg-surface-card">
+          <div
+            class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-margin-mobile lg:px-margin"
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="truncate font-headline-sm text-[18px] font-bold tracking-tight text-text-primary lg:text-[20px]"
+              >
+                SMP Negeri 1 Harapan Bangsa
+              </span>
+            </div>
+            <div class="flex shrink-0 items-center gap-3">
+              <!-- Header Global Search -->
+              <div class="relative hidden w-64 items-center md:flex">
+                <span
+                  class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-text-muted"
+                  >search</span
+                >
+                <input
+                  class="h-9 w-full rounded-lg border border-border-control/80 bg-canvas-base pr-3 pl-9 text-caption text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:bg-surface-card focus:outline-none"
+                  placeholder="Cari cepat menu atau NIS..."
+                  type="text"
+                />
+              </div>
+              <!-- Date / Academic Year Pill -->
+              <span
+                class="hidden shrink-0 items-center gap-1.5 rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep lg:inline-flex"
+              >
+                <span class="material-symbols-outlined text-[15px]">calendar_today</span>
+                <span>TA 2024/2025 (Ganjil)</span>
+              </span>
+              <button
+                aria-label="Notifikasi"
+                class="relative rounded-lg p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[22px]">notifications</span>
+                <span
+                  class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold ring-2 ring-surface-card"
+                ></span>
+              </button>
+              <div class="flex items-center gap-2.5 pl-1">
+                <img
+                  alt="Profil Administrator"
+                  class="h-9 w-9 rounded-full object-cover ring-1 ring-border-control"
+                  data-alt="Portrait photograph of an Indonesian school administrator in a clean, warm editorial SaaS interface, wearing a neat dark pine blazer over a crisp white shirt, soft natural studio lighting, calm confident expression, neutral warm off-white background matching a dignified Scandinavian minimalist aesthetic."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBM75OOGgS0NLe6VyOMlJ0hf8CtyWK2uj4FPLl7i_WgoYXW5jXb_DX2wFXatdRODHZlrzuYiMKAVbR6Igv6RFc05kS8tMW7AMPAIANTMaAahrZfXip61Ail4uvQ2dtE0L0Oz_iOIu-96QwfQxaX-h6iSmM-18JwmcwNta8zmRxsf59-7cMxBIaYmXF9vSz0X5o8T_XIFNhhS7kiTQwbEO8wwAUwlWubs_Ld1d54KPzN"
+                />
+                <div class="hidden flex-col text-left sm:flex">
+                  <span
+                    class="font-label-md text-label-md leading-tight font-semibold text-text-primary"
+                    >Drs. Hendra Wijaya</span
+                  >
+                  <span class="font-caption text-caption leading-tight text-text-muted"
+                    >Administrator</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- Main Content Canvas -->
+        <main
+          class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-space-lg px-margin-mobile py-space-xl lg:px-margin"
+        >
+          <!-- 1. Distinctive Editorial Page Header -->
+          <section
+            class="flex flex-col justify-between gap-space-md border-b border-border-subtle pb-5 lg:flex-row lg:items-end"
+          >
+            <div class="flex max-w-3xl flex-col gap-2.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span
+                  class="inline-flex items-center gap-1.5 font-eyebrow text-[11px] font-bold tracking-[0.12em] text-pine-deep uppercase"
+                >
+                  <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-gold"></span>
+                  <span>MODUL KESISWAAN C-01</span>
+                </span>
+                <span class="text-border-control">•</span>
+                <span class="font-caption text-caption font-medium text-text-muted"
+                  >TA 2024/2025 • Semester Ganjil</span
+                >
+              </div>
+              <h1
+                class="text-[32px] leading-[1.08] font-extrabold tracking-[-0.025em] text-text-primary sm:text-[38px] lg:text-[42px]"
+              >
+                Master Data Siswa &amp; Rombongan Belajar
+              </h1>
+              <p class="max-w-2xl font-body-md text-body-md text-text-muted">
+                Pilih tingkat pendidikan dan rombongan belajar untuk mengelola data siswa secara
+                terfokus.
+              </p>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+              <button
+                class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep transition-all duration-150 hover:bg-surface-container-low focus:ring-2 focus:ring-pine-deep/20 focus:outline-none active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                <span>Import / Export Excel</span>
+              </button>
+              <button
+                class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#173F36] px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:bg-pine-hover focus:ring-2 focus:ring-pine-deep/30 focus:outline-none active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                <span>Tambah Siswa Baru</span>
+              </button>
+            </div>
+          </section>
+          <!-- 2. Asymmetric Featured Statistics (NO 3 identical cards) -->
+          <section
+            aria-label="Ringkasan Tingkat Sekolah"
+            class="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12"
+          >
+            <!-- Left / Dominant Anchor: Deep Forest Green (#173F36) -->
+            <div
+              class="ambient-card flex flex-col justify-between gap-5 rounded-lg bg-[#173F36] p-6 text-on-primary lg:col-span-5"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  class="font-eyebrow text-[11px] tracking-[0.12em] text-on-primary-container uppercase"
+                  >TOTAL SISWA AKTIF</span
+                >
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 font-caption text-[11px] font-semibold text-amber-gold"
+                >
+                  <span class="material-symbols-outlined text-[13px]">verified</span>
+                  <span>100% Terverifikasi</span>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2.5">
+                <span
+                  class="text-[52px] leading-none font-extrabold tracking-tight text-amber-gold tabular-nums lg:text-[56px]"
+                  >748</span
+                >
+                <span class="font-body-lg text-body-lg font-medium text-on-primary/85">Siswa</span>
+              </div>
+              <div class="flex items-center justify-between border-t border-white/15 pt-3.5">
+                <span
+                  class="inline-flex items-center gap-2 font-caption text-[12px] font-medium text-on-primary/90"
+                >
+                  <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+                  <span>Sinkronisasi Dapodik: Aktif</span>
+                </span>
+                <span class="font-caption text-[11px] text-on-primary-container"
+                  >Terakhir diperbarui hari ini</span
+                >
+              </div>
+            </div>
+            <!-- Middle Supporting Section: Warm Ivory / Clean Surface -->
+            <div
+              class="ambient-card flex flex-col justify-between gap-5 rounded-lg border border-border-subtle bg-surface-card p-6 lg:col-span-4"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-eyebrow text-[11px] tracking-[0.12em] text-text-muted uppercase"
+                  >KETERISIAN ROMBEL</span
+                >
+                <span class="font-caption text-caption font-semibold text-pine-deep tabular-nums"
+                  >94% Rata-rata</span
+                >
+              </div>
+              <div class="flex flex-col gap-3">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span
+                    class="text-[32px] leading-none font-bold tracking-tight text-text-primary tabular-nums"
+                    >24 Rombel</span
+                  >
+                  <span class="font-caption text-caption text-text-muted tabular-nums"
+                    >792 Kuota</span
+                  >
+                </div>
+                <!-- Clean horizontal grade distribution bar -->
+                <div
+                  class="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-surface-container-high"
+                >
+                  <div
+                    class="h-full bg-pine-deep"
+                    style="width: 33.33%"
+                    title="Tingkat VII: 8 Rombel"
+                  ></div>
+                  <div
+                    class="h-full bg-surface-tint"
+                    style="width: 33.33%"
+                    title="Tingkat VIII: 8 Rombel"
+                  ></div>
+                  <div
+                    class="h-full bg-primary-fixed-dim"
+                    style="width: 33.34%"
+                    title="Tingkat IX: 8 Rombel"
+                  ></div>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-border-subtle pt-3.5 font-caption text-[12px] text-text-muted"
+              >
+                <span
+                  >VII: <strong class="font-semibold text-text-primary">8</strong> • VIII:
+                  <strong class="font-semibold text-text-primary">8</strong> • IX:
+                  <strong class="font-semibold text-text-primary">8</strong></span
+                >
+                <span class="font-semibold text-pine-deep">Semua Tingkat</span>
+              </div>
+            </div>
+            <!-- Right Compact Contextual Callout: Restrained Amber Accent -->
+            <div
+              class="flex flex-col justify-between gap-4 rounded-r-lg border-y border-r border-l-4 border-amber-gold/35 border-l-amber-gold bg-amber-surface/75 p-5 lg:col-span-3"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  class="font-eyebrow text-[11px] font-bold tracking-[0.1em] text-amber-dark uppercase"
+                  >PERLU PERHATIAN</span
+                >
+                <span class="material-symbols-outlined text-[18px] text-amber-dark">warning</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="text-[28px] leading-tight font-bold text-amber-dark tabular-nums"
+                  >2 Rombel</span
+                >
+                <p class="font-caption text-[12px] leading-snug font-medium text-amber-dark/90">
+                  Kuota penuh / belum ada wali
+                </p>
+              </div>
+              <div class="flex items-center justify-between border-t border-amber-gold/30 pt-3">
+                <a
+                  class="inline-flex items-center gap-1 font-caption text-caption font-bold text-amber-dark hover:underline"
+                  href="#rombel-grid"
+                >
+                  <span>Tindak Lanjut</span>
+                  <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </section>
+          <!-- 3. Refined Global Student Search (Architectural) -->
+          <section class="ambient-card rounded-lg border border-border-subtle bg-surface-card p-5">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <label
+                  class="font-eyebrow text-[11px] font-bold tracking-[0.1em] text-text-muted uppercase"
+                  for="global-student-search"
+                >
+                  Pencarian Global Siswa (Seluruh Sekolah)
+                </label>
+              </div>
+              <div class="relative">
+                <span
+                  class="material-symbols-outlined pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[20px] text-text-muted"
+                  >search</span
+                >
+                <input
+                  class="h-11 w-full rounded-lg border border-border-control bg-canvas-base pr-4 pl-11 text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:bg-surface-card focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="global-student-search"
+                  placeholder="Cari nama atau NIS siswa lintas tingkat..."
+                  type="text"
+                  value="Rizky Pratama"
+                />
+              </div>
+            </div>
+            <!-- Integrated Sharp Result Row -->
+            <div
+              class="mt-3 flex flex-col gap-2 border-t border-border-subtle pt-3"
+              id="search-preview"
+            >
+              <div class="flex items-center justify-between px-1">
+                <span
+                  class="font-caption text-[11px] font-medium tracking-wider text-text-muted uppercase"
+                  >Hasil pencarian cepat (lintas tingkat)</span
+                >
+                <button
+                  class="font-caption text-caption font-semibold text-pine-deep hover:underline"
+                  id="clear-search"
+                  type="button"
+                >
+                  Tutup preview
+                </button>
+              </div>
+              <div
+                class="flex flex-col justify-between gap-3 rounded-lg border border-border-subtle bg-canvas-base px-3.5 py-2.5 transition-all hover:border-pine-deep/40 sm:flex-row sm:items-center"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                  >
+                    RP
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span class="font-label-md text-label-md font-semibold text-text-primary"
+                      >Rizky Pratama</span
+                    >
+                    <span class="font-caption text-caption text-text-muted tabular-nums"
+                      >NIS 00829012</span
+                    >
+                    <span
+                      class="inline-flex items-center rounded bg-pine-light px-2 py-0.5 font-caption text-[11px] font-semibold text-pine-deep"
+                      >Rombel IX B</span
+                    >
+                  </div>
+                </div>
+                <button
+                  class="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:border-pine-deep hover:bg-pine-deep hover:text-on-primary sm:self-auto"
+                  type="button"
+                >
+                  <span>Buka Rombel</span>
+                  <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+          </section>
+          <!-- 4. Distinctive Grade Navigation (Numbered Editorial Selectors) -->
+          <section class="flex flex-col gap-space-md">
+            <div
+              aria-label="Filter Tingkat Pendidikan"
+              class="flex flex-wrap items-center gap-6 border-b border-border-subtle"
+              role="tablist"
+            >
+              <button
+                class="grade-tab flex items-center gap-2 border-b-2 border-transparent pb-3 font-label-md text-label-md text-text-muted transition-all hover:text-text-primary"
+                data-grade="all"
+                type="button"
+              >
+                <span class="font-caption text-[11px] font-bold tracking-wider opacity-70">00</span>
+                <span>Semua (24)</span>
+              </button>
+              <button
+                aria-selected="true"
+                class="grade-tab flex items-center gap-2 border-b-2 border-pine-deep pb-3 font-label-md text-label-md font-bold text-pine-deep transition-all"
+                data-grade="VII"
+                type="button"
+              >
+                <span class="font-caption text-[11px] font-bold tracking-wider text-amber-dark"
+                  >01</span
+                >
+                <span>Tingkat VII (8)</span>
+              </button>
+              <button
+                class="grade-tab flex items-center gap-2 border-b-2 border-transparent pb-3 font-label-md text-label-md text-text-muted transition-all hover:text-text-primary"
+                data-grade="VIII"
+                type="button"
+              >
+                <span class="font-caption text-[11px] font-bold tracking-wider opacity-70">02</span>
+                <span>Tingkat VIII (8)</span>
+              </button>
+              <button
+                class="grade-tab flex items-center gap-2 border-b-2 border-transparent pb-3 font-label-md text-label-md text-text-muted transition-all hover:text-text-primary"
+                data-grade="IX"
+                type="button"
+              >
+                <span class="font-caption text-[11px] font-bold tracking-wider opacity-70">03</span>
+                <span>Tingkat IX (8)</span>
+              </button>
+            </div>
+            <!-- 5. Scannable Classroom Explorer (VII A – VII H) -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" id="rombel-grid">
+              <!-- Kartu VII A -->
+              <article
+                class="group ambient-card flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-card p-5 transition-all duration-150 focus-within:ring-2 focus-within:ring-pine-deep/20 hover:border-pine-deep/50"
+              >
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[20px] font-bold tracking-tight text-text-primary">VII A</h2>
+                    <span
+                      class="inline-flex items-center rounded bg-status-present/70 px-2 py-0.5 font-caption text-[11px] font-semibold text-pine-deep"
+                      >Aktif</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-2 text-text-muted">
+                    <span class="material-symbols-outlined shrink-0 text-[15px] text-text-muted/80"
+                      >person</span
+                    >
+                    <span
+                      class="truncate font-caption text-[13px] font-medium text-on-surface-variant"
+                      >Wali: Dra. Hj. Sri Wahyuni</span
+                    >
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 font-caption text-caption">
+                    <span class="text-text-muted">Kapasitas</span>
+                    <strong class="font-semibold text-text-primary tabular-nums"
+                      >31 / 32 Siswa</strong
+                    >
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+                    <div class="h-full rounded-full bg-pine-deep" style="width: 97%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <a
+                    class="inline-flex items-center gap-1.5 font-label-md text-[13px] font-semibold text-pine-deep group-hover:text-pine-hover focus:outline-none"
+                    href="#"
+                  >
+                    <span>Kelola Siswa</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </article>
+              <!-- Kartu VII B -->
+              <article
+                class="group ambient-card flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-card p-5 transition-all duration-150 focus-within:ring-2 focus-within:ring-pine-deep/20 hover:border-pine-deep/50"
+              >
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[20px] font-bold tracking-tight text-text-primary">VII B</h2>
+                    <span
+                      class="inline-flex items-center rounded bg-status-present/70 px-2 py-0.5 font-caption text-[11px] font-semibold text-pine-deep"
+                      >Aktif</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-2 text-text-muted">
+                    <span class="material-symbols-outlined shrink-0 text-[15px] text-text-muted/80"
+                      >person</span
+                    >
+                    <span
+                      class="truncate font-caption text-[13px] font-medium text-on-surface-variant"
+                      >Wali: Budi Santoso, S.Pd.</span
+                    >
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 font-caption text-caption">
+                    <span class="text-text-muted">Kapasitas</span>
+                    <strong class="font-semibold text-text-primary tabular-nums"
+                      >30 / 32 Siswa</strong
+                    >
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+                    <div class="h-full rounded-full bg-pine-deep" style="width: 94%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <a
+                    class="inline-flex items-center gap-1.5 font-label-md text-[13px] font-semibold text-pine-deep group-hover:text-pine-hover focus:outline-none"
+                    href="#"
+                  >
+                    <span>Kelola Siswa</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </article>
+              <!-- Kartu VII C -->
+              <article
+                class="group ambient-card flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-card p-5 transition-all duration-150 focus-within:ring-2 focus-within:ring-pine-deep/20 hover:border-pine-deep/50"
+              >
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[20px] font-bold tracking-tight text-text-primary">VII C</h2>
+                    <span
+                      class="inline-flex items-center rounded bg-status-present/70 px-2 py-0.5 font-caption text-[11px] font-semibold text-pine-deep"
+                      >Aktif</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-2 text-text-muted">
+                    <span class="material-symbols-outlined shrink-0 text-[15px] text-text-muted/80"
+                      >person</span
+                    >
+                    <span
+                      class="truncate font-caption text-[13px] font-medium text-on-surface-variant"
+                      >Wali: Siti Aminah, M.Pd.</span
+                    >
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 font-caption text-caption">
+                    <span class="text-text-muted">Kapasitas</span>
+                    <strong class="font-semibold text-text-primary tabular-nums"
+                      >29 / 32 Siswa</strong
+                    >
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+                    <div class="h-full rounded-full bg-pine-deep" style="width: 91%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <a
+                    class="inline-flex items-center gap-1.5 font-label-md text-[13px] font-semibold text-pine-deep group-hover:text-pine-hover focus:outline-none"
+                    href="#"
+                  >
+                    <span>Kelola Siswa</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </article>
+              <!-- Kartu VII D (Status Perhatian - Restrained Amber Accent) -->
+              <article
+                class="group ambient-card flex flex-col justify-between gap-4 rounded-r-lg border-y border-r border-l-4 border-amber-gold/50 border-l-amber-dark bg-amber-surface/60 p-5 transition-all duration-150 focus-within:ring-2 focus-within:ring-amber-gold/30 hover:border-amber-dark/70"
+              >
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[20px] font-bold tracking-tight text-text-primary">VII D</h2>
+                    <span
+                      class="inline-flex items-center gap-1 rounded bg-amber-gold/80 px-2 py-0.5 font-caption text-[11px] font-bold text-pine-deep"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-amber-dark"></span>
+                      <span>Penuh</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2 text-amber-dark">
+                    <span class="material-symbols-outlined shrink-0 text-[15px]">person</span>
+                    <span class="truncate font-caption text-[13px] font-medium"
+                      >Wali: Ahmad Fauzi, S.Si.</span
+                    >
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 font-caption text-caption">
+                    <span class="text-amber-dark/85">Kapasitas</span>
+                    <strong class="font-semibold text-amber-dark tabular-nums"
+                      >32 / 32 Siswa</strong
+                    >
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-amber-gold/30">
+                    <div class="h-full rounded-full bg-amber-dark" style="width: 100%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-amber-gold/35 pt-3">
+                  <a
+                    class="inline-flex items-center gap-1.5 font-label-md text-[13px] font-semibold text-amber-dark group-hover:text-pine-deep focus:outline-none"
+                    href="#"
+                  >
+                    <span>Kelola Siswa</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </article>
+              <!-- Kartu VII E -->
+              <article
+                class="group ambient-card flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-card p-5 transition-all duration-150 focus-within:ring-2 focus-within:ring-pine-deep/20 hover:border-pine-deep/50"
+              >
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[20px] font-bold tracking-tight text-text-primary">VII E</h2>
+                    <span
+                      class="inline-flex items-center rounded bg-status-present/70 px-2 py-0.5 font-caption text-[11px] font-semibold text-pine-deep"
+                      >Aktif</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-2 text-text-muted">
+                    <span class="material-symbols-outlined shrink-0 text-[15px] text-text-muted/80"
+                      >person</span
+                    >
+                    <span
+                      class="truncate font-caption text-[13px] font-medium text-on-surface-variant"
+                      >Wali: Rina Kusuma, S.Pd.</span
+                    >
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 font-caption text-caption">
+                    <span class="text-text-muted">Kapasitas</span>
+                    <strong class="font-semibold text-text-primary tabular-nums"
+                      >30 / 32 Siswa</strong
+                    >
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+                    <div class="h-full rounded-full bg-pine-deep" style="width: 94%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <a
+                    class="inline-flex items-center gap-1.5 font-label-md text-[13px] font-semibold text-pine-deep group-hover:text-pine-hover focus:outline-none"
+                    href="#"
+                  >
+                    <span>Kelola Siswa</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </article>
+              <!-- Kartu VII F -->
+              <article
+                class="group ambient-card flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-card p-5 transition-all duration-150 focus-within:ring-2 focus-within:ring-pine-deep/20 hover:border-pine-deep/50"
+              >
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[20px] font-bold tracking-tight text-text-primary">VII F</h2>
+                    <span
+                      class="inline-flex items-center rounded bg-status-present/70 px-2 py-0.5 font-caption text-[11px] font-semibold text-pine-deep"
+                      >Aktif</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-2 text-text-muted">
+                    <span class="material-symbols-outlined shrink-0 text-[15px] text-text-muted/80"
+                      >person</span
+                    >
+                    <span
+                      class="truncate font-caption text-[13px] font-medium text-on-surface-variant"
+                      >Wali: Eko Prasetyo, S.Pd.</span
+                    >
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 font-caption text-caption">
+                    <span class="text-text-muted">Kapasitas</span>
+                    <strong class="font-semibold text-text-primary tabular-nums"
+                      >31 / 32 Siswa</strong
+                    >
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+                    <div class="h-full rounded-full bg-pine-deep" style="width: 97%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <a
+                    class="inline-flex items-center gap-1.5 font-label-md text-[13px] font-semibold text-pine-deep group-hover:text-pine-hover focus:outline-none"
+                    href="#"
+                  >
+                    <span>Kelola Siswa</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </article>
+              <!-- Kartu VII G -->
+              <article
+                class="group ambient-card flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-card p-5 transition-all duration-150 focus-within:ring-2 focus-within:ring-pine-deep/20 hover:border-pine-deep/50"
+              >
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[20px] font-bold tracking-tight text-text-primary">VII G</h2>
+                    <span
+                      class="inline-flex items-center rounded bg-status-present/70 px-2 py-0.5 font-caption text-[11px] font-semibold text-pine-deep"
+                      >Aktif</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-2 text-text-muted">
+                    <span class="material-symbols-outlined shrink-0 text-[15px] text-text-muted/80"
+                      >person</span
+                    >
+                    <span
+                      class="truncate font-caption text-[13px] font-medium text-on-surface-variant"
+                      >Wali: Dewi Lestari, M.Pd.</span
+                    >
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 font-caption text-caption">
+                    <span class="text-text-muted">Kapasitas</span>
+                    <strong class="font-semibold text-text-primary tabular-nums"
+                      >28 / 32 Siswa</strong
+                    >
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+                    <div class="h-full rounded-full bg-pine-deep" style="width: 88%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <a
+                    class="inline-flex items-center gap-1.5 font-label-md text-[13px] font-semibold text-pine-deep group-hover:text-pine-hover focus:outline-none"
+                    href="#"
+                  >
+                    <span>Kelola Siswa</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </article>
+              <!-- Kartu VII H -->
+              <article
+                class="group ambient-card flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-card p-5 transition-all duration-150 focus-within:ring-2 focus-within:ring-pine-deep/20 hover:border-pine-deep/50"
+              >
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[20px] font-bold tracking-tight text-text-primary">VII H</h2>
+                    <span
+                      class="inline-flex items-center rounded bg-status-present/70 px-2 py-0.5 font-caption text-[11px] font-semibold text-pine-deep"
+                      >Aktif</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-2 text-text-muted">
+                    <span class="material-symbols-outlined shrink-0 text-[15px] text-text-muted/80"
+                      >person</span
+                    >
+                    <span
+                      class="truncate font-caption text-[13px] font-medium text-on-surface-variant"
+                      >Wali: Agus Salim, S.Pd.</span
+                    >
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 font-caption text-caption">
+                    <span class="text-text-muted">Kapasitas</span>
+                    <strong class="font-semibold text-text-primary tabular-nums"
+                      >30 / 32 Siswa</strong
+                    >
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+                    <div class="h-full rounded-full bg-pine-deep" style="width: 94%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <a
+                    class="inline-flex items-center gap-1.5 font-label-md text-[13px] font-semibold text-pine-deep group-hover:text-pine-hover focus:outline-none"
+                    href="#"
+                  >
+                    <span>Kelola Siswa</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script>
+      const searchInput = document.getElementById('global-student-search');
+      const searchPreview = document.getElementById('search-preview');
+      const clearSearchBtn = document.getElementById('clear-search');
+
+      searchInput.addEventListener('input', (e) => {
+        if (e.target.value.trim().length > 0) {
+          searchPreview.classList.remove('hidden');
+        } else {
+          searchPreview.classList.add('hidden');
+        }
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchPreview.classList.add('hidden');
+      });
+
+      const gradeTabs = document.querySelectorAll('.grade-tab');
+      gradeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          gradeTabs.forEach((t) => {
+            t.classList.remove('border-pine-deep', 'text-pine-deep', 'font-bold');
+            t.classList.add('border-transparent', 'text-text-muted');
+            t.setAttribute('aria-selected', 'false');
+            const numSpan = t.querySelector('span:first-child');
+            if (numSpan) {
+              numSpan.classList.remove('text-amber-dark');
+              numSpan.classList.add('opacity-70');
+            }
+          });
+          tab.classList.add('border-pine-deep', 'text-pine-deep', 'font-bold');
+          tab.classList.remove('border-transparent', 'text-text-muted');
+          tab.setAttribute('aria-selected', 'true');
+          const activeNumSpan = tab.querySelector('span:first-child');
+          if (activeNumSpan) {
+            activeNumSpan.classList.add('text-amber-dark');
+            activeNumSpan.classList.remove('opacity-70');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

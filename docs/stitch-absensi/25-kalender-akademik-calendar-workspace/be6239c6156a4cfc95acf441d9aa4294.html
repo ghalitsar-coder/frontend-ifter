@@ -1,0 +1,1234 @@
+<!doctype html>
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Attendly — Kalender Akademik</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'surface-tint': '#3f665b',
+              'tertiary-container': '#233d36',
+              'text-muted': '#6E7A76',
+              'on-primary-fixed': '#00201a',
+              'secondary-fixed-dim': '#eac165',
+              'on-secondary-fixed': '#251a00',
+              error: '#ba1a1a',
+              'text-primary': '#111816',
+              'surface-dim': '#d9dad9',
+              'inverse-on-surface': '#f0f1f0',
+              'on-primary-fixed-variant': '#274e44',
+              surface: '#f9f9f8',
+              'outline-variant': '#c0c8c4',
+              'surface-container-lowest': '#ffffff',
+              'on-error-container': '#93000a',
+              'on-tertiary-fixed-variant': '#324c45',
+              'surface-container-highest': '#e1e3e2',
+              'surface-bright': '#f9f9f8',
+              'on-secondary': '#ffffff',
+              'amber-gold': '#F2C96C',
+              'border-control': '#D4DAD7',
+              'primary-fixed-dim': '#a6cfc3',
+              'surface-container-high': '#e7e8e7',
+              'on-tertiary': '#ffffff',
+              'status-present': '#C5DCD8',
+              'on-secondary-container': '#795a00',
+              'on-background': '#191c1c',
+              'amber-dark': '#7A5E12',
+              'border-subtle': '#E4E8E6',
+              secondary: '#785a00',
+              'on-surface-variant': '#414846',
+              tertiary: '#0c2721',
+              'surface-card': '#FFFFFF',
+              'on-tertiary-fixed': '#05201a',
+              'on-primary-container': '#82aa9e',
+              'secondary-container': '#ffd576',
+              'status-active': '#D9A7E8',
+              outline: '#717975',
+              'amber-hover': '#E5BB5A',
+              'primary-fixed': '#c1ebde',
+              primary: '#002921',
+              background: '#f9f9f8',
+              'secondary-fixed': '#ffdf9b',
+              'surface-variant': '#e1e3e2',
+              'on-primary': '#ffffff',
+              'pine-deep': '#173F36',
+              'on-surface': '#191c1c',
+              'amber-surface': '#FDF8ED',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'surface-container-low': '#f3f4f3',
+              'error-container': '#ffdad6',
+              'inverse-primary': '#a6cfc3',
+              'surface-container': '#edeeed',
+              'on-error': '#ffffff',
+              'status-absent': '#E7B9B9',
+              'on-tertiary-container': '#8ca89f',
+              'status-sick': '#E9D9A7',
+              'pine-light': '#E9F0EE',
+              'canvas-base': '#F8F9F8',
+              'on-secondary-fixed-variant': '#5b4300',
+              'primary-container': '#173f36',
+              'pine-hover': '#1F4F44',
+              'status-permission': '#C7D5E5',
+              'inverse-surface': '#2e3131',
+              'tertiary-fixed': '#cbe9df',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-xl': '2rem',
+              'space-xs': '0.25rem',
+              'gutter-mobile': '0.75rem',
+              'margin-mobile': '1rem',
+              gutter: '1.25rem',
+              'space-lg': '1.5rem',
+              margin: '2rem',
+              'space-3xl': '4.5rem',
+              'space-md': '1rem',
+              'space-sm': '0.5rem',
+              'space-2xl': '3rem',
+            },
+            fontFamily: {
+              'headline-xl': ['Inter'],
+              'body-lg': ['Inter'],
+              'display-hero': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'body-md': ['Inter'],
+              'headline-sm': ['Inter'],
+              'headline-lg': ['Inter'],
+              'label-md': ['Inter'],
+              caption: ['Inter'],
+              eyebrow: ['Inter'],
+            },
+            fontSize: {
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8f9f8;
+        color: #111816;
+      }
+      .ambient-card {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+      .floating-modal {
+        box-shadow: 0 16px 40px rgba(17, 24, 22, 0.12);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-canvas-base text-text-primary antialiased selection:bg-pine-light selection:text-pine-deep"
+  >
+    <div class="flex min-h-screen">
+      <!-- Left Sidebar (SideNavBar) -->
+      <aside
+        class="sticky top-0 z-30 flex h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg shadow-none dark:bg-pine-deep"
+      >
+        <div class="flex flex-col gap-space-xl">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-3 px-2">
+            <div
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-gold text-pine-deep"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                style="font-variation-settings: 'FILL' 1"
+                >school</span
+              >
+            </div>
+            <div class="flex flex-col">
+              <span
+                class="font-headline-sm text-headline-sm leading-tight text-on-primary dark:text-on-primary"
+                >Attendly</span
+              >
+              <span class="font-caption text-caption text-on-primary-container"
+                >Admin Workspace</span
+              >
+            </div>
+          </div>
+          <!-- Navigation Links -->
+          <nav aria-label="Navigasi Utama" class="flex flex-col gap-1.5">
+            <!-- Pusat Kendali -->
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">dashboard</span>
+              <span>Pusat Kendali</span>
+            </a>
+            <!-- Master Data & Rombel (Expanded & Active Parent) -->
+            <div class="flex flex-col gap-1">
+              <button
+                class="flex w-full items-center justify-between rounded-xl bg-pine-hover/60 px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 active:scale-[0.98] dark:text-amber-gold"
+                type="button"
+              >
+                <div class="flex items-center gap-3">
+                  <span
+                    class="material-symbols-outlined text-[20px]"
+                    style="font-variation-settings: 'FILL' 1"
+                    >groups</span
+                  >
+                  <span>Master Data &amp; Rombel</span>
+                </div>
+                <span class="material-symbols-outlined text-[18px]">expand_less</span>
+              </button>
+              <!-- Sub-menu -->
+              <div class="flex flex-col gap-1 py-1 pr-2 pl-9">
+                <a
+                  class="rounded-lg px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary"
+                  href="#"
+                  >Data Siswa &amp; Kelas</a
+                >
+                <a
+                  class="rounded-lg px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary"
+                  href="#"
+                  >Tahun Ajaran</a
+                >
+                <a
+                  class="flex items-center justify-between rounded-lg bg-pine-hover/90 px-3 py-2 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150"
+                  href="#"
+                >
+                  <span>Kalender Akademik</span>
+                  <span class="h-1.5 w-1.5 rounded-full bg-amber-gold"></span>
+                </a>
+              </div>
+            </div>
+            <!-- Presensi & Regulasi -->
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">fact_check</span>
+              <span>Presensi &amp; Regulasi</span>
+            </a>
+            <!-- Governance & Root -->
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+              <span>Governance &amp; Root</span>
+            </a>
+          </nav>
+        </div>
+        <!-- Sidebar Footer -->
+        <div class="rounded-xl border border-on-primary-container/15 bg-pine-hover/50 px-3 py-3">
+          <p class="font-caption text-caption text-on-primary-container">Status Sinkronisasi</p>
+          <div class="mt-1 flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-status-present"></span>
+            <span class="font-label-md text-label-md text-on-primary">Dapodik Terhubung</span>
+          </div>
+        </div>
+      </aside>
+      <!-- Main Content Column -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <!-- TopNavBar (No border-b per Shell Border Ban, separated by subtle tonal shift & shadow) -->
+        <header
+          class="sticky top-0 z-20 bg-surface-card shadow-[0_2px_12px_rgba(23,63,54,0.04)] dark:bg-inverse-surface"
+        >
+          <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-margin">
+            <div class="flex items-center gap-3">
+              <h2
+                class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+              >
+                SMP Negeri 1 Harapan Bangsa
+              </h2>
+            </div>
+            <div class="flex items-center gap-4">
+              <!-- Search Bar -->
+              <div class="relative hidden w-64 md:block">
+                <span
+                  class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                  >search</span
+                >
+                <input
+                  class="h-9 w-full rounded-xl border border-border-control bg-canvas-base pr-3 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  placeholder="Cari menu atau siswa..."
+                  type="text"
+                />
+              </div>
+              <!-- Academic Year Badge -->
+              <span
+                class="hidden items-center rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep lg:inline-flex"
+              >
+                Tahun Ajaran 2024/2025
+              </span>
+              <!-- Notifications -->
+              <button
+                aria-label="Notifikasi"
+                class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[22px]">notifications</span>
+                <span
+                  class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-gold ring-2 ring-surface-card"
+                ></span>
+              </button>
+              <!-- Admin Profile -->
+              <button
+                class="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-all duration-150 hover:bg-pine-light"
+                type="button"
+              >
+                <img
+                  alt="Profil Administrator"
+                  class="h-8 w-8 rounded-full border border-border-subtle object-cover"
+                  data-alt="Portrait of an Indonesian school administrator in smart casual attire, warm natural lighting, soft neutral background, editorial corporate style with subtle pine green and warm ivory tones, calm and trustworthy expression."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmfW3fhqSJ1CKpH8iSbXy8xjWAyu7VqryqT6rQR9ipizUaHyV7jeSbSkgioXKo4zMo9BzOcxacBusXpl-W2gE2VSp9XuM5HfBAKJdMt0icib8xvTp4m17AF-_eeyXMV652B7uUs0bXiWulARbtykDU5AaMELbBfQZs8sbhXNn3j0BofrxFsGNlMt1lXIIrEtuaYks9GMxznCkeJ0QXp0mrb2f3g4launcRzL1vhtep"
+                />
+                <span
+                  class="hidden font-label-md text-label-md font-medium text-text-primary xl:inline"
+                  >Admin</span
+                >
+              </button>
+            </div>
+          </div>
+        </header>
+        <!-- Workspace Canvas -->
+        <main
+          class="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-space-lg px-margin py-space-xl"
+        >
+          <!-- Page Header (Editorial Enterprise) -->
+          <section class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div class="flex max-w-2xl flex-col gap-2">
+              <span class="font-eyebrow text-eyebrow tracking-widest text-text-muted uppercase"
+                >MODUL AKADEMIK A-04 • MANAJEMEN HARI LIBUR</span
+              >
+              <h1 class="font-headline-lg text-headline-lg text-text-primary">Kalender Akademik</h1>
+              <p class="font-body-md text-body-md text-text-muted">
+                Kelola hari libur nasional, cuti bersama, dan hari libur khusus sekolah dalam satu
+                kalender akademik.
+              </p>
+            </div>
+            <!-- Right-aligned Controls -->
+            <div class="flex flex-col items-start gap-3 lg:items-end">
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Academic Year Selector -->
+                <div
+                  class="flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-3"
+                >
+                  <span class="material-symbols-outlined text-[18px] text-pine-deep"
+                    >calendar_month</span
+                  >
+                  <select
+                    aria-label="Pilih Tahun Ajaran"
+                    class="cursor-pointer border-none bg-transparent p-0 pr-6 font-label-md text-label-md font-semibold text-text-primary focus:ring-0"
+                  >
+                    <option selected="" value="2024-ganjil">
+                      TA 2024/2025 • Semester Ganjil (Aktif)
+                    </option>
+                    <option value="2024-genap">TA 2024/2025 • Semester Genap</option>
+                  </select>
+                </div>
+                <!-- Date Range Pill -->
+                <span
+                  class="inline-flex h-11 items-center rounded-xl border border-border-subtle bg-pine-light/70 px-3.5 font-caption text-caption font-medium text-pine-deep"
+                >
+                  15 Jul 2024 — 20 Des 2024
+                </span>
+                <!-- Primary CTA -->
+                <button
+                  class="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:-translate-y-[1px] hover:bg-pine-hover active:scale-[0.98]"
+                  id="openAddModalBtn"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">add</span>
+                  <span>Tambah Hari Libur</span>
+                </button>
+              </div>
+              <a
+                class="inline-flex items-center gap-1 font-label-md text-label-md font-medium text-pine-deep transition-colors hover:text-pine-hover"
+                href="#"
+              >
+                <span>Kelola Tahun Ajaran →</span>
+              </a>
+            </div>
+          </section>
+          <!-- Main Composition: Asymmetric Split Workspace (~68% / ~32%) -->
+          <section class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+            <!-- Left / Main Area (~68% -> 8 cols): Large Monthly Calendar Workspace -->
+            <div
+              class="ambient-card flex flex-col gap-5 rounded-[20px] border border-border-subtle bg-surface-card p-space-lg lg:col-span-8"
+            >
+              <!-- Calendar Top Bar -->
+              <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div class="flex items-center gap-4">
+                  <h2 class="font-headline-sm text-headline-sm font-bold text-text-primary">
+                    Oktober 2024
+                  </h2>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      class="inline-flex h-9 items-center gap-1 rounded-xl border border-border-control bg-surface-card px-3 font-caption text-caption text-text-primary transition-colors hover:bg-canvas-base"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+                      <span>Sebelumnya</span>
+                    </button>
+                    <button
+                      class="inline-flex h-9 items-center rounded-xl border border-border-control bg-pine-light/60 px-3 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      type="button"
+                    >
+                      Hari Ini
+                    </button>
+                    <button
+                      class="inline-flex h-9 items-center gap-1 rounded-xl border border-border-control bg-surface-card px-3 font-caption text-caption text-text-primary transition-colors hover:bg-canvas-base"
+                      type="button"
+                    >
+                      <span>Berikutnya</span>
+                      <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Restrained Legend Row -->
+                <div class="flex flex-wrap items-center gap-4">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full bg-pine-deep"></span>
+                    <span class="font-caption text-caption text-text-muted">Nasional</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full bg-amber-gold"></span>
+                    <span class="font-caption text-caption text-text-muted">Cuti Bersama</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="h-2.5 w-2.5 rounded-full border border-outline-variant bg-status-permission"
+                    ></span>
+                    <span class="font-caption text-caption text-text-muted">Sekolah</span>
+                  </div>
+                </div>
+              </div>
+              <!-- 7-Column Indonesian Weekday Grid -->
+              <div class="overflow-hidden rounded-xl border border-border-subtle">
+                <div class="grid grid-cols-7 border-b border-border-subtle bg-canvas-base">
+                  <div
+                    class="py-2.5 text-center font-caption text-caption font-semibold text-text-muted"
+                  >
+                    Sen
+                  </div>
+                  <div
+                    class="py-2.5 text-center font-caption text-caption font-semibold text-text-muted"
+                  >
+                    Sel
+                  </div>
+                  <div
+                    class="py-2.5 text-center font-caption text-caption font-semibold text-text-muted"
+                  >
+                    Rab
+                  </div>
+                  <div
+                    class="py-2.5 text-center font-caption text-caption font-semibold text-text-muted"
+                  >
+                    Kam
+                  </div>
+                  <div
+                    class="py-2.5 text-center font-caption text-caption font-semibold text-text-muted"
+                  >
+                    Jum
+                  </div>
+                  <div
+                    class="py-2.5 text-center font-caption text-caption font-semibold text-text-muted"
+                  >
+                    Sab
+                  </div>
+                  <div
+                    class="py-2.5 text-center font-caption text-caption font-semibold text-text-muted"
+                  >
+                    Min
+                  </div>
+                </div>
+                <!-- Calendar Date Cells (Oktober 2024: 1 Okt is Tuesday) -->
+                <div
+                  class="grid grid-cols-7 divide-x divide-y divide-border-subtle bg-surface-card"
+                  id="calendarGrid"
+                >
+                  <!-- Row 1 -->
+                  <!-- 30 Sep (Muted) -->
+                  <div
+                    class="flex min-h-[92px] flex-col justify-between bg-surface-container-low/50 p-2 text-text-muted/50"
+                  >
+                    <span class="font-caption text-caption">30</span>
+                  </div>
+                  <!-- 1 Okt (Nasional: Hari Kesaktian Pancasila) -->
+                  <button
+                    class="calendar-cell group flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-01"
+                    data-holiday="Hari Kesaktian Pancasila"
+                    data-label="1 Oktober 2024 • Selasa"
+                    data-type="nasional"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md font-semibold text-text-primary"
+                      >1</span
+                    >
+                    <div
+                      class="mt-1 rounded-lg border border-pine-deep/20 bg-status-present/60 px-2 py-1"
+                    >
+                      <p class="truncate font-caption text-caption font-medium text-pine-deep">
+                        Hari Kesaktian Pancasila
+                      </p>
+                    </div>
+                  </button>
+                  <!-- 2 Okt -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-02"
+                    data-label="2 Oktober 2024 • Rabu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">2</span>
+                  </button>
+                  <!-- 3 Okt -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-03"
+                    data-label="3 Oktober 2024 • Kamis"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">3</span>
+                  </button>
+                  <!-- 4 Okt -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-04"
+                    data-label="4 Oktober 2024 • Jumat"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">4</span>
+                  </button>
+                  <!-- 5 Okt -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-05"
+                    data-label="5 Oktober 2024 • Sabtu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-muted">5</span>
+                  </button>
+                  <!-- 6 Okt -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-06"
+                    data-label="6 Oktober 2024 • Minggu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-muted">6</span>
+                  </button>
+                  <!-- Row 2 -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-07"
+                    data-label="7 Oktober 2024 • Senin"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">7</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-08"
+                    data-label="8 Oktober 2024 • Selasa"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">8</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-09"
+                    data-label="9 Oktober 2024 • Rabu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">9</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-10"
+                    data-label="10 Oktober 2024 • Kamis"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">10</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-11"
+                    data-label="11 Oktober 2024 • Jumat"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">11</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-12"
+                    data-label="12 Oktober 2024 • Sabtu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-muted">12</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-13"
+                    data-label="13 Oktober 2024 • Minggu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-muted">13</span>
+                  </button>
+                  <!-- Row 3 -->
+                  <!-- 14 Okt (Selected Date + Sekolah: Rapat Kerja Kurikulum) -->
+                  <button
+                    class="calendar-cell selected-cell flex min-h-[92px] flex-col justify-between bg-pine-light/60 p-2 text-left ring-2 ring-pine-deep transition-colors ring-inset"
+                    data-date="2024-10-14"
+                    data-holiday="Rapat Kerja Kurikulum"
+                    data-label="14 Oktober 2024 • Senin"
+                    data-type="sekolah"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md font-bold text-pine-deep">14</span>
+                    <div
+                      class="mt-1 rounded-lg border border-outline-variant/50 bg-status-permission/80 px-2 py-1"
+                    >
+                      <p class="truncate font-caption text-caption font-medium text-text-primary">
+                        Rapat Kerja Kurikulum
+                      </p>
+                    </div>
+                  </button>
+                  <!-- 15 Okt (Today's Date) -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-15"
+                    data-label="15 Oktober 2024 • Selasa"
+                    type="button"
+                  >
+                    <div class="flex w-full items-center justify-between">
+                      <span
+                        class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-pine-deep font-label-md text-label-md font-bold text-on-primary"
+                        >15</span
+                      >
+                      <span class="font-caption text-caption font-semibold text-pine-deep"
+                        >Hari Ini</span
+                      >
+                    </div>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-16"
+                    data-label="16 Oktober 2024 • Rabu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">16</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-17"
+                    data-label="17 Oktober 2024 • Kamis"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">17</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-18"
+                    data-label="18 Oktober 2024 • Jumat"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">18</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-19"
+                    data-label="19 Oktober 2024 • Sabtu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-muted">19</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-20"
+                    data-label="20 Oktober 2024 • Minggu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-muted">20</span>
+                  </button>
+                  <!-- Row 4 -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-21"
+                    data-label="21 Oktober 2024 • Senin"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">21</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-22"
+                    data-label="22 Oktober 2024 • Selasa"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">22</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-23"
+                    data-label="23 Oktober 2024 • Rabu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">23</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-24"
+                    data-label="24 Oktober 2024 • Kamis"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">24</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-25"
+                    data-label="25 Oktober 2024 • Jumat"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">25</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-26"
+                    data-label="26 Oktober 2024 • Sabtu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-muted">26</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-27"
+                    data-label="27 Oktober 2024 • Minggu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-muted">27</span>
+                  </button>
+                  <!-- Row 5 -->
+                  <!-- 28 Okt (Nasional: Hari Sumpah Pemuda) -->
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-28"
+                    data-holiday="Hari Sumpah Pemuda"
+                    data-label="28 Oktober 2024 • Senin"
+                    data-type="nasional"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md font-semibold text-text-primary"
+                      >28</span
+                    >
+                    <div
+                      class="mt-1 rounded-lg border border-pine-deep/20 bg-status-present/60 px-2 py-1"
+                    >
+                      <p class="truncate font-caption text-caption font-medium text-pine-deep">
+                        Hari Sumpah Pemuda
+                      </p>
+                    </div>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-29"
+                    data-label="29 Oktober 2024 • Selasa"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">29</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-30"
+                    data-label="30 Oktober 2024 • Rabu"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">30</span>
+                  </button>
+                  <button
+                    class="calendar-cell flex min-h-[92px] flex-col justify-between p-2 text-left transition-colors hover:bg-canvas-base"
+                    data-date="2024-10-31"
+                    data-label="31 Oktober 2024 • Kamis"
+                    type="button"
+                  >
+                    <span class="font-label-md text-label-md text-text-primary">31</span>
+                  </button>
+                  <!-- 1-3 Nov (Muted) -->
+                  <div
+                    class="flex min-h-[92px] flex-col justify-between bg-surface-container-low/50 p-2 text-text-muted/50"
+                  >
+                    <span class="font-caption text-caption">1</span>
+                  </div>
+                  <div
+                    class="flex min-h-[92px] flex-col justify-between bg-surface-container-low/50 p-2 text-text-muted/50"
+                  >
+                    <span class="font-caption text-caption">2</span>
+                  </div>
+                  <div
+                    class="flex min-h-[92px] flex-col justify-between bg-surface-container-low/50 p-2 text-text-muted/50"
+                  >
+                    <span class="font-caption text-caption">3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Right Contextual Panel (~32% -> 4 cols) -->
+            <div class="flex flex-col gap-5 lg:col-span-4">
+              <!-- 1. Selected Date Detail Card -->
+              <div
+                class="ambient-card flex flex-col gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+                id="selectedDateCard"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-eyebrow text-eyebrow text-text-muted uppercase"
+                    >DETAIL TANGGAL TERPILIH</span
+                  >
+                  <span class="material-symbols-outlined text-[18px] text-pine-deep"
+                    >event_available</span
+                  >
+                </div>
+                <div>
+                  <h3
+                    class="font-headline-sm text-headline-sm font-bold text-text-primary"
+                    id="detailDateTitle"
+                  >
+                    14 Oktober 2024 • Senin
+                  </h3>
+                </div>
+                <div
+                  class="flex flex-col gap-3 rounded-xl border border-border-subtle bg-canvas-base p-4"
+                  id="detailHolidayBox"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <p
+                      class="font-body-md text-body-md font-semibold text-text-primary"
+                      id="detailHolidayName"
+                    >
+                      Rapat Kerja Kurikulum
+                    </p>
+                    <span
+                      class="inline-flex shrink-0 items-center rounded-full bg-status-permission px-2.5 py-1 font-caption text-caption font-medium text-text-primary"
+                      id="detailHolidayBadge"
+                      >Libur Sekolah</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-2 pt-1">
+                    <button
+                      class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-canvas-base"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[15px]">edit</span>
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-error transition-colors hover:bg-error-container/30"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[15px]">delete</span>
+                      <span>Hapus</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- 2. Compact Holiday Summary (Deep Pine Focus Card) -->
+              <div
+                class="flex flex-col gap-2 rounded-[20px] bg-pine-deep p-space-lg text-on-primary"
+              >
+                <span class="font-eyebrow text-eyebrow text-on-primary-container uppercase"
+                  >TA 2024/2025 • SEMESTER GANJIL</span
+                >
+                <div class="flex items-baseline gap-2">
+                  <span class="font-headline-lg text-headline-lg font-extrabold text-amber-gold"
+                    >8</span
+                  >
+                  <span class="font-body-md text-body-md font-semibold text-on-primary"
+                    >Hari Libur Terdaftar</span
+                  >
+                </div>
+                <p class="pt-1 font-caption text-caption text-on-primary-container">
+                  5 Nasional • 1 Cuti Bersama • 2 Sekolah
+                </p>
+              </div>
+              <!-- 3. Upcoming & Registered Holidays List -->
+              <div
+                class="ambient-card flex flex-col gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+              >
+                <h3 class="font-label-md text-label-md font-bold text-text-primary">
+                  Daftar Hari Libur
+                </h3>
+                <!-- Search Input -->
+                <div class="relative">
+                  <span
+                    class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                    >search</span
+                  >
+                  <input
+                    class="h-10 w-full rounded-xl border border-border-control bg-surface-card pr-3 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                    id="holidaySearch"
+                    placeholder="Cari keterangan libur..."
+                    type="text"
+                  />
+                </div>
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1.5" id="filterPills">
+                  <button
+                    class="filter-pill rounded-full bg-pine-deep px-3 py-1.5 font-caption text-caption font-medium text-on-primary transition-colors"
+                    data-filter="all"
+                    type="button"
+                  >
+                    Semua
+                  </button>
+                  <button
+                    class="filter-pill rounded-full border border-border-subtle bg-canvas-base px-3 py-1.5 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                    data-filter="nasional"
+                    type="button"
+                  >
+                    Nasional
+                  </button>
+                  <button
+                    class="filter-pill rounded-full border border-border-subtle bg-canvas-base px-3 py-1.5 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                    data-filter="cuti"
+                    type="button"
+                  >
+                    Cuti Bersama
+                  </button>
+                  <button
+                    class="filter-pill rounded-full border border-border-subtle bg-canvas-base px-3 py-1.5 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                    data-filter="sekolah"
+                    type="button"
+                  >
+                    Sekolah
+                  </button>
+                </div>
+                <!-- Holiday List Items -->
+                <div class="flex flex-col divide-y divide-border-subtle" id="holidayList">
+                  <div
+                    class="holiday-item flex items-center justify-between gap-3 py-3"
+                    data-name="hari kesaktian pancasila"
+                    data-type="nasional"
+                  >
+                    <div class="flex min-w-0 items-center gap-3">
+                      <div
+                        class="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-pine-light"
+                      >
+                        <span
+                          class="font-caption text-caption leading-none font-bold text-pine-deep"
+                          >01</span
+                        >
+                        <span class="font-caption text-[10px] text-pine-deep uppercase">Okt</span>
+                      </div>
+                      <div class="min-w-0">
+                        <p
+                          class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                        >
+                          Hari Kesaktian Pancasila
+                        </p>
+                        <span class="font-caption text-caption text-pine-deep">Nasional</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    class="holiday-item flex items-center justify-between gap-3 py-3"
+                    data-name="rapat kerja kurikulum"
+                    data-type="sekolah"
+                  >
+                    <div class="flex min-w-0 items-center gap-3">
+                      <div
+                        class="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-status-permission/60"
+                      >
+                        <span
+                          class="font-caption text-caption leading-none font-bold text-text-primary"
+                          >14</span
+                        >
+                        <span class="font-caption text-[10px] text-text-primary uppercase"
+                          >Okt</span
+                        >
+                      </div>
+                      <div class="min-w-0">
+                        <p
+                          class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                        >
+                          Rapat Kerja Kurikulum
+                        </p>
+                        <span class="font-caption text-caption text-text-muted">Sekolah</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    class="holiday-item flex items-center justify-between gap-3 py-3"
+                    data-name="hari sumpah pemuda"
+                    data-type="nasional"
+                  >
+                    <div class="flex min-w-0 items-center gap-3">
+                      <div
+                        class="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-pine-light"
+                      >
+                        <span
+                          class="font-caption text-caption leading-none font-bold text-pine-deep"
+                          >28</span
+                        >
+                        <span class="font-caption text-[10px] text-pine-deep uppercase">Okt</span>
+                      </div>
+                      <div class="min-w-0">
+                        <p
+                          class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                        >
+                          Hari Sumpah Pemuda
+                        </p>
+                        <span class="font-caption text-caption text-pine-deep">Nasional</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    class="holiday-item flex items-center justify-between gap-3 py-3"
+                    data-name="cuti bersama akhir tahun"
+                    data-type="cuti"
+                  >
+                    <div class="flex min-w-0 items-center gap-3">
+                      <div
+                        class="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl border border-amber-gold/50 bg-amber-surface"
+                      >
+                        <span
+                          class="font-caption text-caption leading-none font-bold text-amber-dark"
+                          >26</span
+                        >
+                        <span class="font-caption text-[10px] text-amber-dark uppercase">Des</span>
+                      </div>
+                      <div class="min-w-0">
+                        <p
+                          class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                        >
+                          Cuti Bersama Akhir Tahun
+                        </p>
+                        <span class="font-caption text-caption text-amber-dark">Cuti Bersama</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <!-- Lightweight Modal for "+ Tambah Hari Libur" -->
+    <div
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 p-4 backdrop-blur-[2px]"
+      id="addHolidayModal"
+    >
+      <div
+        class="floating-modal flex w-full max-w-md flex-col gap-5 rounded-[20px] border border-border-control bg-surface-card p-space-lg"
+      >
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline-sm text-headline-sm font-bold text-text-primary">
+            Tambah Hari Libur
+          </h3>
+          <button
+            class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+            id="closeAddModalBtn"
+            type="button"
+          >
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+        <form
+          class="flex flex-col gap-4"
+          onsubmit="
+            event.preventDefault();
+            document.getElementById('addHolidayModal').classList.add('hidden');
+            document.getElementById('addHolidayModal').classList.remove('flex');
+          "
+        >
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-md text-label-md font-medium text-text-primary">Tanggal</label>
+            <input
+              class="h-11 rounded-xl border border-border-control px-3 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+              type="date"
+              value="2024-10-15"
+            />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-md text-label-md font-medium text-text-primary"
+              >Keterangan Hari Libur</label
+            >
+            <input
+              class="h-11 rounded-xl border border-border-control px-3 font-label-md text-label-md text-text-primary placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+              placeholder="Contoh: Rapat Kerja Guru"
+              type="text"
+            />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-md text-label-md font-medium text-text-primary"
+              >Kategori</label
+            >
+            <select
+              class="h-11 rounded-xl border border-border-control px-3 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+            >
+              <option value="nasional">Libur Nasional</option>
+              <option value="cuti">Cuti Bersama</option>
+              <option value="sekolah">Libur Khusus Sekolah</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button
+              class="h-11 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-canvas-base"
+              id="cancelAddModalBtn"
+              type="button"
+            >
+              Batal
+            </button>
+            <button
+              class="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-colors hover:bg-pine-hover"
+              type="submit"
+            >
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script>
+      // Calendar cell selection interaction
+      const cells = document.querySelectorAll('.calendar-cell');
+      const detailDateTitle = document.getElementById('detailDateTitle');
+      const detailHolidayBox = document.getElementById('detailHolidayBox');
+      const detailHolidayName = document.getElementById('detailHolidayName');
+      const detailHolidayBadge = document.getElementById('detailHolidayBadge');
+
+      cells.forEach((cell) => {
+        cell.addEventListener('click', () => {
+          cells.forEach((c) =>
+            c.classList.remove('bg-pine-light/60', 'ring-2', 'ring-inset', 'ring-pine-deep'),
+          );
+          cell.classList.add('bg-pine-light/60', 'ring-2', 'ring-inset', 'ring-pine-deep');
+
+          const label = cell.getAttribute('data-label');
+          const holiday = cell.getAttribute('data-holiday');
+          const type = cell.getAttribute('data-type');
+
+          detailDateTitle.textContent = label;
+          if (holiday) {
+            detailHolidayBox.classList.remove('hidden');
+            detailHolidayName.textContent = holiday;
+            if (type === 'nasional') {
+              detailHolidayBadge.textContent = 'Libur Nasional';
+              detailHolidayBadge.className =
+                'inline-flex items-center px-2.5 py-1 rounded-full bg-status-present text-pine-deep font-caption text-caption font-medium shrink-0';
+            } else {
+              detailHolidayBadge.textContent = 'Libur Sekolah';
+              detailHolidayBadge.className =
+                'inline-flex items-center px-2.5 py-1 rounded-full bg-status-permission text-text-primary font-caption text-caption font-medium shrink-0';
+            }
+          } else {
+            detailHolidayBox.classList.add('hidden');
+          }
+        });
+      });
+
+      // Filter pills & search interaction
+      const filterPills = document.querySelectorAll('.filter-pill');
+      const holidayItems = document.querySelectorAll('.holiday-item');
+      const searchInput = document.getElementById('holidaySearch');
+      let currentFilter = 'all';
+
+      function applyFilters() {
+        const query = searchInput.value.toLowerCase();
+        holidayItems.forEach((item) => {
+          const type = item.getAttribute('data-type');
+          const name = item.getAttribute('data-name');
+          const matchesType = currentFilter === 'all' || type === currentFilter;
+          const matchesSearch = name.includes(query);
+          item.style.display = matchesType && matchesSearch ? 'flex' : 'none';
+        });
+      }
+
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          filterPills.forEach((p) => {
+            p.className =
+              'filter-pill px-3 py-1.5 rounded-full font-caption text-caption font-medium bg-canvas-base text-text-muted border border-border-subtle hover:bg-pine-light hover:text-pine-deep transition-colors';
+          });
+          pill.className =
+            'filter-pill px-3 py-1.5 rounded-full font-caption text-caption font-medium bg-pine-deep text-on-primary transition-colors';
+          currentFilter = pill.getAttribute('data-filter');
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+
+      // Modal toggle
+      const modal = document.getElementById('addHolidayModal');
+      document.getElementById('openAddModalBtn').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      [
+        document.getElementById('closeAddModalBtn'),
+        document.getElementById('cancelAddModalBtn'),
+      ].forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+      });
+    </script>
+  </body>
+</html>

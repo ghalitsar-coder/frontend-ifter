@@ -14,8 +14,10 @@ import {
 import {
   activateAcademicYear,
   createAcademicYear,
+  deleteAcademicYear,
   loadMasterData,
   MASTER_DATA_QUERY_KEY,
+  updateAcademicYear,
 } from '@/services/masterDataApi';
 import type { AcademicYearRecord, MasterData } from '@/services/masterDataApi';
 import { PresensiApiError } from '@/services/presensiApi';
@@ -289,7 +291,8 @@ function ActivateDialog(props: {
   );
 }
 
-function AddYearDialog(props: {
+function YearDialog(props: {
+  year?: AcademicYearRecord | null;
   saving: boolean;
   error: string | null;
   onCancel: () => void;
@@ -300,13 +303,17 @@ function AddYearDialog(props: {
     tgl_selesai: string;
   }) => void;
 }) {
-  const [nama, setNama] = useState('');
-  const [semester, setSemester] = useState<'ganjil' | 'genap'>('ganjil');
-  const [mulai, setMulai] = useState('');
-  const [selesai, setSelesai] = useState('');
+  const editing = props.year !== null && props.year !== undefined;
+  const [nama, setNama] = useState(props.year?.nama ?? '');
+  const [semester, setSemester] = useState<'ganjil' | 'genap'>(
+    props.year?.semester === 'genap' ? 'genap' : 'ganjil',
+  );
+  const [mulai, setMulai] = useState(props.year?.tgl_mulai ?? '');
+  const [selesai, setSelesai] = useState(props.year?.tgl_selesai ?? '');
+  const submitLabel = editing ? 'Simpan Perubahan' : 'Simpan Tahun Ajaran';
   return (
     <dialog
-      aria-label="Tambah Tahun Ajaran"
+      aria-label={editing ? 'Edit Tahun Ajaran' : 'Tambah Tahun Ajaran'}
       className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
@@ -334,7 +341,7 @@ function AddYearDialog(props: {
               KONFIGURASI PERIODE
             </p>
             <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
-              Tambah Tahun Ajaran
+              {editing ? 'Edit Tahun Ajaran' : 'Tambah Tahun Ajaran'}
             </h2>
           </div>
           <button
@@ -426,7 +433,7 @@ function AddYearDialog(props: {
             disabled={props.saving}
             type="submit"
           >
-            {props.saving ? 'Menyimpan…' : 'Simpan Tahun Ajaran'}
+            {props.saving ? 'Menyimpan…' : submitLabel}
           </button>
         </div>
       </form>
@@ -441,6 +448,8 @@ function PeriodArchiveTable(props: {
   onRetry: () => void;
   onDetail: (row: PeriodRow) => void;
   onActivate: (row: PeriodRow) => void;
+  onEdit: (row: PeriodRow) => void;
+  onDelete: (row: PeriodRow) => void;
 }) {
   const [search, setSearch] = useState('');
   const [semester, setSemester] = useState<'Semua' | 'Ganjil' | 'Genap'>('Semua');
@@ -576,6 +585,26 @@ function PeriodArchiveTable(props: {
                     >
                       Detail
                     </button>
+                    <button
+                      className="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      onClick={() => {
+                        props.onEdit(row);
+                      }}
+                      type="button"
+                    >
+                      Edit
+                    </button>
+                    {row.status === 'Aktif' ? null : (
+                      <button
+                        className="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-error transition-colors hover:bg-error-container"
+                        onClick={() => {
+                          props.onDelete(row);
+                        }}
+                        type="button"
+                      >
+                        Hapus
+                      </button>
+                    )}
                     {row.status === 'Mendatang' ? (
                       <button
                         className="rounded-lg bg-amber-gold px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-amber-hover"
@@ -605,8 +634,12 @@ function PeriodArchiveTable(props: {
  */
 export function MasterAcademicYearsWorkspace() {
   const [addOpen, setAddOpen] = useState(false);
+  const [editingYear, setEditingYear] = useState<AcademicYearRecord | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PeriodRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [activating, setActivating] = useState<PeriodRow | null>(null);
   const [activateSaving, setActivateSaving] = useState(false);
   const [activateError, setActivateError] = useState<string | null>(null);
@@ -629,6 +662,12 @@ export function MasterAcademicYearsWorkspace() {
     }, 2800);
   };
 
+  const closeYearDialog = () => {
+    setAddOpen(false);
+    setEditingYear(null);
+    setFormError(null);
+  };
+
   const submitYear = async (input: {
     nama: string;
     semester: 'ganjil' | 'genap';
@@ -638,18 +677,45 @@ export function MasterAcademicYearsWorkspace() {
     setSaving(true);
     setFormError(null);
     try {
-      await createAcademicYear(input);
+      await (editingYear ? updateAcademicYear(editingYear.id, input) : createAcademicYear(input));
       await inventory.refetch();
-      setAddOpen(false);
-      notify('Tahun ajaran baru berhasil ditambahkan.');
+      const message = editingYear
+        ? 'Tahun ajaran berhasil diperbarui.'
+        : 'Tahun ajaran baru berhasil ditambahkan.';
+      closeYearDialog();
+      notify(message);
     } catch (error) {
       if (error instanceof PresensiApiError && error.status === 409) {
-        setFormError('Tahun ajaran dengan nama dan semester tersebut sudah ada.');
+        setFormError(
+          'Tahun ajaran dengan nama dan semester tersebut sudah ada, atau rentang tanggal bertumpang tindih.',
+        );
       } else {
         setFormError('Periksa isian, pilihan, dan tanggal.');
       }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const removeYear = async () => {
+    if (!deleteTarget) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteAcademicYear(deleteTarget.id);
+      await inventory.refetch();
+      setDeleteTarget(null);
+      notify(`Tahun ajaran ${periodTitle(deleteTarget)} berhasil dihapus.`);
+    } catch (error) {
+      setDeleteError(
+        error instanceof PresensiApiError && error.status === 409
+          ? 'Tahun ajaran masih memiliki kelas atau sedang aktif sehingga tidak dapat dihapus.'
+          : 'Tahun ajaran gagal dihapus.',
+      );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -792,8 +858,16 @@ export function MasterAcademicYearsWorkspace() {
             setActivateError(null);
             setActivating(row);
           }}
+          onDelete={(row) => {
+            setDeleteError(null);
+            setDeleteTarget(row);
+          }}
           onDetail={(row) => {
             notify(`Membuka detail ${periodTitle(row)}`);
+          }}
+          onEdit={(row) => {
+            setFormError(null);
+            setEditingYear(row);
           }}
           onRetry={() => {
             void inventory.refetch();
@@ -802,18 +876,67 @@ export function MasterAcademicYearsWorkspace() {
         />
       </div>
 
-      {addOpen ? (
-        <AddYearDialog
+      {addOpen || editingYear ? (
+        <YearDialog
           error={formError}
-          onCancel={() => {
-            setAddOpen(false);
-            setFormError(null);
-          }}
+          onCancel={closeYearDialog}
           onSubmit={(input) => {
             void submitYear(input);
           }}
           saving={saving}
+          year={editingYear}
         />
+      ) : null}
+
+      {deleteTarget ? (
+        <dialog
+          aria-label={`Hapus ${periodTitle(deleteTarget)}`}
+          className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
+          open
+        >
+          <button
+            aria-label="Tutup dialog"
+            className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+            onClick={() => {
+              setDeleteTarget(null);
+            }}
+            type="button"
+          />
+          <div className="relative z-10 w-full max-w-md rounded-[20px] border border-border-control bg-surface-card p-6 shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
+            <h2 className="font-headline-sm text-headline-sm font-bold text-text-primary">
+              Hapus Tahun Ajaran?
+            </h2>
+            <p className="mt-2 font-body-md text-body-md text-text-muted">
+              {periodTitle(deleteTarget)} akan dihapus permanen dari daftar periode akademik.
+            </p>
+            {deleteError ? (
+              <p className="mt-3 font-caption text-caption text-error" role="alert">
+                {deleteError}
+              </p>
+            ) : null}
+            <div className="mt-6 flex items-center justify-end gap-3">
+              <button
+                className="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+                onClick={() => {
+                  setDeleteTarget(null);
+                }}
+                type="button"
+              >
+                Batal
+              </button>
+              <button
+                className="h-11 rounded-xl bg-error px-5 font-label-md text-label-md font-semibold text-on-error hover:opacity-90 disabled:opacity-50"
+                disabled={deleting}
+                onClick={() => {
+                  void removeYear();
+                }}
+                type="button"
+              >
+                {deleting ? 'Menghapus…' : 'Hapus Tahun Ajaran'}
+              </button>
+            </div>
+          </div>
+        </dialog>
       ) : null}
 
       {activating ? (

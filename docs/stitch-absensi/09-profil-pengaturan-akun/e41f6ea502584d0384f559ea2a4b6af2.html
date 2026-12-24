@@ -1,0 +1,1408 @@
+<!doctype html>
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="web_dashboard" name="shell-type" />
+    <title>Attendly - Sistem Manajemen Presensi &amp; Disiplin</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @layer base {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        body {
+          overscroll-behavior: none;
+        }
+        main > :first-child {
+          margin-top: 0 !important;
+        }
+        main > :last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+      body.sidebar-collapsed #app-sidebar {
+        width: 5rem;
+      }
+      body.sidebar-collapsed #sidebar-wrapper {
+        padding-left: 5rem;
+      }
+      body.sidebar-collapsed #app-header {
+        left: 5rem;
+      }
+      body.sidebar-collapsed .nav-text,
+      body.sidebar-collapsed .sidebar-header-text,
+      body.sidebar-collapsed .sidebar-footer-text,
+      body.sidebar-collapsed .sidebar-section-title {
+        display: none;
+      }
+      body.sidebar-collapsed .nav-link-item {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      body.sidebar-collapsed .sidebar-header-inner {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      body.sidebar-collapsed .sidebar-bottom-inner {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'pine-deep': '#173F36',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'status-permission': '#C7D5E5',
+              error: '#ba1a1a',
+              'on-tertiary': '#ffffff',
+              'on-secondary': '#ffffff',
+              'amber-surface': '#FDF8ED',
+              'inverse-primary': '#a6cfc3',
+              'surface-card': '#FFFFFF',
+              'primary-fixed-dim': '#a6cfc3',
+              'border-subtle': '#E4E8E6',
+              'surface-container-highest': '#e1e3e2',
+              'primary-container': '#173f36',
+              'status-absent': '#E7B9B9',
+              'canvas-base': '#F8F9F8',
+              'tertiary-fixed': '#cbe9df',
+              'secondary-fixed-dim': '#eac165',
+              'text-muted': '#6E7A76',
+              primary: '#002921',
+              'surface-dim': '#d9dad9',
+              secondary: '#785a00',
+              'status-present': '#C5DCD8',
+              'on-tertiary-fixed': '#05201a',
+              'on-error': '#ffffff',
+              'surface-container': '#edeeed',
+              'pine-hover': '#1F4F44',
+              'error-container': '#ffdad6',
+              'surface-variant': '#e1e3e2',
+              'on-secondary-container': '#795a00',
+              'status-active': '#D9A7E8',
+              'on-primary': '#ffffff',
+              'amber-gold': '#F2C96C',
+              'on-background': '#191c1c',
+              'on-tertiary-fixed-variant': '#324c45',
+              'surface-container-low': '#f3f4f3',
+              'tertiary-container': '#233d36',
+              'on-surface-variant': '#414846',
+              'inverse-surface': '#2e3131',
+              'outline-variant': '#c0c8c4',
+              'secondary-container': '#ffd576',
+              'surface-container-lowest': '#ffffff',
+              background: '#f9f9f8',
+              'amber-hover': '#E5BB5A',
+              outline: '#717975',
+              tertiary: '#0c2721',
+              'on-secondary-fixed-variant': '#5b4300',
+              'status-sick': '#E9D9A7',
+              'surface-bright': '#f9f9f8',
+              'surface-container-high': '#e7e8e7',
+              'secondary-fixed': '#ffdf9b',
+              'on-tertiary-container': '#8ca89f',
+              'surface-tint': '#3f665b',
+              'primary-fixed': '#c1ebde',
+              'on-primary-fixed': '#00201a',
+              'inverse-on-surface': '#f0f1f0',
+              'on-primary-container': '#82aa9e',
+              'border-control': '#D4DAD7',
+              'on-error-container': '#93000a',
+              'text-primary': '#111816',
+              'amber-dark': '#7A5E12',
+              surface: '#f9f9f8',
+              'pine-light': '#E9F0EE',
+              'on-secondary-fixed': '#251a00',
+              'on-surface': '#191c1c',
+              'on-primary-fixed-variant': '#274e44',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-md': '1rem',
+              'gutter-mobile': '0.75rem',
+              margin: '2rem',
+              gutter: '1.25rem',
+              'space-xl': '2rem',
+              'space-sm': '0.5rem',
+              'space-lg': '1.5rem',
+              'space-3xl': '4.5rem',
+              'space-xs': '0.25rem',
+              'space-2xl': '3rem',
+              'margin-mobile': '1rem',
+            },
+            fontFamily: {
+              'headline-sm': ['Inter'],
+              'display-hero': ['Inter'],
+              eyebrow: ['Inter'],
+              'body-md': ['Inter'],
+              'label-md': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              caption: ['Inter'],
+              'headline-xl': ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-lg': ['Inter'],
+              'body-lg': ['Inter'],
+            },
+            fontSize: {
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-background font-body-md text-on-surface antialiased">
+    <aside
+      aria-label="Navigasi Utama"
+      class="fixed top-0 left-0 z-50 flex h-full w-72 flex-col justify-between bg-pine-deep text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.12)] transition-all duration-300"
+      id="app-sidebar"
+    >
+      <div class="flex min-h-0 flex-1 flex-col">
+        <div
+          class="sidebar-header-inner flex h-20 items-center justify-between border-b border-pine-hover px-6"
+        >
+          <div class="flex items-center gap-3 overflow-hidden">
+            <div
+              aria-hidden="true"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-headline-sm font-bold text-pine-deep shadow-sm"
+            >
+              A
+            </div>
+            <div class="sidebar-header-text flex flex-col">
+              <span
+                class="font-headline-sm text-lg leading-none font-bold tracking-tight text-on-primary"
+                >Attendly</span
+              ><span
+                class="mt-1 font-caption text-caption tracking-wider text-primary-fixed-dim uppercase"
+                >School Core</span
+              >
+            </div>
+          </div>
+          <button
+            aria-label="Perkecil atau Perluas Sidebar"
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-pine-hover text-on-primary transition-colors hover:bg-pine-deep"
+            id="sidebar-toggle-btn"
+            type="button"
+          >
+            <span class="material-symbols-outlined text-[20px]">menu_open</span>
+          </button>
+        </div>
+        <div class="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+          <div class="space-y-1">
+            <div
+              class="sidebar-section-title px-3 pb-2 font-eyebrow text-eyebrow font-semibold tracking-wider text-primary-fixed-dim uppercase"
+            >
+              Operasional Harian
+            </div>
+            <nav
+              class="space-y-1"
+              data-active-classes="bg-amber-gold text-pine-deep font-semibold rounded-xl shadow-sm"
+            >
+              <a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="dashboard"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">dashboard</span
+                ><span class="nav-text truncate">Dashboard Utama</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="piket-gerbang-dan-rfid"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">contactless</span
+                ><span class="nav-text truncate">Piket Gerbang &amp; RFID</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="presensi-harian-siswa"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">fact_check</span
+                ><span class="nav-text truncate">Presensi Harian Siswa</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="rekap-matriks-bulanan"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">calendar_month</span
+                ><span class="nav-text truncate">Rekap Matriks Bulanan</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="presensi-guru"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">badge</span
+                ><span class="nav-text truncate">Presensi Guru</span></a
+              >
+            </nav>
+          </div>
+          <div class="space-y-1">
+            <div
+              class="sidebar-section-title px-3 pb-2 font-eyebrow text-eyebrow font-semibold tracking-wider text-primary-fixed-dim uppercase"
+            >
+              Disiplin &amp; Master Data
+            </div>
+            <nav
+              class="space-y-1"
+              data-active-classes="bg-amber-gold text-pine-deep font-semibold rounded-xl shadow-sm"
+            >
+              <a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="kedisiplinan-dan-poin"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">gavel</span
+                ><span class="nav-text truncate">Kedisiplinan &amp; Poin</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="aturan-dan-sanksi"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">rule</span
+                ><span class="nav-text truncate">Aturan &amp; Sanksi</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="master-data-siswa-dan-guru"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">groups</span
+                ><span class="nav-text truncate">Master Data</span></a
+              >
+            </nav>
+          </div>
+          <div class="space-y-1">
+            <div
+              class="sidebar-section-title px-3 pb-2 font-eyebrow text-eyebrow font-semibold tracking-wider text-primary-fixed-dim uppercase"
+            >
+              Arsip &amp; Konfigurasi
+            </div>
+            <nav
+              class="space-y-1"
+              data-active-classes="bg-amber-gold text-pine-deep font-semibold rounded-xl shadow-sm"
+            >
+              <a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="laporan-dan-ekspor"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">query_stats</span
+                ><span class="nav-text truncate">Laporan &amp; Ekspor</span></a
+              ><a
+                class="nav-link-item flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-primary-fixed-dim transition-colors hover:bg-pine-hover hover:text-on-primary"
+                data-path="pengaturan-akun-dan-sistem"
+                href="#"
+                ><span class="material-symbols-outlined shrink-0 text-[20px]">settings</span
+                ><span class="nav-text truncate">Pengaturan Sistem</span></a
+              >
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div
+        class="sidebar-bottom-inner flex items-center gap-3 border-t border-pine-hover bg-tertiary-container/40 p-4"
+      >
+        <div
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-gold/20 text-amber-gold"
+        >
+          <span class="material-symbols-outlined text-[20px]">verified</span>
+        </div>
+        <div class="sidebar-footer-text overflow-hidden">
+          <p class="truncate text-xs font-semibold text-on-primary">Attendly Cloud v2.4</p>
+          <p class="truncate text-[11px] text-primary-fixed-dim">Aktif • Sinkronisasi RFID</p>
+        </div>
+      </div>
+    </aside>
+    <div class="flex min-h-screen flex-col pl-72 transition-all duration-300" id="sidebar-wrapper">
+      <header
+        class="fixed top-0 right-0 left-72 z-40 flex h-20 items-center justify-between border-b border-border-subtle bg-surface-card/90 px-8 shadow-[0_1px_8px_rgba(23,63,54,0.03)] backdrop-blur-xl transition-all duration-300"
+        id="app-header"
+      >
+        <div class="flex items-center gap-6">
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span class="font-headline-sm text-base font-bold text-text-primary"
+                >SMP Negeri 1 Harapan Bangsa</span
+              ><span
+                class="inline-flex items-center rounded-full bg-status-present px-2.5 py-0.5 text-[11px] font-semibold tracking-wide whitespace-nowrap text-pine-deep"
+                >TA 2026/2027 Ganjil</span
+              >
+            </div>
+            <div class="mt-0.5 flex items-center gap-2 text-xs text-text-muted">
+              <span class="material-symbols-outlined text-[14px] text-amber-dark"
+                >calendar_today</span
+              ><span>Kamis, 24 Okt 2026</span><span class="text-border-control">•</span
+              ><span class="flex items-center gap-1 font-medium text-pine-deep"
+                ><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-pine-deep"></span>Sesi Pagi
+                Berjalan</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="relative hidden w-72 md:block">
+            <span
+              class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+              >search</span
+            ><input
+              aria-label="Pencarian NIS, Nama Siswa, atau Guru"
+              class="h-10 w-full rounded-xl border border-border-control bg-canvas-base pr-4 pl-9 text-sm text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+              placeholder="Cari NIS, Siswa, Guru..."
+              type="search"
+            />
+          </div>
+          <button
+            aria-label="Notifikasi Terkini"
+            class="relative flex h-10 w-10 items-center justify-center rounded-xl bg-canvas-base text-text-primary transition-colors hover:bg-pine-light"
+            type="button"
+          >
+            <span class="material-symbols-outlined text-[20px]">notifications</span
+            ><span
+              class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold ring-2 ring-surface-card"
+            ></span>
+          </button>
+          <div class="mx-1 hidden h-8 w-px bg-border-subtle sm:block"></div>
+          <div class="flex items-center gap-3 pl-1">
+            <div class="hidden flex-col text-right sm:flex">
+              <span class="text-sm leading-snug font-semibold text-text-primary"
+                >Drs. Agus Subagyo</span
+              ><span class="text-xs leading-tight text-text-muted">Tim Piket &amp; Admin</span>
+            </div>
+            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary shadow-sm">
+              <span class="material-symbols-outlined text-[18px] text-on-primary">person</span>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="relative flex-1 bg-background pt-20">
+        <div class="mx-auto w-full max-w-[1440px] px-6 py-8 sm:px-8">
+          <div class="flex w-full flex-col">
+            <!-- Page Context Sub-Header -->
+            <div class="mb-8">
+              <div
+                class="flex flex-col justify-between gap-6 border-b border-border-subtle pb-6 lg:flex-row lg:items-end"
+              >
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span
+                      class="rounded-full bg-pine-light px-3 py-1 font-eyebrow text-eyebrow font-semibold tracking-wider text-pine-deep uppercase"
+                      >Modul A • Akun &amp; Hak Akses</span
+                    >
+                    <span
+                      class="flex items-center gap-1.5 font-caption text-caption text-text-muted"
+                    >
+                      <span class="h-2 w-2 rounded-full bg-pine-deep"></span> Terkoneksi Dapodik
+                      2026/2027
+                    </span>
+                  </div>
+                  <h1 class="font-headline-lg text-headline-lg tracking-tight text-text-primary">
+                    Profil Pengguna &amp; Keamanan Akun
+                  </h1>
+                  <p class="max-w-2xl font-body-md text-body-md text-text-muted">
+                    Kelola data kepegawaian, kredensial login, otentikasi dua langkah (2FA), serta
+                    preferensi notifikasi presensi.
+                  </p>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-3">
+                  <button
+                    class="inline-flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md text-text-primary shadow-xs transition-all hover:bg-canvas-base"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined text-[18px] text-text-muted">sync</span>
+                    <span>Sinkronkan Dapodik</span>
+                  </button>
+                  <button
+                    class="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-6 font-label-md text-label-md text-on-primary shadow-sm transition-all hover:bg-pine-hover"
+                    id="save-all-top-btn"
+                    type="button"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                    <span>Simpan Seluruh Profil</span>
+                  </button>
+                </div>
+              </div>
+              <!-- Tab Sub-Navigation Bar -->
+              <div class="flex scrollbar-none items-center gap-2 overflow-x-auto pt-5 pb-1">
+                <button
+                  class="tab-button inline-flex shrink-0 items-center gap-2.5 rounded-xl bg-pine-deep px-4 py-2.5 font-label-md text-label-md whitespace-nowrap text-on-primary shadow-sm transition-all"
+                  data-target="tab-biodata"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">badge</span>
+                  <span>Informasi Biodata &amp; Kepegawaian</span>
+                </button>
+                <button
+                  class="tab-button inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-card px-4 py-2.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-all hover:bg-canvas-base hover:text-text-primary"
+                  data-target="tab-keamanan"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">lock</span>
+                  <span>Keamanan &amp; Sandi (2FA WhatsApp OTP)</span>
+                  <span
+                    class="rounded-full bg-status-present px-2 py-0.5 text-[11px] font-semibold text-pine-deep"
+                    >Aktif</span
+                  >
+                </button>
+                <button
+                  class="tab-button inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-card px-4 py-2.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-all hover:bg-canvas-base hover:text-text-primary"
+                  data-target="tab-notifikasi"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">notifications_active</span>
+                  <span>Preferensi Notifikasi &amp; Alert</span>
+                </button>
+                <button
+                  class="tab-button inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-card px-4 py-2.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-all hover:bg-canvas-base hover:text-text-primary"
+                  data-target="tab-sesi"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">devices</span>
+                  <span>Sesi Perangkat Aktif</span>
+                  <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+                </button>
+              </div>
+            </div>
+            <!-- Hero Profile Banner Card (High-Contrast Editorial Pine) -->
+            <section
+              class="relative mb-8 overflow-hidden rounded-2xl bg-pine-deep p-7 text-on-primary shadow-[0_8px_28px_rgba(23,63,54,0.16)] sm:p-8"
+            >
+              <!-- Ambient organic gradient layer -->
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute -top-16 -right-16 h-96 w-96 rounded-full bg-amber-gold/10 blur-3xl"
+              ></div>
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute right-1/3 -bottom-24 h-72 w-72 rounded-full bg-status-present/10 blur-2xl"
+              ></div>
+              <div
+                class="relative z-10 flex flex-col items-start justify-between gap-8 xl:flex-row xl:items-center"
+              >
+                <div class="flex min-w-0 flex-col items-start gap-6 sm:flex-row sm:items-center">
+                  <!-- Professional Guru Avatar with Change Overlay -->
+                  <div class="group relative shrink-0">
+                    <div
+                      class="h-24 w-24 overflow-hidden rounded-2xl bg-primary shadow-lg ring-4 ring-pine-hover sm:h-28 sm:w-28"
+                    >
+                      <img
+                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        data-alt="A realistic, elegant close-up professional headshot of an Indonesian female educator wearing an emerald pine green pastel hijab with subtle earth-tone blazer, friendly, intelligent, and approachable expression, natural daylight in a contemporary Indonesian school setting, professional corporate school ID photo"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjHVKU3GPZyoxV2ryAJqeHqr0wiDFEqo6x-UuZA5Q6k1b-3wvsCS34md2LBsGXL-ArS-WP-kU78nd3j_CdsUITQBEe4Udxjoy19X7LKxR73arxXkhfoedsJHs6LGkrJh6I-CVADMJqhI-2iwgiWZfLun0P1WyofD9Ss7iDvqMH53zITXUCmMpTGfc806EikNqzScbEqxIqsc25lYe6DqIz6SzRSmeAqJ0TaSS3-niAJQPtrCY43gZNBg"
+                      />
+                    </div>
+                    <button
+                      aria-label="Unggah atau Ganti Foto Profil"
+                      class="absolute -right-2 -bottom-2 flex h-9 w-9 items-center justify-center rounded-xl bg-amber-gold text-pine-deep shadow-md transition-all hover:bg-amber-hover"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                    </button>
+                  </div>
+                  <!-- Identity & Institutional Hierarchy -->
+                  <div class="min-w-0 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <h2
+                        class="text-2xl leading-snug font-bold tracking-tight text-on-primary sm:text-[26px]"
+                      >
+                        Sarah Rahma, S.Pd.
+                      </h2>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span
+                          class="inline-flex items-center gap-1.5 rounded-full bg-amber-gold px-3 py-1 font-caption text-caption font-semibold whitespace-nowrap text-pine-deep"
+                        >
+                          <span class="material-symbols-outlined text-[14px]">verified</span>
+                          <span>Wali Kelas VIII A</span>
+                        </span>
+                        <span
+                          class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-2.5 py-1 font-caption text-caption font-semibold whitespace-nowrap text-pine-deep"
+                        >
+                          <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                          <span>Status: ASN Aktif</span>
+                        </span>
+                      </div>
+                    </div>
+                    <p
+                      class="font-body-md text-sm leading-relaxed text-primary-fixed-dim sm:text-base"
+                    >
+                      Guru Bahasa Indonesia • Koordinator Penegakan Disiplin Jenjang VIII
+                    </p>
+                    <div
+                      class="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-0.5 font-caption text-caption text-primary-fixed-dim"
+                    >
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-semibold text-amber-gold">NIP:</span>
+                        <span class="font-medium tracking-wide text-on-primary"
+                          >19850918 201001 2 004</span
+                        >
+                      </div>
+                      <div class="hidden text-pine-hover sm:block">•</div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-semibold text-amber-gold">NUPTK:</span>
+                        <span class="font-medium tracking-wide text-on-primary"
+                          >8439 7636 6521 0032</span
+                        >
+                      </div>
+                      <div class="hidden text-pine-hover sm:block">•</div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px] text-amber-gold"
+                          >account_balance</span
+                        >
+                        <span class="text-on-primary"
+                          >SMP Negeri 1 Harapan Bangsa (Akreditasi A)</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Quick Operational Metric Bento in Hero -->
+                <div
+                  class="flex w-full shrink-0 items-center justify-between gap-4 rounded-xl border border-pine-hover/60 bg-tertiary-container/70 px-5 py-4 backdrop-blur-sm xl:w-auto xl:justify-start"
+                >
+                  <div class="px-2 sm:px-3">
+                    <p
+                      class="font-eyebrow text-[11px] tracking-wider text-primary-fixed-dim uppercase"
+                    >
+                      Beban Ajar
+                    </p>
+                    <p class="mt-1 text-2xl leading-none font-bold text-amber-gold">
+                      24 <span class="text-xs font-normal text-on-primary">JP / Mg</span>
+                    </p>
+                  </div>
+                  <div class="h-10 w-px bg-pine-hover"></div>
+                  <div class="px-2 sm:px-3">
+                    <p
+                      class="font-eyebrow text-[11px] tracking-wider text-primary-fixed-dim uppercase"
+                    >
+                      Siswa Binaan
+                    </p>
+                    <p class="mt-1 text-2xl leading-none font-bold text-on-primary">
+                      32 <span class="text-xs font-normal text-primary-fixed-dim">Siswa</span>
+                    </p>
+                  </div>
+                  <div class="h-10 w-px bg-pine-hover"></div>
+                  <div class="px-2 sm:px-3">
+                    <p
+                      class="font-eyebrow text-[11px] tracking-wider text-primary-fixed-dim uppercase"
+                    >
+                      Presensi Kelas
+                    </p>
+                    <p class="mt-1 text-2xl leading-none font-bold text-status-present">96.8%</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <!-- Main Split Architecture: 2-Column Bento Layout -->
+            <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+              <!-- LEFT COLUMN (7 Columns) -->
+              <div class="space-y-8 lg:col-span-7">
+                <!-- Card: Form Biodata Resmi Kepegawaian -->
+                <section
+                  class="rounded-2xl border border-border-subtle bg-surface-card p-6 shadow-[0_2px_12px_rgba(23,63,54,0.04)] sm:p-8"
+                >
+                  <div
+                    class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-5"
+                  >
+                    <div class="flex items-center gap-3.5">
+                      <div
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pine-light text-pine-deep"
+                      >
+                        <span class="material-symbols-outlined text-[22px]">person_outline</span>
+                      </div>
+                      <div>
+                        <h3 class="text-lg leading-snug font-bold text-text-primary">
+                          Data Kepegawaian Resmi
+                        </h3>
+                        <p class="mt-0.5 font-caption text-caption text-text-muted">
+                          Sinkronisasi otomatis dengan server Kemendikbudristek.
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-status-present px-3 py-1 text-caption font-semibold whitespace-nowrap text-pine-deep"
+                    >
+                      <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                      <span>Data Valid</span>
+                    </span>
+                  </div>
+                  <form class="space-y-5" onsubmit="event.preventDefault()">
+                    <!-- Field: Nama Lengkap -->
+                    <div>
+                      <label
+                        class="mb-2 block font-label-md text-label-md font-semibold text-text-primary"
+                        for="full-name"
+                        >Nama Lengkap &amp; Gelar Akademik</label
+                      >
+                      <div class="relative">
+                        <input
+                          class="h-11 w-full rounded-xl border border-border-control bg-canvas-base px-4 pr-10 font-body-md text-sm text-text-primary transition-all focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/15 focus:outline-none"
+                          id="full-name"
+                          name="full_name"
+                          type="text"
+                          value="Sarah Rahma, S.Pd."
+                        />
+                        <span
+                          class="material-symbols-outlined pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[18px] text-text-muted"
+                          >edit</span
+                        >
+                      </div>
+                      <p class="mt-1.5 font-caption text-caption text-text-muted">
+                        Cantumkan gelar depan atau belakang sesuai SK penetapan terakhir.
+                      </p>
+                    </div>
+                    <!-- Field: NIP (Readonly / Locked) -->
+                    <div>
+                      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <label
+                          class="font-label-md text-label-md font-semibold text-text-primary"
+                          for="nip-field"
+                          >Nomor Induk Pegawai (NIP)</label
+                        >
+                        <span
+                          class="inline-flex items-center gap-1 rounded-md bg-amber-surface px-2.5 py-0.5 font-caption text-caption whitespace-nowrap text-amber-dark"
+                        >
+                          <span class="material-symbols-outlined text-[13px]">lock</span>
+                          <span>Terkunci Dapodik</span>
+                        </span>
+                      </div>
+                      <div class="relative">
+                        <input
+                          class="h-11 w-full cursor-not-allowed rounded-xl border border-border-subtle bg-surface-container px-4 pl-10 font-body-md text-sm text-text-muted select-none"
+                          id="nip-field"
+                          readonly=""
+                          type="text"
+                          value="19850918 201001 2 004"
+                        />
+                        <span
+                          class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                          >verified_user</span
+                        >
+                      </div>
+                      <p class="mt-1.5 font-caption text-caption text-text-muted">
+                        Perubahan NIP memerlukan verifikasi operator SIMPATIKA / Admin Cabang Dinas.
+                      </p>
+                    </div>
+                    <!-- Field: Email Sekolah Resmi -->
+                    <div>
+                      <label
+                        class="mb-2 block font-label-md text-label-md font-semibold text-text-primary"
+                        for="official-email"
+                        >Email Sekolah Resmi (SSO Google Workspace)</label
+                      >
+                      <div class="relative">
+                        <input
+                          class="h-11 w-full rounded-xl border border-border-control bg-canvas-base px-4 pl-10 font-body-md text-sm text-text-primary transition-all focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/15 focus:outline-none"
+                          id="official-email"
+                          type="email"
+                          value="sarah.rahma@smpn1harapanbangsa.sch.id"
+                        />
+                        <span
+                          class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                          >mail</span
+                        >
+                      </div>
+                      <p class="mt-1.5 font-caption text-caption text-text-muted">
+                        Digunakan untuk penerimaan rekapitulasi nilai dan presensi mingguan.
+                      </p>
+                    </div>
+                    <!-- Field: WhatsApp Terhubung (Verified Badge) -->
+                    <div>
+                      <label
+                        class="mb-2 block font-label-md text-label-md font-semibold text-text-primary"
+                        for="whatsapp-phone"
+                        >Nomor WhatsApp Terhubung (OTP &amp; Peringatan Darurat)</label
+                      >
+                      <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                        <div class="relative flex-1">
+                          <input
+                            class="h-11 w-full rounded-xl border border-border-control bg-canvas-base px-4 pl-10 font-body-md text-sm text-text-primary transition-all focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/15 focus:outline-none"
+                            id="whatsapp-phone"
+                            type="tel"
+                            value="+62 812-3456-7890"
+                          />
+                          <span
+                            class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-pine-deep"
+                            >phone_iphone</span
+                          >
+                        </div>
+                        <span
+                          class="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-status-present/70 px-4 font-label-md text-xs font-semibold whitespace-nowrap text-pine-deep"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                          <span>Terverifikasi</span>
+                        </span>
+                      </div>
+                      <p class="mt-1.5 font-caption text-caption text-text-muted">
+                        Digunakan sebagai kanal pengiriman kode 2FA saat masuk ke perangkat baru.
+                      </p>
+                    </div>
+                    <!-- Field: Penugasan Mengajar & Binaan -->
+                    <div
+                      class="space-y-3 rounded-xl border border-border-subtle bg-canvas-base p-4"
+                    >
+                      <div class="flex items-center justify-between">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Penugasan Aktif Semester Ganjil</span
+                        >
+                        <span class="font-caption text-caption font-medium text-text-muted"
+                          >TA 2026/2027</span
+                        >
+                      </div>
+                      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div
+                          class="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface-card p-3.5"
+                        >
+                          <span
+                            class="material-symbols-outlined shrink-0 text-[20px] text-amber-dark"
+                            >supervisor_account</span
+                          >
+                          <div>
+                            <p class="text-xs text-text-muted">Wali Kelas</p>
+                            <p class="text-sm font-semibold text-text-primary">
+                              Kelas VIII A (32 Siswa)
+                            </p>
+                          </div>
+                        </div>
+                        <div
+                          class="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface-card p-3.5"
+                        >
+                          <span
+                            class="material-symbols-outlined shrink-0 text-[20px] text-pine-deep"
+                            >menu_book</span
+                          >
+                          <div>
+                            <p class="text-xs text-text-muted">Mata Pelajaran</p>
+                            <p class="text-sm font-semibold text-text-primary">
+                              B. Indonesia (24 JP/Mg)
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                      <button
+                        class="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-6 font-label-md text-label-md text-on-primary shadow-sm transition-all hover:bg-pine-hover"
+                        type="submit"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">save</span>
+                        <span>Simpan Perubahan Biodata</span>
+                      </button>
+                    </div>
+                  </form>
+                </section>
+                <!-- Card: Keamanan & Sandi (2FA WhatsApp OTP) -->
+                <section
+                  class="rounded-2xl border border-border-subtle bg-surface-card p-6 shadow-[0_2px_12px_rgba(23,63,54,0.04)] sm:p-8"
+                >
+                  <div
+                    class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-5"
+                  >
+                    <div class="flex items-center gap-3.5">
+                      <div
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-surface text-amber-dark"
+                      >
+                        <span class="material-symbols-outlined text-[22px]">security</span>
+                      </div>
+                      <div>
+                        <h3 class="text-lg leading-snug font-bold text-text-primary">
+                          Kredensial &amp; Keamanan Akun
+                        </h3>
+                        <p class="mt-0.5 font-caption text-caption text-text-muted">
+                          Perbarui kata sandi dan amankan akun dengan protokol dua langkah.
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      class="shrink-0 rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-semibold whitespace-nowrap text-pine-deep"
+                      >Tingkat Keamanan: Tinggi</span
+                    >
+                  </div>
+                  <form class="space-y-6" onsubmit="event.preventDefault()">
+                    <!-- Kata Sandi Lama -->
+                    <div>
+                      <label
+                        class="mb-2 block font-label-md text-label-md font-semibold text-text-primary"
+                        for="old-pass"
+                        >Kata Sandi Saat Ini</label
+                      >
+                      <div class="relative">
+                        <input
+                          class="h-11 w-full rounded-xl border border-border-control bg-canvas-base px-4 pr-11 font-body-md text-sm text-text-primary transition-all focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/15 focus:outline-none"
+                          id="old-pass"
+                          placeholder="Masukkan kata sandi lama"
+                          type="password"
+                        />
+                        <button
+                          aria-label="Tampilkan Sandi"
+                          class="absolute top-1/2 right-3 -translate-y-1/2 text-text-muted hover:text-text-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[18px]">visibility</span>
+                        </button>
+                      </div>
+                    </div>
+                    <!-- Kata Sandi Baru & Konfirmasi -->
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label
+                          class="mb-2 block font-label-md text-label-md font-semibold text-text-primary"
+                          for="new-pass"
+                          >Kata Sandi Baru</label
+                        >
+                        <input
+                          class="h-11 w-full rounded-xl border border-border-control bg-canvas-base px-4 font-body-md text-sm text-text-primary transition-all focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/15 focus:outline-none"
+                          id="new-pass"
+                          placeholder="Min. 8 karakter kombinasi"
+                          type="password"
+                          value="GuruHebat#2026!"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          class="mb-2 block font-label-md text-label-md font-semibold text-text-primary"
+                          for="confirm-pass"
+                          >Konfirmasi Kata Sandi Baru</label
+                        >
+                        <input
+                          class="h-11 w-full rounded-xl border border-border-control bg-canvas-base px-4 font-body-md text-sm text-text-primary transition-all focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/15 focus:outline-none"
+                          id="confirm-pass"
+                          placeholder="Ulangi kata sandi baru"
+                          type="password"
+                          value="GuruHebat#2026!"
+                        />
+                      </div>
+                    </div>
+                    <!-- Indikator Kekuatan Password (Visual Gauge) -->
+                    <div
+                      class="space-y-2 rounded-xl border border-border-subtle bg-canvas-base p-4"
+                    >
+                      <div class="flex items-center justify-between text-xs font-semibold">
+                        <span class="text-text-muted"
+                          >Kekuatan Kata Sandi:
+                          <span class="text-pine-deep">Sangat Kuat</span></span
+                        >
+                        <span class="font-mono text-pine-deep">92/100</span>
+                      </div>
+                      <div
+                        class="flex h-2 w-full gap-1 overflow-hidden rounded-full bg-surface-container"
+                      >
+                        <div class="h-full w-1/4 rounded-full bg-status-present"></div>
+                        <div class="h-full w-1/4 rounded-full bg-status-present"></div>
+                        <div class="h-full w-1/4 rounded-full bg-status-present"></div>
+                        <div class="h-full w-1/4 rounded-full bg-pine-deep"></div>
+                      </div>
+                      <p class="pt-1 font-caption text-caption text-text-muted">
+                        ✓ Mengandung huruf besar • ✓ Angka terdaftar • ✓ Simbol khusus • ✓ Tidak
+                        identik dengan nama NIP
+                      </p>
+                    </div>
+                    <!-- Toggle Otentikasi 2FA via WhatsApp OTP -->
+                    <div
+                      class="flex items-start justify-between gap-4 rounded-2xl border border-amber-gold/30 bg-amber-surface p-5"
+                    >
+                      <div class="flex items-start gap-3.5">
+                        <div
+                          class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-gold text-pine-deep"
+                        >
+                          <span class="material-symbols-outlined text-[20px]">sms</span>
+                        </div>
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <h4 class="font-label-md text-label-md font-bold text-text-primary">
+                              Otentikasi Dua Langkah (2FA) via WhatsApp
+                            </h4>
+                            <span
+                              class="rounded-full bg-status-present px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-pine-deep"
+                              >Aktif</span
+                            >
+                          </div>
+                          <p class="mt-1 font-caption text-caption leading-relaxed text-text-muted">
+                            Setiap login dari perangkat browser baru akan membutuhkan kode
+                            verifikasi 6-digit yang dikirimkan secara otomatis ke nomor WhatsApp
+                            resmi Anda (<span class="font-medium text-text-primary"
+                              >+62 812-3456-7890</span
+                            >).
+                          </p>
+                        </div>
+                      </div>
+                      <!-- Modern Accessible Switch -->
+                      <label class="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
+                        <input checked="" class="peer sr-only" id="toggle-2fa" type="checkbox" />
+                        <div
+                          class="peer h-6 w-12 rounded-full bg-surface-container peer-checked:bg-pine-deep peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"
+                        ></div>
+                      </label>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                      <button
+                        class="flex items-center gap-1 text-caption text-text-muted transition-colors hover:text-error"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[16px]">help_outline</span>
+                        <span>Lupa kata sandi lama?</span>
+                      </button>
+                      <button
+                        class="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-6 font-label-md text-label-md text-on-primary shadow-sm transition-all hover:bg-pine-hover"
+                        type="submit"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">shield</span>
+                        <span>Simpan Pembaruan Kredensial</span>
+                      </button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+              <!-- RIGHT COLUMN (5 Columns) -->
+              <div class="space-y-8 lg:col-span-5">
+                <!-- Card: Preferensi Notifikasi Presensi & Kedisiplinan -->
+                <section
+                  class="rounded-2xl border border-border-subtle bg-surface-card p-6 shadow-[0_2px_12px_rgba(23,63,54,0.04)] sm:p-8"
+                >
+                  <div
+                    class="mb-6 flex items-center justify-between gap-4 border-b border-border-subtle pb-5"
+                  >
+                    <div class="flex items-center gap-3.5">
+                      <div
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pine-light text-pine-deep"
+                      >
+                        <span class="material-symbols-outlined text-[22px]">notifications</span>
+                      </div>
+                      <div>
+                        <h3 class="text-lg leading-snug font-bold text-text-primary">
+                          Alert &amp; Notifikasi
+                        </h3>
+                        <p class="mt-0.5 font-caption text-caption text-text-muted">
+                          Konfigurasi batas kedisiplinan dan absensi harian.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      class="shrink-0 text-caption font-semibold text-pine-deep hover:underline"
+                      type="button"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                  <div class="space-y-3.5">
+                    <!-- Toggle 1: Siswa Alpa Jam 07:30 -->
+                    <div
+                      class="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-canvas-base p-4"
+                    >
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span class="material-symbols-outlined shrink-0 text-[16px] text-error"
+                            >alarm_off</span
+                          >
+                          <span class="font-label-md text-label-md font-semibold text-text-primary"
+                            >Notifikasi Instan Siswa Alpa</span
+                          >
+                        </div>
+                        <p class="font-caption text-caption leading-relaxed text-text-muted">
+                          Kirim alert saat jam 07:30 WIB berakhir jika ada siswa kelas VIII A yang
+                          belum tap kartu RFID atau presensi gerbang.
+                        </p>
+                      </div>
+                      <label class="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
+                        <input checked="" class="peer sr-only" type="checkbox" />
+                        <div
+                          class="peer h-6 w-11 rounded-full bg-surface-container peer-checked:bg-pine-deep peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"
+                        ></div>
+                      </label>
+                    </div>
+                    <!-- Toggle 2: Ambang Poin Tata Tertib SP1 -->
+                    <div
+                      class="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-canvas-base p-4"
+                    >
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span
+                            class="material-symbols-outlined shrink-0 text-[16px] text-amber-dark"
+                            >warning</span
+                          >
+                          <span class="font-label-md text-label-md font-semibold text-text-primary"
+                            >Ambang Poin Tata Tertib (≥30)</span
+                          >
+                        </div>
+                        <p class="font-caption text-caption leading-relaxed text-text-muted">
+                          Dapatkan alert prioritas tinggi jika akumulasi pelanggaran siswa perwalian
+                          menyentuh ≥30 Poin (Ambang Surat Peringatan 1 / Panggilan Orang Tua).
+                        </p>
+                      </div>
+                      <label class="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
+                        <input checked="" class="peer sr-only" type="checkbox" />
+                        <div
+                          class="peer h-6 w-11 rounded-full bg-surface-container peer-checked:bg-pine-deep peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"
+                        ></div>
+                      </label>
+                    </div>
+                    <!-- Toggle 3: Surat Izin & Dokter Baru -->
+                    <div
+                      class="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-canvas-base p-4"
+                    >
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span
+                            class="material-symbols-outlined shrink-0 text-[16px] text-pine-deep"
+                            >medical_services</span
+                          >
+                          <span class="font-label-md text-label-md font-semibold text-text-primary"
+                            >Pengajuan Surat Dokter &amp; Izin Baru</span
+                          >
+                        </div>
+                        <p class="font-caption text-caption leading-relaxed text-text-muted">
+                          Pemberitahuan real-time melalui dashboard saat orang tua/wali murid
+                          mengunggah berkas surat izin tidak masuk.
+                        </p>
+                      </div>
+                      <label class="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
+                        <input checked="" class="peer sr-only" type="checkbox" />
+                        <div
+                          class="peer h-6 w-11 rounded-full bg-surface-container peer-checked:bg-pine-deep peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"
+                        ></div>
+                      </label>
+                    </div>
+                    <!-- Toggle 4: Ringkasan Mingguan via WhatsApp -->
+                    <div
+                      class="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-canvas-base p-4"
+                    >
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span
+                            class="material-symbols-outlined shrink-0 text-[16px] text-text-muted"
+                            >summarize</span
+                          >
+                          <span class="font-label-md text-label-md font-semibold text-text-primary"
+                            >Ringkasan Mingguan via WhatsApp</span
+                          >
+                        </div>
+                        <p class="font-caption text-caption leading-relaxed text-text-muted">
+                          Kirim ringkasan PDF matriks kehadiran dan grafik ketertiban kelas setiap
+                          hari Jumat pukul 15:00 WIB.
+                        </p>
+                      </div>
+                      <label class="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
+                        <input class="peer sr-only" type="checkbox" />
+                        <div
+                          class="peer h-6 w-11 rounded-full bg-surface-container peer-checked:bg-pine-deep peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"
+                        ></div>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="mt-5 border-t border-border-subtle pt-4">
+                    <div
+                      class="flex items-center justify-between gap-2 font-caption text-caption text-text-muted"
+                    >
+                      <span class="flex items-center gap-1.5">
+                        <span class="h-2 w-2 shrink-0 rounded-full bg-pine-deep"></span>
+                        Kanal Aktif: Push Notif • WhatsApp Bot
+                      </span>
+                      <button
+                        class="shrink-0 font-semibold text-pine-deep hover:underline"
+                        type="button"
+                      >
+                        Uji Kirim Pesan
+                      </button>
+                    </div>
+                  </div>
+                </section>
+                <!-- Card: Riwayat Sesi Perangkat Aktif -->
+                <section
+                  class="rounded-2xl border border-border-subtle bg-surface-card p-6 shadow-[0_2px_12px_rgba(23,63,54,0.04)] sm:p-8"
+                >
+                  <div
+                    class="mb-6 flex items-center justify-between gap-4 border-b border-border-subtle pb-5"
+                  >
+                    <div class="flex items-center gap-3.5">
+                      <div
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pine-light text-pine-deep"
+                      >
+                        <span class="material-symbols-outlined text-[22px]">devices_other</span>
+                      </div>
+                      <div>
+                        <h3 class="text-lg leading-snug font-bold text-text-primary">
+                          Sesi Perangkat
+                        </h3>
+                        <p class="mt-0.5 font-caption text-caption text-text-muted">
+                          Kelola sesi browser dan token otentikasi aktif.
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      class="h-2.5 w-2.5 shrink-0 rounded-full bg-pine-deep"
+                      title="Terhubung Aman"
+                    ></span>
+                  </div>
+                  <!-- Session List -->
+                  <div class="space-y-3.5">
+                    <!-- Session 1: Current Active Device -->
+                    <div
+                      class="relative flex items-start justify-between gap-3 overflow-hidden rounded-xl border border-border-subtle bg-canvas-base p-4"
+                    >
+                      <div class="absolute top-0 bottom-0 left-0 w-1 bg-pine-deep"></div>
+                      <div class="flex min-w-0 items-start gap-3 pl-1.5">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-surface-card text-pine-deep"
+                        >
+                          <span class="material-symbols-outlined text-[20px]">laptop_mac</span>
+                        </div>
+                        <div class="min-w-0 space-y-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-label-md text-label-md font-bold text-text-primary"
+                              >MacBook Pro 14"</span
+                            >
+                            <span
+                              class="rounded-full bg-status-present px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-pine-deep"
+                              >Sesi Saat Ini</span
+                            >
+                          </div>
+                          <p class="font-caption text-caption text-text-muted">
+                            Google Chrome 124.0 • macOS Sonoma
+                          </p>
+                          <div class="flex items-start gap-1.5 pt-0.5 text-[11px] text-text-muted">
+                            <span
+                              class="material-symbols-outlined mt-0.5 shrink-0 text-[13px] text-pine-deep"
+                              >location_on</span
+                            >
+                            <span>Sleman, D.I. Yogyakarta, Indonesia (IP: 182.253.14.88)</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Session 2: Tablet Guru -->
+                    <div
+                      class="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-canvas-base p-4"
+                    >
+                      <div class="flex min-w-0 items-start gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-surface-card text-text-muted"
+                        >
+                          <span class="material-symbols-outlined text-[20px]">tablet_android</span>
+                        </div>
+                        <div class="min-w-0 space-y-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-label-md text-label-md font-bold text-text-primary"
+                              >Samsung Galaxy Tab S9</span
+                            >
+                            <span
+                              class="rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-text-muted"
+                              >Tablet Guru</span
+                            >
+                          </div>
+                          <p class="font-caption text-caption text-text-muted">
+                            Attendly PWA Client • Android 14
+                          </p>
+                          <div class="flex items-start gap-1.5 pt-0.5 text-[11px] text-text-muted">
+                            <span
+                              class="material-symbols-outlined mt-0.5 shrink-0 text-[13px] text-text-muted"
+                              >schedule</span
+                            >
+                            <span>Terakhir aktif: Kemarin, 14:20 WIB (WiFi Sekolah)</span>
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        aria-label="Putuskan Sesi Tablet"
+                        class="shrink-0 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-error-container/40 hover:text-error"
+                        title="Keluarkan Sesi"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">logout</span>
+                      </button>
+                    </div>
+                  </div>
+                  <!-- Terminate All Button -->
+                  <div class="mt-6 pt-2">
+                    <button
+                      class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border-subtle bg-canvas-base px-4 font-label-md text-label-md text-error transition-all hover:border-error/20 hover:bg-error-container"
+                      id="logout-others-btn"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[18px]">power_settings_new</span>
+                      <span>Keluar dari Semua Perangkat Lain</span>
+                    </button>
+                    <p class="mt-2.5 text-center font-caption text-caption text-text-muted">
+                      Akan membatalkan token login pada ponsel, tablet, dan komputer lain.
+                    </p>
+                  </div>
+                </section>
+                <!-- Institutional Support & Audit Badge -->
+                <div
+                  class="space-y-3 rounded-2xl border border-border-subtle bg-canvas-base p-6 text-text-muted"
+                >
+                  <div class="flex items-center gap-2 text-sm font-semibold text-text-primary">
+                    <span class="material-symbols-outlined text-[18px] text-pine-deep"
+                      >help_center</span
+                    >
+                    <span>Butuh Perubahan Data Induk?</span>
+                  </div>
+                  <p class="font-caption text-caption leading-relaxed">
+                    Sesuai Permendikbudristek No. 48, pembaruan ijazah, status inpassing, atau
+                    sertifikasi guru wajib diajukan melalui Tata Usaha Sekolah kepada Staf Operator
+                    SIM-PKB.
+                  </p>
+                  <div class="flex items-center justify-between pt-1 text-xs">
+                    <span class="font-medium text-text-primary">Bantuan TU: Ext. 104</span>
+                    <a
+                      class="inline-flex items-center gap-0.5 font-semibold text-pine-deep hover:underline"
+                      href="#"
+                    >
+                      <span>Panduan Akun</span>
+                      <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Toast Notification Container for Micro-Interactions -->
+            <div
+              class="pointer-events-none fixed right-8 bottom-8 z-50 translate-y-24 transform opacity-0 transition-all duration-300"
+              id="toast-notif"
+            >
+              <div
+                class="flex items-center gap-3 rounded-2xl bg-pine-deep px-5 py-3.5 text-on-primary shadow-xl"
+              >
+                <span class="material-symbols-outlined text-[20px] text-amber-gold"
+                  >check_circle</span
+                >
+                <span class="text-sm font-medium" id="toast-text"
+                  >Pengaturan profil berhasil diperbarui!</span
+                >
+              </div>
+            </div>
+          </div>
+          <script>
+            // Tab Switch Visual Interactivity
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach((btn) => {
+              btn.addEventListener('click', () => {
+                tabButtons.forEach((b) => {
+                  b.classList.remove('bg-pine-deep', 'text-on-primary', 'shadow-sm');
+                  b.classList.add(
+                    'bg-surface-card',
+                    'text-text-muted',
+                    'border',
+                    'border-border-subtle',
+                  );
+                });
+                btn.classList.add('bg-pine-deep', 'text-on-primary', 'shadow-sm');
+                btn.classList.remove(
+                  'bg-surface-card',
+                  'text-text-muted',
+                  'border',
+                  'border-border-subtle',
+                );
+                showToast('Navigasi tab: ' + btn.textContent.trim());
+              });
+            });
+
+            // Toast Functionality
+            function showToast(message) {
+              const toast = document.getElementById('toast-notif');
+              const toastText = document.getElementById('toast-text');
+              if (!toast || !toastText) return;
+              toastText.textContent = message;
+              toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+              toast.classList.add('translate-y-0', 'opacity-100');
+              setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+              }, 2800);
+            }
+
+            // Top Save Action
+            document.getElementById('save-all-top-btn')?.addEventListener('click', () => {
+              showToast('Seluruh perubahan profil & preferensi berhasil disimpan');
+            });
+
+            // Logout Devices Action
+            document.getElementById('logout-others-btn')?.addEventListener('click', () => {
+              if (
+                confirm(
+                  'Apakah Anda yakin ingin memutuskan semua sesi aktif pada perangkat selain MacBook ini?',
+                )
+              ) {
+                showToast('Sesi perangkat lain berhasil diputuskan');
+              }
+            });
+
+            // 2FA Toggle Alert
+            document.getElementById('toggle-2fa')?.addEventListener('change', (e) => {
+              if (e.target.checked) {
+                showToast('2FA WhatsApp OTP berhasil diaktifkan');
+              } else {
+                showToast('Peringatan: 2FA dinonaktifkan');
+              }
+            });
+          </script>
+        </div>
+      </main>
+    </div>
+    <script>
+      document.getElementById('sidebar-toggle-btn')?.addEventListener('click', function () {
+        document.body.classList.toggle('sidebar-collapsed');
+        const icon = this.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.textContent = document.body.classList.contains('sidebar-collapsed')
+            ? 'menu'
+            : 'menu_open';
+        }
+      });
+    </script>
+  </body>
+</html>

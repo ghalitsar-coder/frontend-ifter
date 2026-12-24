@@ -12,7 +12,7 @@ describe(MasterTransfer, () => {
 
   it('imports an Excel subject and skips it when uploaded again after refreshing the inventory', async () => {
     const data: MasterData = {
-      school: { id: 1, nama: 'SD', jenjang: 'SD' },
+      school: { id: 1, nama: 'SD', jenjang: 'SD', time_zone: 'Asia/Jakarta' },
       academic_years: [],
       staff: [],
       students: [],
@@ -47,7 +47,13 @@ describe(MasterTransfer, () => {
           ) {
             throw new Error('Invalid subject');
           }
-          const subject = { id: 5, kode: body.kode, nama: body.nama };
+          const subject = {
+            id: 5,
+            kode: body.kode,
+            nama: body.nama,
+            is_active: true,
+            is_shared: false,
+          };
           data.subjects.push(subject);
           return Response.json({ data: subject });
         }

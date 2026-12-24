@@ -235,6 +235,11 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             label: 'Matriks Kedisiplinan Kelas',
             href: '/dashboard/kedisiplinan/matriks?role=kepsek',
           },
+          {
+            icon: 'rule',
+            label: 'Jenis Pelanggaran',
+            href: '/dashboard/kedisiplinan/jenis-pelanggaran?role=kepsek',
+          },
         ],
       },
     ],
@@ -277,6 +282,11 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             label: 'Dashboard Kedisiplinan',
             href: '/dashboard/kedisiplinan',
             dot: 'amber',
+          },
+          {
+            icon: 'rule',
+            label: 'Jenis Pelanggaran',
+            href: '/dashboard/kedisiplinan/jenis-pelanggaran',
           },
           {
             icon: 'checklist_rtl',

@@ -23,9 +23,17 @@ const resources = [
     path: /^v1\/master-data\/(academic-years|classes|students|staff|subjects|holidays)$/u,
     methods: ['POST'],
   },
+  { path: /^v1\/master-data\/school$/u, methods: ['PUT'] },
+  {
+    path: /^v1\/master-data\/(academic-years|classes|students|staff|subjects|holidays)\/[1-9]\d*$/u,
+    methods: ['PUT', 'DELETE'],
+  },
   { path: /^v1\/master-data\/academic-years\/[1-9]\d*\/active$/u, methods: ['PUT'] },
   { path: /^v1\/master-data\/classes\/[1-9]\d*\/homeroom$/u, methods: ['PUT'] },
-  { path: /^v1\/master-data\/classes\/[1-9]\d*\/subjects\/[1-9]\d*$/u, methods: ['PUT'] },
+  {
+    path: /^v1\/master-data\/classes\/[1-9]\d*\/subjects\/[1-9]\d*$/u,
+    methods: ['PUT', 'DELETE'],
+  },
   { path: /^v1\/master-data\/students\/[1-9]\d*\/enrollment$/u, methods: ['PUT'] },
   { path: /^v1\/master-data\/staff\/[1-9]\d*\/password-reset$/u, methods: ['POST'] },
   { path: /^v1\/master-data\/staff\/[1-9]\d*\/access$/u, methods: ['PUT'] },

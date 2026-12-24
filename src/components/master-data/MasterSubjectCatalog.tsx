@@ -12,7 +12,12 @@ import {
   MasterTableLoading,
 } from '@/components/master-data/MasterStitchPrimitives';
 import { Link } from '@/libs/I18nNavigation';
-import { createSubject, loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
+import {
+  createSubject,
+  loadMasterData,
+  MASTER_DATA_QUERY_KEY,
+  updateSubject,
+} from '@/services/masterDataApi';
 import type { MasterData, MasterSubject } from '@/services/masterDataApi';
 import { PresensiApiError } from '@/services/presensiApi';
 import { buildCsv, downloadCsv } from '@/utils/csv';
@@ -52,7 +57,7 @@ function subjectCsv(data: MasterData) {
     return [
       subject.kode,
       subject.nama,
-      'Aktif',
+      subject.is_active ? 'Aktif' : 'Nonaktif',
       `${coverage.classCount} Kelas`,
       `${coverage.teacherCount} Guru`,
     ];
@@ -94,7 +99,7 @@ function SubjectRow(props: {
         {props.subject.nama}
       </td>
       <td className="px-6 py-4">
-        <StatusPill status="Aktif" />
+        <StatusPill status={props.subject.is_active ? 'Aktif' : 'Nonaktif'} />
       </td>
       <td
         className={`px-6 py-4 font-label-md text-label-md tabular-nums ${
@@ -124,21 +129,25 @@ function SubjectRow(props: {
   );
 }
 
-function AddSubjectModal(props: {
+function SubjectFormModal(props: {
   open: boolean;
+  subject?: MasterSubject | null;
   saving: boolean;
   error: string | null;
   onClose: () => void;
-  onSubmit: (input: { kode: string; nama: string }) => void;
+  onSubmit: (input: { kode: string; nama: string; is_active: boolean }) => void;
 }) {
-  const [kode, setKode] = useState('');
-  const [nama, setNama] = useState('');
+  const [kode, setKode] = useState(props.subject?.kode ?? '');
+  const [nama, setNama] = useState(props.subject?.nama ?? '');
+  const [isActive, setIsActive] = useState(props.subject?.is_active ?? true);
   if (!props.open) {
     return null;
   }
+  const editing = props.subject !== null && props.subject !== undefined;
+  const submitLabel = editing ? 'Simpan Perubahan' : 'Simpan';
   return (
     <dialog
-      aria-label="Tambah Mata Pelajaran"
+      aria-label={editing ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran'}
       className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
       open
     >
@@ -152,7 +161,7 @@ function AddSubjectModal(props: {
         className="relative z-10 w-full max-w-md overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
         onSubmit={(event) => {
           event.preventDefault();
-          props.onSubmit({ kode: kode.trim(), nama: nama.trim() });
+          props.onSubmit({ kode: kode.trim(), nama: nama.trim(), is_active: isActive });
         }}
       >
         <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
@@ -161,7 +170,7 @@ function AddSubjectModal(props: {
               KATALOG MATA PELAJARAN
             </p>
             <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
-              Tambah Mata Pelajaran
+              {editing ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran'}
             </h2>
           </div>
           <button
@@ -204,6 +213,27 @@ function AddSubjectModal(props: {
               value={nama}
             />
           </label>
+          {editing ? (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-canvas-base px-4 py-3">
+              <span>
+                <span className="block font-label-md text-label-md font-semibold text-text-primary">
+                  Status Mata Pelajaran
+                </span>
+                <span className="font-caption text-caption text-text-muted">
+                  Nonaktifkan agar tidak dipilih pada penugasan baru.
+                </span>
+              </span>
+              <input
+                aria-label="Status mata pelajaran aktif"
+                checked={isActive}
+                className="h-4 w-4 cursor-pointer rounded border-border-control accent-pine-deep"
+                onChange={(event) => {
+                  setIsActive(event.currentTarget.checked);
+                }}
+                type="checkbox"
+              />
+            </div>
+          ) : null}
           {props.error ? (
             <p className="font-caption text-caption text-error" role="alert">
               {props.error}
@@ -223,12 +253,36 @@ function AddSubjectModal(props: {
             disabled={props.saving}
             type="submit"
           >
-            {props.saving ? 'Menyimpan…' : 'Simpan'}
+            {props.saving ? 'Menyimpan…' : submitLabel}
           </button>
         </div>
       </form>
     </dialog>
   );
+}
+
+function matchesStatus(subject: MasterSubject, filter: StatusFilter) {
+  if (filter === 'Aktif') {
+    return subject.is_active;
+  }
+  if (filter === 'Nonaktif') {
+    return !subject.is_active;
+  }
+  return true;
+}
+
+function isSessionError(error: unknown) {
+  return error instanceof PresensiApiError && (error.status === 401 || error.status === 403);
+}
+
+function subjectErrorMessage(error: unknown) {
+  if (error instanceof PresensiApiError && error.status === 409) {
+    return 'Kode mata pelajaran sudah digunakan.';
+  }
+  if (error instanceof PresensiApiError && error.status === 401) {
+    return 'Sesi atau hak akses tidak berlaku. Masuk kembali sebagai admin.';
+  }
+  return 'Periksa isian kode dan nama mata pelajaran.';
 }
 
 function filterSubjects(options: {
@@ -240,7 +294,7 @@ function filterSubjects(options: {
 }) {
   const normalized = options.query.trim().toLowerCase();
   return options.subjects
-    .filter(() => (options.filter === 'all' ? true : options.filter === 'Aktif'))
+    .filter((subject) => matchesStatus(subject, options.filter))
     .filter(
       (subject) =>
         normalized.length === 0 ||
@@ -262,7 +316,11 @@ function filterSubjects(options: {
 function SubjectDetailDrawer(props: {
   data: MasterData | undefined;
   detail: MasterSubject;
+  updating: boolean;
+  actionError: string | null;
   onClose: () => void;
+  onEdit: () => void;
+  onToggleActive: () => void;
 }) {
   const assignments = (props.data?.assignments ?? []).filter(
     (item) => item.subject_id === props.detail.id,
@@ -288,7 +346,13 @@ function SubjectDetailDrawer(props: {
             <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
               {props.detail.nama}
             </h2>
-            <p className="mt-1 font-caption text-caption text-text-muted">{props.detail.kode}</p>
+            <p className="mt-1 flex items-center gap-2 font-caption text-caption text-text-muted">
+              <span>{props.detail.kode}</span>
+              <StatusPill status={props.detail.is_active ? 'Aktif' : 'Nonaktif'} />
+              {props.detail.is_shared ? (
+                <span className="rounded bg-surface-container px-1.5 py-0.5">Mapel bersama</span>
+              ) : null}
+            </p>
           </div>
           <button
             aria-label="Tutup panel"
@@ -326,22 +390,58 @@ function SubjectDetailDrawer(props: {
               </p>
             ) : null}
           </div>
+          {props.actionError ? (
+            <p className="mt-3 font-caption text-caption text-error" role="alert">
+              {props.actionError}
+            </p>
+          ) : null}
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-border-subtle px-6 py-4">
-          <Link
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
-            href="/dashboard/master-data/guru-pegawai"
-          >
-            Kelola Penugasan Guru
-            <MasterIcon className="text-[16px]" name="arrow_forward" />
-          </Link>
-          <button
-            className="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover"
-            onClick={props.onClose}
-            type="button"
-          >
-            Tutup
-          </button>
+        <div className="flex flex-col gap-3 border-t border-border-subtle px-6 py-4">
+          {props.detail.is_shared ? (
+            <p className="font-caption text-caption text-text-muted">
+              Mata pelajaran bersama hanya dapat diubah oleh pengelola sistem.
+            </p>
+          ) : (
+            <div className="flex items-center gap-3">
+              <button
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base disabled:opacity-50"
+                disabled={props.updating}
+                onClick={props.onEdit}
+                type="button"
+              >
+                <MasterIcon className="text-[18px]" name="edit" />
+                Edit
+              </button>
+              <button
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-error/30 bg-surface-card px-4 font-label-md text-label-md font-semibold text-error hover:bg-error-container disabled:opacity-50"
+                disabled={props.updating}
+                onClick={props.onToggleActive}
+                type="button"
+              >
+                <MasterIcon
+                  className="text-[18px]"
+                  name={props.detail.is_active ? 'block' : 'check_circle'}
+                />
+                {props.detail.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+              </button>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+              href="/dashboard/master-data/guru-pegawai"
+            >
+              Kelola Penugasan Guru
+              <MasterIcon className="text-[16px]" name="arrow_forward" />
+            </Link>
+            <button
+              className="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover"
+              onClick={props.onClose}
+              type="button"
+            >
+              Tutup
+            </button>
+          </div>
         </div>
       </div>
     </dialog>
@@ -361,8 +461,11 @@ export function MasterSubjectCatalog() {
   const [page, setPage] = useState(1);
   const [detail, setDetail] = useState<MasterSubject | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [editSubject, setEditSubject] = useState<MasterSubject | null>(null);
   const [saving, setSaving] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const inventory = useQuery({
     queryKey: [...MASTER_DATA_QUERY_KEY],
     queryFn: async () => await loadMasterData(),
@@ -372,8 +475,8 @@ export function MasterSubjectCatalog() {
 
   const { data } = inventory;
   const subjects = data?.subjects ?? [];
-  const activeCount = subjects.length;
-  const inactiveCount = 0;
+  const activeCount = subjects.filter((subject) => subject.is_active).length;
+  const inactiveCount = subjects.length - activeCount;
   const assignedSubjects = subjects.filter(
     (subject) => subjectCoverage(data, subject).classCount > 0,
   ).length;
@@ -386,27 +489,47 @@ export function MasterSubjectCatalog() {
   const safePage = Math.min(page, totalPages);
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const sessionError =
-    inventory.error instanceof PresensiApiError &&
-    (inventory.error.status === 401 || inventory.error.status === 403);
+  const sessionError = isSessionError(inventory.error);
 
-  const submitSubject = async (input: { kode: string; nama: string }) => {
+  const closeSubjectModal = () => {
+    setAddOpen(false);
+    setEditSubject(null);
+    setAddError(null);
+  };
+  const submitSubject = async (input: { kode: string; nama: string; is_active: boolean }) => {
     setSaving(true);
     setAddError(null);
     try {
-      await createSubject(input);
-      await inventory.refetch();
-      setAddOpen(false);
-    } catch (error) {
-      if (error instanceof PresensiApiError && error.status === 409) {
-        setAddError('Kode mata pelajaran sudah digunakan.');
-      } else if (error instanceof PresensiApiError && error.status === 401) {
-        setAddError('Sesi atau hak akses tidak berlaku. Masuk kembali sebagai admin.');
+      if (editSubject) {
+        const updated = await updateSubject(editSubject.id, input);
+        await inventory.refetch();
+        setDetail((current) => (current?.id === updated.id ? updated : current));
       } else {
-        setAddError('Periksa isian kode dan nama mata pelajaran.');
+        await createSubject({ kode: input.kode, nama: input.nama });
+        await inventory.refetch();
       }
+      closeSubjectModal();
+    } catch (error) {
+      setAddError(subjectErrorMessage(error));
     } finally {
       setSaving(false);
+    }
+  };
+  const toggleSubject = async (subject: MasterSubject) => {
+    setUpdating(true);
+    setActionError(null);
+    try {
+      const updated = await updateSubject(subject.id, {
+        kode: subject.kode,
+        nama: subject.nama,
+        is_active: !subject.is_active,
+      });
+      await inventory.refetch();
+      setDetail(updated);
+    } catch {
+      setActionError('Status mata pelajaran gagal diperbarui.');
+    } finally {
+      setUpdating(false);
     }
   };
 
@@ -710,26 +833,38 @@ export function MasterSubjectCatalog() {
         </section>
       </div>
 
-      <AddSubjectModal
-        error={addError}
-        onClose={() => {
-          setAddOpen(false);
-          setAddError(null);
-        }}
-        onSubmit={(input) => {
-          void submitSubject(input);
-        }}
-        open={addOpen}
-        saving={saving}
-      />
+      {addOpen || editSubject !== null ? (
+        <SubjectFormModal
+          error={addError}
+          onClose={closeSubjectModal}
+          onSubmit={(input) => {
+            void submitSubject(input);
+          }}
+          open
+          saving={saving}
+          subject={editSubject}
+        />
+      ) : null}
 
       {detail ? (
         <SubjectDetailDrawer
+          actionError={actionError}
           data={data}
           detail={detail}
           onClose={() => {
             setDetail(null);
+            setActionError(null);
           }}
+          onEdit={() => {
+            setEditSubject(detail);
+            setDetail(null);
+            setActionError(null);
+            setAddError(null);
+          }}
+          onToggleActive={() => {
+            void toggleSubject(detail);
+          }}
+          updating={updating}
         />
       ) : null}
     </div>

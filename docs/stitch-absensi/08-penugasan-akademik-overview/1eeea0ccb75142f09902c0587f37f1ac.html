@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Attendly — Master Data Guru &amp; Pegawai (Penugasan Akademik)</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'amber-hover': '#E5BB5A',
+              'on-surface': '#191c1c',
+              'inverse-on-surface': '#f0f1f0',
+              'on-error': '#ffffff',
+              error: '#ba1a1a',
+              'amber-gold': '#F2C96C',
+              'surface-container-highest': '#e1e3e2',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-present': '#C5DCD8',
+              'secondary-fixed': '#ffdf9b',
+              'surface-container': '#edeeed',
+              'border-subtle': '#E4E8E6',
+              outline: '#717975',
+              'surface-dim': '#d9dad9',
+              'status-sick': '#E9D9A7',
+              'surface-container-lowest': '#ffffff',
+              'primary-fixed': '#c1ebde',
+              'on-primary-fixed': '#00201a',
+              'pine-light': '#E9F0EE',
+              'amber-dark': '#7A5E12',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'surface-tint': '#3f665b',
+              'status-absent': '#E7B9B9',
+              'on-tertiary': '#ffffff',
+              background: '#f9f9f8',
+              'status-permission': '#C7D5E5',
+              'on-primary-container': '#82aa9e',
+              'surface-card': '#FFFFFF',
+              'border-control': '#D4DAD7',
+              'surface-variant': '#e1e3e2',
+              'on-primary-fixed-variant': '#274e44',
+              'on-error-container': '#93000a',
+              'inverse-primary': '#a6cfc3',
+              'on-tertiary-fixed': '#05201a',
+              'error-container': '#ffdad6',
+              'inverse-surface': '#2e3131',
+              'on-secondary-container': '#795a00',
+              'on-tertiary-fixed-variant': '#324c45',
+              'pine-deep': '#173F36',
+              primary: '#002921',
+              'on-secondary': '#ffffff',
+              'surface-container-high': '#e7e8e7',
+              'on-tertiary-container': '#8ca89f',
+              'text-muted': '#6E7A76',
+              'text-primary': '#111816',
+              'status-active': '#D9A7E8',
+              'on-surface-variant': '#414846',
+              'surface-container-low': '#f3f4f3',
+              'pine-hover': '#1F4F44',
+              'secondary-container': '#ffd576',
+              'primary-container': '#173f36',
+              'on-background': '#191c1c',
+              'on-secondary-fixed': '#251a00',
+              surface: '#f9f9f8',
+              'outline-variant': '#c0c8c4',
+              'secondary-fixed-dim': '#eac165',
+              'canvas-base': '#F8F9F8',
+              'on-primary': '#ffffff',
+              'tertiary-container': '#233d36',
+              'surface-bright': '#f9f9f8',
+              tertiary: '#0c2721',
+              secondary: '#785a00',
+              'tertiary-fixed': '#cbe9df',
+              'on-secondary-fixed-variant': '#5b4300',
+              'amber-surface': '#FDF8ED',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-xs': '0.25rem',
+              gutter: '1.25rem',
+              'margin-mobile': '1rem',
+              'gutter-mobile': '0.75rem',
+              'space-xl': '2rem',
+              'space-md': '1rem',
+              'space-3xl': '4.5rem',
+              'space-lg': '1.5rem',
+              'space-sm': '0.5rem',
+              margin: '2rem',
+              'space-2xl': '3rem',
+            },
+            fontFamily: {
+              'body-lg': ['Inter'],
+              'headline-sm': ['Inter'],
+              'display-hero': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'body-md': ['Inter'],
+              'headline-lg': ['Inter'],
+              'label-md': ['Inter'],
+              eyebrow: ['Inter'],
+              caption: ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-xl': ['Inter'],
+            },
+            fontSize: {
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .ambient-card {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+    </style>
+  </head>
+  <body class="flex min-h-screen bg-canvas-base text-text-primary antialiased">
+    <!-- SideNavBar (Shared Component) -->
+    <aside
+      class="docked full-height sticky top-0 left-0 z-30 flex h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg shadow-none dark:bg-pine-deep"
+    >
+      <div>
+        <!-- Brand Header -->
+        <div class="mb-8 flex items-center gap-3 px-2">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pine-hover">
+            <img
+              class="h-6 w-6 rounded object-cover"
+              data-alt="Minimalist Scandinavian institutional emblem for Attendly Admin Workspace featuring a geometric pine leaf motif in luminous golden amber on a deep forest pine green background, clean flat editorial vector aesthetic with crisp edges and calm authority."
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjUebe2_4Pfg9rRQCpQ0U5Uz0j9PrU8Tgs2gD3ntG-8iG_zUllOk35yiCjV7lm39HAj3Bt246SvkeYqCQEkoE0caKAq7LqBpB_1SyFQzBfYvkHWPr_X8I3EgUUrDPG3LuWxqoJUtUp6Aih07S2A0S9L0h6rEDM1FfMGI7n6JG1FT38NyD-hQfwFvQyQmNzgkT-zKsNaAqpL_zCJ8NOHP-cNXtDgaS26CykHtIFFoTV"
+            />
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="font-headline-sm text-headline-sm leading-none text-on-primary dark:text-on-primary"
+              >Attendly</span
+            >
+            <span class="mt-1 font-caption text-caption text-on-primary-container"
+              >Admin Workspace</span
+            >
+          </div>
+        </div>
+        <!-- Navigation Links -->
+        <nav aria-label="Navigasi Utama" class="flex flex-col gap-1.5">
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]" data-icon="dashboard"
+              >dashboard</span
+            >
+            <span>Pusat Kendali</span>
+          </a>
+          <a
+            aria-current="page"
+            class="flex items-center gap-3 rounded-xl bg-pine-hover/70 px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-amber-gold dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span
+              class="material-symbols-outlined text-[20px]"
+              data-icon="groups"
+              style="font-variation-settings: 'FILL' 1"
+              >groups</span
+            >
+            <span>Master Data &amp; Rombel</span>
+          </a>
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]" data-icon="fact_check"
+              >fact_check</span
+            >
+            <span>Presensi &amp; Regulasi</span>
+          </a>
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]" data-icon="admin_panel_settings"
+              >admin_panel_settings</span
+            >
+            <span>Governance &amp; Root</span>
+          </a>
+        </nav>
+      </div>
+      <!-- Bottom Workspace Info -->
+      <div class="rounded-xl bg-pine-hover/50 px-3 py-3">
+        <p class="font-caption text-caption text-on-primary-container">Status Sinkronisasi</p>
+        <div class="mt-1 flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+          <span class="font-label-md text-label-md text-on-primary">Dapodik Terhubung</span>
+        </div>
+      </div>
+    </aside>
+    <!-- Main Content Shell -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- TopNavBar (Shared Component - No border-b per Shell Border Ban, using subtle shadow/tonal separation) -->
+      <header
+        class="docked full-width sticky top-0 z-20 bg-surface-card shadow-[0_4px_20px_rgba(23,63,54,0.04)] dark:bg-inverse-surface"
+      >
+        <div
+          class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-margin"
+        >
+          <!-- Product / School Name -->
+          <div class="flex items-center gap-3">
+            <h1
+              class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+            >
+              SMP Negeri 1 Harapan Bangsa
+            </h1>
+          </div>
+          <!-- Right Cluster: Search, Academic Year, Notifications, Profile -->
+          <div class="flex items-center gap-3">
+            <div class="relative hidden w-64 md:block">
+              <span
+                class="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                data-icon="search"
+                >search</span
+              >
+              <input
+                class="h-10 w-full rounded-xl border border-border-control bg-canvas-base pr-3 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                placeholder="Cari cepat menu atau data..."
+                type="text"
+              />
+            </div>
+            <div
+              class="hidden items-center gap-1.5 rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep sm:flex"
+            >
+              <span class="material-symbols-outlined text-[16px]" data-icon="calendar_today"
+                >calendar_today</span
+              >
+              <span>Tahun Ajaran 2024/2025</span>
+            </div>
+            <button
+              aria-label="Notifikasi"
+              class="relative flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]" data-icon="notifications"
+                >notifications</span
+              >
+              <span class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold"></span>
+            </button>
+            <button
+              class="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition-all duration-150 hover:bg-pine-light"
+              type="button"
+            >
+              <img
+                class="h-8 w-8 rounded-full border border-border-subtle object-cover"
+                data-alt="Portrait of an Indonesian school administrator in smart-casual attire, warm natural daylight, soft sage-tinted background, calm confident expression, Scandinavian editorial photography style."
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHLgKZPDksixLZh6lrH70cYoclawOfT7eICdzLV9eXhKq7lTiugrn3-Ho0aPhZI29YXFM0XKrd1-RuoSaPafzbmbU913IfRcISGjKGugz3cBdRfP7XMt8UXayiaTyT-SuV7Zhex8E98PjCjA-VJntwIPJQKWPuEJbZf3G0pbHMgNuoCfm_KXaUb_VmN-eK7UWVgUVusZwaxJW3g1KvQiJIuNsNrtuW81O8xkZASghJ"
+              />
+            </button>
+          </div>
+        </div>
+      </header>
+      <!-- Page Canvas -->
+      <main class="mx-auto w-full max-w-7xl flex-1 space-y-8 px-margin py-space-xl">
+        <!-- Workspace Header + Active Tab "Penugasan Akademik" -->
+        <section class="flex flex-col gap-5">
+          <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p class="mb-1.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                Master Data &amp; Rombel
+              </p>
+              <h2 class="font-headline-lg text-headline-lg text-text-primary">
+                Master Data Guru &amp; Pegawai
+              </h2>
+              <p class="mt-1 font-body-md text-body-md text-text-muted">
+                Kelola direktori pendidik, distribusi wali kelas, serta penugasan mata pelajaran per
+                rombongan belajar.
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button
+                class="flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all hover:bg-canvas-base"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]" data-icon="download"
+                  >download</span
+                >
+                <span>Ekspor Matriks</span>
+              </button>
+              <button
+                class="flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all hover:-translate-y-px hover:bg-pine-hover"
+                onclick="openAssignModal('')"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+                <span>Tambah Penugasan</span>
+              </button>
+            </div>
+          </div>
+          <!-- Workspace Tabs -->
+          <div class="flex items-center gap-2 border-b border-border-subtle">
+            <a
+              class="border-b-2 border-transparent px-4 py-3 font-label-md text-label-md text-text-muted transition-colors hover:text-pine-deep"
+              href="#"
+              >Direktori Personel</a
+            >
+            <a
+              class="flex items-center gap-2 border-b-2 border-pine-deep px-4 py-3 font-label-md text-label-md font-semibold text-pine-deep"
+              href="#"
+            >
+              <span>Penugasan Akademik</span>
+              <span
+                class="rounded-full border border-amber-gold bg-amber-surface px-2 py-0.5 font-caption text-caption text-amber-dark"
+                >3 Perlu Perhatian</span
+              >
+            </a>
+          </div>
+        </section>
+        <!-- Bagian A: Assignment Overview (Kompak & Informatif) -->
+        <section aria-label="Ringkasan Penugasan Akademik">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <!-- Card 1: Status Penugasan Guru (4 cols) -->
+            <div
+              class="ambient-card flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary lg:col-span-4"
+            >
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-eyebrow text-eyebrow text-on-primary-container uppercase"
+                    >Kesiapan Pengajar</span
+                  >
+                  <span
+                    class="material-symbols-outlined text-[22px] text-amber-gold"
+                    data-icon="school"
+                    >school</span
+                  >
+                </div>
+                <div class="mt-4 flex items-baseline gap-2">
+                  <span class="font-headline-lg text-headline-lg text-on-primary">35 / 38</span>
+                  <span class="font-body-md text-body-md text-on-primary-container">Guru</span>
+                </div>
+                <p class="mt-1 font-caption text-caption text-on-primary-container">
+                  Telah memiliki penugasan mengajar aktif
+                </p>
+              </div>
+              <div
+                class="mt-5 flex items-center justify-between gap-2 border-t border-pine-hover pt-4"
+              >
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-amber-gold"></span>
+                  <span class="font-label-md text-label-md font-semibold text-amber-gold"
+                    >3 Guru Belum Ada Penugasan</span
+                  >
+                </div>
+                <button
+                  class="rounded-lg bg-pine-hover px-2.5 py-1 font-caption text-caption text-on-primary transition-colors hover:bg-amber-gold hover:text-pine-deep"
+                  onclick="applyFilter('unassigned')"
+                  type="button"
+                >
+                  Lihat
+                </button>
+              </div>
+            </div>
+            <!-- Card 2: Status Wali Kelas Rombel (4 cols) -->
+            <div
+              class="ambient-card flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-4"
+            >
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-eyebrow text-eyebrow text-text-muted uppercase"
+                    >Wali Kelas Rombel</span
+                  >
+                  <span
+                    class="material-symbols-outlined text-[22px] text-pine-deep"
+                    data-icon="meeting_room"
+                    >meeting_room</span
+                  >
+                </div>
+                <div class="mt-4 flex items-baseline gap-2">
+                  <span class="font-headline-lg text-headline-lg text-text-primary">23 / 24</span>
+                  <span class="font-body-md text-body-md text-text-muted">Rombel</span>
+                </div>
+                <p class="mt-1 font-caption text-caption text-text-muted">
+                  Sudah memiliki wali kelas definitif
+                </p>
+              </div>
+              <div
+                class="mt-5 flex items-center justify-between gap-2 rounded-xl border border-amber-gold bg-amber-surface px-3.5 py-2.5"
+              >
+                <div class="flex items-center gap-2">
+                  <span
+                    class="material-symbols-outlined text-[18px] text-amber-dark"
+                    data-icon="warning"
+                    >warning</span
+                  >
+                  <span class="font-caption text-caption font-semibold text-amber-dark"
+                    >1 Rombel Tanpa Wali Kelas: VII C</span
+                  >
+                </div>
+                <button
+                  class="font-caption text-caption font-semibold text-pine-deep underline hover:text-pine-hover"
+                  onclick="openAssignModal('Penunjukan Wali Kelas VII C')"
+                  type="button"
+                >
+                  Atur
+                </button>
+              </div>
+            </div>
+            <!-- Card 3: Distribusi Guru per Mata Pelajaran (4 cols) -->
+            <div
+              class="ambient-card flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-4"
+            >
+              <div class="mb-3 flex items-center justify-between">
+                <span class="font-eyebrow text-eyebrow text-text-muted uppercase"
+                  >Distribusi Guru per Mapel</span
+                >
+                <span class="font-caption text-caption text-text-muted">Top 5 Mapel</span>
+              </div>
+              <div class="space-y-2.5">
+                <div>
+                  <div class="mb-1 flex justify-between font-caption text-caption">
+                    <span class="font-medium text-text-primary">Matematika</span>
+                    <span class="text-text-muted">6 Guru</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container">
+                    <div class="h-2 w-[85%] rounded-full bg-pine-deep"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="mb-1 flex justify-between font-caption text-caption">
+                    <span class="font-medium text-text-primary">Bahasa Indonesia</span>
+                    <span class="text-text-muted">5 Guru</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container">
+                    <div class="h-2 w-[72%] rounded-full bg-pine-deep"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="mb-1 flex justify-between font-caption text-caption">
+                    <span class="font-medium text-text-primary">Ilmu Pengetahuan Alam (IPA)</span>
+                    <span class="text-text-muted">5 Guru</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container">
+                    <div class="h-2 w-[72%] rounded-full bg-pine-deep"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="mb-1 flex justify-between font-caption text-caption">
+                    <span class="font-medium text-text-primary">Bahasa Inggris</span>
+                    <span class="text-text-muted">4 Guru</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container">
+                    <div class="h-2 w-[58%] rounded-full bg-surface-tint"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="mb-1 flex justify-between font-caption text-caption">
+                    <span class="font-medium text-text-primary">Ilmu Pengetahuan Sosial (IPS)</span>
+                    <span class="text-text-muted">4 Guru</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-surface-container">
+                    <div class="h-2 w-[58%] rounded-full bg-surface-tint"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- Bagian B: Navigasi Perspektif Penugasan (Segmented Tabs) -->
+        <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div
+            aria-label="Perspektif Penugasan"
+            class="inline-flex self-start rounded-xl border border-border-subtle bg-surface-container p-1"
+            role="tablist"
+          >
+            <button
+              aria-selected="true"
+              class="rounded-lg bg-pine-deep px-4 py-2 font-label-md text-label-md font-semibold text-on-primary shadow-sm transition-all"
+              role="tab"
+              type="button"
+            >
+              Berdasarkan Guru
+            </button>
+            <button
+              aria-selected="false"
+              class="rounded-lg px-4 py-2 font-label-md text-label-md font-medium text-text-muted transition-all hover:text-text-primary"
+              role="tab"
+              type="button"
+            >
+              Berdasarkan Rombel
+            </button>
+            <button
+              aria-selected="false"
+              class="rounded-lg px-4 py-2 font-label-md text-label-md font-medium text-text-muted transition-all hover:text-text-primary"
+              role="tab"
+              type="button"
+            >
+              Berdasarkan Mata Pelajaran
+            </button>
+          </div>
+          <span class="font-caption text-caption text-text-muted"
+            >Menampilkan perspektif beban ajar &amp; wali kelas per individu guru</span
+          >
+        </section>
+        <!-- Tampilan Berdasarkan Guru: Search, Filter & Roster Table -->
+        <section
+          class="ambient-card overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card"
+        >
+          <!-- Toolbar: Search & Filter Pills -->
+          <div
+            class="flex flex-col justify-between gap-4 border-b border-border-subtle p-6 md:flex-row md:items-center"
+          >
+            <div class="relative w-full md:w-80">
+              <span
+                class="material-symbols-outlined pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[20px] text-text-muted"
+                data-icon="search"
+                >search</span
+              >
+              <input
+                class="h-11 w-full rounded-xl border border-border-control bg-surface-card pr-4 pl-10 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                id="teacherSearch"
+                placeholder="Cari nama guru atau mata pelajaran..."
+                type="text"
+              />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                class="rounded-full bg-pine-deep px-4 py-2 font-caption text-caption font-semibold text-on-primary transition-all"
+                id="filterAll"
+                onclick="applyFilter('all')"
+                type="button"
+              >
+                Semua (38)
+              </button>
+              <button
+                class="flex items-center gap-1.5 rounded-full border border-border-control bg-surface-card px-4 py-2 font-caption text-caption font-medium text-text-primary transition-all hover:bg-pine-light"
+                id="filterUnassigned"
+                onclick="applyFilter('unassigned')"
+                type="button"
+              >
+                <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+                <span>Belum Ada Penugasan (3)</span>
+              </button>
+            </div>
+          </div>
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-subtle bg-canvas-base">
+                  <th class="px-6 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Nama Guru
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Mata Pelajaran Diampu
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Rombel Diajar
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Status Wali Kelas
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Jumlah Penugasan
+                  </th>
+                  <th
+                    class="px-6 py-3.5 text-right font-eyebrow text-eyebrow text-text-muted uppercase"
+                  >
+                    Aksi
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle" id="teacherTableBody">
+                <!-- Row 1 -->
+                <tr
+                  class="teacher-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-search="budi santoso matematika vii a vii b viii a"
+                  data-status="assigned"
+                >
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-light font-label-md text-label-md font-bold text-pine-deep"
+                      >
+                        BS
+                      </div>
+                      <div>
+                        <p class="font-label-md text-label-md font-semibold text-text-primary">
+                          Budi Santoso, S.Pd.
+                        </p>
+                        <p class="font-caption text-caption text-text-muted">
+                          NIP. 19840512 200902 1 003
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-medium text-pine-deep"
+                      >Matematika</span
+                    >
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-wrap gap-1.5">
+                      <span
+                        class="rounded-md bg-surface-container px-2.5 py-0.5 font-caption text-caption text-text-primary"
+                        >VII A</span
+                      >
+                      <span
+                        class="rounded-md bg-surface-container px-2.5 py-0.5 font-caption text-caption text-text-primary"
+                        >VII B</span
+                      >
+                      <span
+                        class="rounded-md bg-surface-container px-2.5 py-0.5 font-caption text-caption text-text-primary"
+                        >VIII A</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]" data-icon="check"
+                        >check</span
+                      >
+                      <span>Wali Kelas VII A</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md font-semibold text-text-primary">
+                    3 Rombel (18 JTM)
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      class="rounded-xl border border-border-control bg-surface-card px-3.5 py-2 font-caption text-caption font-semibold text-pine-deep transition-all hover:bg-pine-light"
+                      onclick="openAssignModal('Budi Santoso, S.Pd.')"
+                      type="button"
+                    >
+                      + Tambah / Edit Penugasan
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 2 -->
+                <tr
+                  class="teacher-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-search="siti aminah bahasa indonesia viii b viii c ix a"
+                  data-status="assigned"
+                >
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-light font-label-md text-label-md font-bold text-pine-deep"
+                      >
+                        SA
+                      </div>
+                      <div>
+                        <p class="font-label-md text-label-md font-semibold text-text-primary">
+                          Siti Aminah, M.Pd.
+                        </p>
+                        <p class="font-caption text-caption text-text-muted">
+                          NIP. 19871104 201101 2 008
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-medium text-pine-deep"
+                      >Bahasa Indonesia</span
+                    >
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-wrap gap-1.5">
+                      <span
+                        class="rounded-md bg-surface-container px-2.5 py-0.5 font-caption text-caption text-text-primary"
+                        >VIII B</span
+                      >
+                      <span
+                        class="rounded-md bg-surface-container px-2.5 py-0.5 font-caption text-caption text-text-primary"
+                        >VIII C</span
+                      >
+                      <span
+                        class="rounded-md bg-surface-container px-2.5 py-0.5 font-caption text-caption text-text-primary"
+                        >IX A</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]" data-icon="check"
+                        >check</span
+                      >
+                      <span>Wali Kelas VIII B</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md font-semibold text-text-primary">
+                    3 Rombel (18 JTM)
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      class="rounded-xl border border-border-control bg-surface-card px-3.5 py-2 font-caption text-caption font-semibold text-pine-deep transition-all hover:bg-pine-light"
+                      onclick="openAssignModal('Siti Aminah, M.Pd.')"
+                      type="button"
+                    >
+                      + Tambah / Edit Penugasan
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 3 (Unassigned) -->
+                <tr
+                  class="teacher-row bg-amber-surface/40 transition-colors duration-150 hover:bg-amber-surface/70"
+                  data-search="hendra wijaya ipa belum ada penugasan"
+                  data-status="unassigned"
+                >
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-gold bg-amber-surface font-label-md text-label-md font-bold text-amber-dark"
+                      >
+                        HW
+                      </div>
+                      <div>
+                        <p class="font-label-md text-label-md font-semibold text-text-primary">
+                          Hendra Wijaya, S.Si.
+                        </p>
+                        <p class="font-caption text-caption text-text-muted">
+                          NUPTK. 4532761862130012
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-caption text-caption text-text-muted italic"
+                      >Belum ditentukan</span
+                    >
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-caption text-caption text-text-muted">—</span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-sick px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span>Bukan Wali Kelas</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="rounded-full border border-amber-gold bg-amber-surface px-2.5 py-1 font-caption text-caption font-semibold text-amber-dark"
+                      >0 Penugasan</span
+                    >
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      class="rounded-xl bg-amber-gold px-3.5 py-2 font-caption text-caption font-semibold text-pine-deep transition-all hover:bg-amber-hover"
+                      onclick="openAssignModal('Hendra Wijaya, S.Si.')"
+                      type="button"
+                    >
+                      + Tambah / Edit Penugasan
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 4 -->
+                <tr
+                  class="teacher-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-search="ratna dewi bahasa inggris ix b ix c"
+                  data-status="assigned"
+                >
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-light font-label-md text-label-md font-bold text-pine-deep"
+                      >
+                        RD
+                      </div>
+                      <div>
+                        <p class="font-label-md text-label-md font-semibold text-text-primary">
+                          Ratna Dewi, S.Pd.
+                        </p>
+                        <p class="font-caption text-caption text-text-muted">
+                          NIP. 19900315 201502 2 001
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-medium text-pine-deep"
+                      >Bahasa Inggris</span
+                    >
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex flex-wrap gap-1.5">
+                      <span
+                        class="rounded-md bg-surface-container px-2.5 py-0.5 font-caption text-caption text-text-primary"
+                        >IX B</span
+                      >
+                      <span
+                        class="rounded-md bg-surface-container px-2.5 py-0.5 font-caption text-caption text-text-primary"
+                        >IX C</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-caption text-caption text-text-muted">Bukan Wali Kelas</span>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md font-semibold text-text-primary">
+                    2 Rombel (12 JTM)
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      class="rounded-xl border border-border-control bg-surface-card px-3.5 py-2 font-caption text-caption font-semibold text-pine-deep transition-all hover:bg-pine-light"
+                      onclick="openAssignModal('Ratna Dewi, S.Pd.')"
+                      type="button"
+                    >
+                      + Tambah / Edit Penugasan
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 5 (Unassigned) -->
+                <tr
+                  class="teacher-row bg-amber-surface/40 transition-colors duration-150 hover:bg-amber-surface/70"
+                  data-search="agus pratama belum ada penugasan"
+                  data-status="unassigned"
+                >
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-gold bg-amber-surface font-label-md text-label-md font-bold text-amber-dark"
+                      >
+                        AP
+                      </div>
+                      <div>
+                        <p class="font-label-md text-label-md font-semibold text-text-primary">
+                          Agus Pratama, S.Pd.
+                        </p>
+                        <p class="font-caption text-caption text-text-muted">
+                          NIP. 19950821 202203 1 004
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-caption text-caption text-text-muted italic"
+                      >Belum ditentukan</span
+                    >
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-caption text-caption text-text-muted">—</span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-sick px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span>Bukan Wali Kelas</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="rounded-full border border-amber-gold bg-amber-surface px-2.5 py-1 font-caption text-caption font-semibold text-amber-dark"
+                      >0 Penugasan</span
+                    >
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      class="rounded-xl bg-amber-gold px-3.5 py-2 font-caption text-caption font-semibold text-pine-deep transition-all hover:bg-amber-hover"
+                      onclick="openAssignModal('Agus Pratama, S.Pd.')"
+                      type="button"
+                    >
+                      + Tambah / Edit Penugasan
+                    </button>
+                  </td>
+                </tr>
+                <!-- Row 6 (Unassigned) -->
+                <tr
+                  class="teacher-row bg-amber-surface/40 transition-colors duration-150 hover:bg-amber-surface/70"
+                  data-search="maya lestariningrum belum ada penugasan"
+                  data-status="unassigned"
+                >
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-gold bg-amber-surface font-label-md text-label-md font-bold text-amber-dark"
+                      >
+                        ML
+                      </div>
+                      <div>
+                        <p class="font-label-md text-label-md font-semibold text-text-primary">
+                          Maya Lestariningrum, S.Kom.
+                        </p>
+                        <p class="font-caption text-caption text-text-muted">
+                          NUPTK. 8144770671230091
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-caption text-caption text-text-muted italic"
+                      >Belum ditentukan</span
+                    >
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-caption text-caption text-text-muted">—</span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-sick px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span>Bukan Wali Kelas</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="rounded-full border border-amber-gold bg-amber-surface px-2.5 py-1 font-caption text-caption font-semibold text-amber-dark"
+                      >0 Penugasan</span
+                    >
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      class="rounded-xl bg-amber-gold px-3.5 py-2 font-caption text-caption font-semibold text-pine-deep transition-all hover:bg-amber-hover"
+                      onclick="openAssignModal('Maya Lestariningrum, S.Kom.')"
+                      type="button"
+                    >
+                      + Tambah / Edit Penugasan
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <!-- Interactive Modal for "+ Tambah / Edit Penugasan" -->
+    <div
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 p-4 backdrop-blur-[2px]"
+      id="assignModal"
+    >
+      <div
+        class="w-full max-w-lg rounded-[20px] border border-border-control bg-surface-card p-6 shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+      >
+        <div class="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <p class="font-eyebrow text-eyebrow text-text-muted uppercase">Penugasan Akademik</p>
+            <h3 class="mt-0.5 font-headline-sm text-headline-sm text-text-primary" id="modalTitle">
+              Atur Penugasan Guru
+            </h3>
+          </div>
+          <button
+            class="flex h-9 w-9 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+            onclick="closeAssignModal()"
+            type="button"
+          >
+            <span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+          </button>
+        </div>
+        <form
+          class="space-y-4"
+          onsubmit="
+            event.preventDefault();
+            closeAssignModal();
+          "
+        >
+          <div>
+            <label class="mb-1.5 block font-label-md text-label-md text-text-primary"
+              >Mata Pelajaran Diampu</label
+            >
+            <select
+              class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+            >
+              <option>Matematika</option>
+              <option>Bahasa Indonesia</option>
+              <option>Ilmu Pengetahuan Alam (IPA)</option>
+              <option>Bahasa Inggris</option>
+              <option>Informatika</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block font-label-md text-label-md text-text-primary"
+              >Rombel Diajar</label
+            >
+            <div class="grid grid-cols-4 gap-2">
+              <label
+                class="flex cursor-pointer items-center gap-2 rounded-lg border border-border-control p-2 hover:bg-canvas-base"
+              >
+                <input class="rounded text-pine-deep focus:ring-pine-deep" type="checkbox" />
+                <span class="font-caption text-caption">VII A</span>
+              </label>
+              <label
+                class="flex cursor-pointer items-center gap-2 rounded-lg border border-border-control p-2 hover:bg-canvas-base"
+              >
+                <input class="rounded text-pine-deep focus:ring-pine-deep" type="checkbox" />
+                <span class="font-caption text-caption">VII B</span>
+              </label>
+              <label
+                class="flex cursor-pointer items-center gap-2 rounded-lg border border-border-control p-2 hover:bg-canvas-base"
+              >
+                <input
+                  checked=""
+                  class="rounded text-pine-deep focus:ring-pine-deep"
+                  type="checkbox"
+                />
+                <span class="font-caption text-caption">VII C</span>
+              </label>
+              <label
+                class="flex cursor-pointer items-center gap-2 rounded-lg border border-border-control p-2 hover:bg-canvas-base"
+              >
+                <input class="rounded text-pine-deep focus:ring-pine-deep" type="checkbox" />
+                <span class="font-caption text-caption">VIII A</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="mb-1.5 block font-label-md text-label-md text-text-primary"
+              >Penunjukan Wali Kelas (Opsional)</label
+            >
+            <select
+              class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+            >
+              <option value="">Bukan Wali Kelas</option>
+              <option value="VII C">Wali Kelas VII C (Belum Terisi)</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-end gap-3 pt-3">
+            <button
+              class="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all hover:bg-canvas-base"
+              onclick="closeAssignModal()"
+              type="button"
+            >
+              Batal
+            </button>
+            <button
+              class="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all hover:bg-pine-hover"
+              type="submit"
+            >
+              Simpan Penugasan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script>
+      let currentFilter = 'all';
+
+      function applyFilter(filter) {
+        currentFilter = filter;
+        const btnAll = document.getElementById('filterAll');
+        const btnUnassigned = document.getElementById('filterUnassigned');
+
+        if (filter === 'all') {
+          btnAll.className =
+            'px-4 py-2 rounded-full bg-pine-deep text-on-primary font-caption text-caption font-semibold transition-all';
+          btnUnassigned.className =
+            'px-4 py-2 rounded-full bg-surface-card border border-border-control text-text-primary hover:bg-pine-light font-caption text-caption font-medium transition-all flex items-center gap-1.5';
+        } else {
+          btnUnassigned.className =
+            'px-4 py-2 rounded-full bg-pine-deep text-on-primary font-caption text-caption font-semibold transition-all flex items-center gap-1.5';
+          btnAll.className =
+            'px-4 py-2 rounded-full bg-surface-card border border-border-control text-text-primary hover:bg-pine-light font-caption text-caption font-medium transition-all';
+        }
+        filterRows();
+      }
+
+      function filterRows() {
+        const query = document.getElementById('teacherSearch').value.toLowerCase().trim();
+        const rows = document.querySelectorAll('.teacher-row');
+        rows.forEach((row) => {
+          const status = row.getAttribute('data-status');
+          const searchText = row.getAttribute('data-search');
+          const matchesFilter = currentFilter === 'all' || status === currentFilter;
+          const matchesSearch = !query || searchText.includes(query);
+          row.style.display = matchesFilter && matchesSearch ? '' : 'none';
+        });
+      }
+
+      document.getElementById('teacherSearch').addEventListener('input', filterRows);
+
+      function openAssignModal(teacherName) {
+        const modal = document.getElementById('assignModal');
+        const title = document.getElementById('modalTitle');
+        title.textContent = teacherName ? 'Penugasan: ' + teacherName : 'Tambah Penugasan Baru';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeAssignModal() {
+        const modal = document.getElementById('assignModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    </script>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { MasterViolationCatalog } from '@/components/master-data/MasterViolationCatalog';
+import { canManageDiscipline } from '@/libs/DashboardAccess';
 import { requireDashboardRoles } from '@/libs/DashboardSession';
 
 type ViolationCatalogPageProps = {
@@ -15,6 +16,6 @@ export const metadata: Metadata = {
 export default async function ViolationCatalogPage(props: ViolationCatalogPageProps) {
   const { locale } = await props.params;
   setRequestLocale(locale);
-  await requireDashboardRoles({ locale, page: 'kedisiplinan' });
-  return <MasterViolationCatalog />;
+  const roles = await requireDashboardRoles({ locale, page: 'kedisiplinan' });
+  return <MasterViolationCatalog readOnly={!canManageDiscipline(roles)} />;
 }

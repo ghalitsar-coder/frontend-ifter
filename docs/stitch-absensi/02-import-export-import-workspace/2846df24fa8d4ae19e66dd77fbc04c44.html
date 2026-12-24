@@ -1,0 +1,909 @@
+<!doctype html>
+
+<html class="light" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Attendly — Import Data Siswa (students)</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'surface-variant': '#e1e3e2',
+              'amber-dark': '#7A5E12',
+              'surface-tint': '#3f665b',
+              'on-tertiary-fixed': '#05201a',
+              'on-secondary-container': '#795a00',
+              background: '#f9f9f8',
+              'primary-container': '#173f36',
+              'secondary-container': '#ffd576',
+              'pine-hover': '#1F4F44',
+              'on-surface': '#191c1c',
+              'status-absent': '#E7B9B9',
+              'on-primary-container': '#82aa9e',
+              'on-background': '#191c1c',
+              'canvas-base': '#F8F9F8',
+              'amber-hover': '#E5BB5A',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'pine-deep': '#173F36',
+              'surface-bright': '#f9f9f8',
+              'on-primary-fixed': '#00201a',
+              'inverse-on-surface': '#f0f1f0',
+              'on-tertiary': '#ffffff',
+              surface: '#f9f9f8',
+              'outline-variant': '#c0c8c4',
+              'surface-container-lowest': '#ffffff',
+              'secondary-fixed-dim': '#eac165',
+              error: '#ba1a1a',
+              'text-muted': '#6E7A76',
+              tertiary: '#0c2721',
+              'inverse-surface': '#2e3131',
+              'pine-light': '#E9F0EE',
+              'surface-container-low': '#f3f4f3',
+              'error-container': '#ffdad6',
+              secondary: '#785a00',
+              'primary-fixed': '#c1ebde',
+              'surface-container': '#edeeed',
+              primary: '#002921',
+              'on-surface-variant': '#414846',
+              'surface-container-highest': '#e1e3e2',
+              'amber-gold': '#F2C96C',
+              'surface-dim': '#d9dad9',
+              'primary-fixed-dim': '#a6cfc3',
+              'on-tertiary-container': '#8ca89f',
+              'status-present': '#C5DCD8',
+              outline: '#717975',
+              'surface-container-high': '#e7e8e7',
+              'inverse-primary': '#a6cfc3',
+              'on-secondary-fixed-variant': '#5b4300',
+              'on-tertiary-fixed-variant': '#324c45',
+              'on-secondary': '#ffffff',
+              'surface-card': '#FFFFFF',
+              'tertiary-container': '#233d36',
+              'on-error-container': '#93000a',
+              'amber-surface': '#FDF8ED',
+              'status-active': '#D9A7E8',
+              'on-error': '#ffffff',
+              'status-sick': '#E9D9A7',
+              'status-permission': '#C7D5E5',
+              'border-subtle': '#E4E8E6',
+              'secondary-fixed': '#ffdf9b',
+              'on-primary': '#ffffff',
+              'border-control': '#D4DAD7',
+              'text-primary': '#111816',
+              'on-secondary-fixed': '#251a00',
+              'on-primary-fixed-variant': '#274e44',
+              'tertiary-fixed': '#cbe9df',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-lg': '1.5rem',
+              'gutter-mobile': '0.75rem',
+              margin: '2rem',
+              'space-sm': '0.5rem',
+              'margin-mobile': '1rem',
+              'space-2xl': '3rem',
+              'space-md': '1rem',
+              gutter: '1.25rem',
+              'space-xl': '2rem',
+              'space-3xl': '4.5rem',
+              'space-xs': '0.25rem',
+            },
+            fontFamily: {
+              eyebrow: ['Inter'],
+              'label-md': ['Inter'],
+              'body-lg': ['Inter'],
+              'body-md': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-sm': ['Inter'],
+              caption: ['Inter'],
+              'headline-lg': ['Inter'],
+              'display-hero': ['Inter'],
+              'headline-xl': ['Inter'],
+            },
+            fontSize: {
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .ambient-card {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+      .sticky-bar-shadow {
+        box-shadow: 0 -8px 24px rgba(23, 63, 54, 0.06);
+      }
+    </style>
+  </head>
+  <body class="flex min-h-screen bg-canvas-base text-text-primary antialiased">
+    <!-- SideNavBar (Shared Component) -->
+    <aside
+      class="fixed top-0 left-0 z-30 hidden h-screen w-64 flex-col justify-between bg-primary-container px-space-md py-space-lg shadow-none lg:flex dark:bg-pine-deep"
+      id="sidebar"
+    >
+      <div class="space-y-space-xl">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 px-2">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-bold text-pine-deep"
+          >
+            <span
+              class="material-symbols-outlined text-[22px]"
+              style="font-variation-settings: 'FILL' 1"
+              >eco</span
+            >
+          </div>
+          <div>
+            <div
+              class="font-headline-sm text-headline-sm leading-none tracking-tight text-on-primary dark:text-on-primary"
+            >
+              Attendly
+            </div>
+            <div class="mt-1 font-caption text-caption text-on-primary-container">
+              Admin Workspace
+            </div>
+          </div>
+        </div>
+        <!-- Navigation Links -->
+        <nav aria-label="Navigasi Utama" class="space-y-1.5">
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]">dashboard</span>
+            <span>Pusat Kendali</span>
+          </a>
+          <a
+            aria-current="page"
+            class="flex items-center gap-3 rounded-xl bg-pine-hover/70 px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-amber-gold dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span
+              class="material-symbols-outlined text-[20px]"
+              style="font-variation-settings: 'FILL' 1"
+              >groups</span
+            >
+            <span>Master Data &amp; Rombel</span>
+          </a>
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]">fact_check</span>
+            <span>Presensi &amp; Regulasi</span>
+          </a>
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+            <span>Governance &amp; Root</span>
+          </a>
+        </nav>
+      </div>
+      <!-- Workspace Footer -->
+      <div class="rounded-xl bg-pine-hover/50 px-3 py-3 text-on-primary-container">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-amber-gold">verified_user</span>
+          <span class="font-caption text-caption text-on-primary">Sistem Sinkronisasi Aktif</span>
+        </div>
+        <p class="mt-1 font-caption text-caption text-on-primary-container">
+          Data Dapodik &amp; Rombel terhubung
+        </p>
+      </div>
+    </aside>
+    <!-- Main Shell -->
+    <div class="flex min-h-screen flex-1 flex-col lg:ml-64">
+      <!-- TopNavBar (Shared Component - no border-b per Shell Border Ban, using subtle shadow) -->
+      <header class="sticky top-0 z-20 bg-surface-card shadow-sm dark:bg-inverse-surface">
+        <div
+          class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-margin-mobile md:px-margin"
+        >
+          <!-- Left: Mobile Menu + School Name -->
+          <div class="flex items-center gap-3">
+            <button
+              aria-label="Buka Menu"
+              class="rounded-lg p-2 text-text-primary transition-colors hover:bg-pine-light lg:hidden"
+              id="mobileMenuBtn"
+              type="button"
+            >
+              <span class="material-symbols-outlined">menu</span>
+            </button>
+            <span
+              class="truncate font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+            >
+              SMP Negeri 1 Harapan Bangsa
+            </span>
+          </div>
+          <!-- Right: Search, Academic Year, Notifications, Profile -->
+          <div class="flex items-center gap-3 md:gap-4">
+            <div class="relative hidden items-center md:flex">
+              <span
+                class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-text-muted"
+                >search</span
+              >
+              <input
+                class="h-10 w-64 rounded-xl border border-border-control bg-canvas-base pr-4 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                placeholder="Cari siswa, rombel, atau NIP..."
+                type="text"
+              />
+            </div>
+            <span
+              class="hidden items-center rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep sm:inline-flex"
+            >
+              Tahun Ajaran 2024/2025
+            </span>
+            <button
+              aria-label="Notifikasi"
+              class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]">notifications</span>
+              <span
+                class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-gold ring-2 ring-surface-card"
+              ></span>
+            </button>
+            <div class="flex items-center gap-2.5 pl-1">
+              <img
+                alt="Profil Administrator"
+                class="h-9 w-9 rounded-full border border-border-subtle object-cover"
+                data-alt="A clean, warm editorial portrait of an Indonesian school administrator in smart-casual attire, soft natural daylight, neutral off-white background, calm and trustworthy expression, subtle deep pine green and warm amber color harmony."
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0NnIAm-8L4n3qwrqEAkY0QmCveKhTaAvTCwc4siJF-XlzM2aqbP0LzMTRXJVGT-I77HtZF6R1bNyNAOmU5JdtphZL52fv8c9d4g19zBJmkZV-5EmboUi4ag39u3D7kZ9xYxFSl0Gfsc9KTe4xbLly4zs7l3x3YYvSIrLNSRc6ZCJvNQQR2XvWaUycMDBXmQtQWq2VduyfnHNcVKYTlXPnDZDKGuZG7sw6afmkdDZn"
+              />
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- Main Content Canvas -->
+      <main
+        class="mx-auto w-full max-w-7xl flex-1 space-y-space-lg px-margin-mobile pt-space-lg pb-32 md:px-margin"
+      >
+        <!-- 1) Breadcrumb & Page Title -->
+        <section class="space-y-2">
+          <nav
+            aria-label="Breadcrumb"
+            class="flex items-center gap-2 font-caption text-caption text-text-muted"
+          >
+            <a class="transition-colors hover:text-pine-deep" href="#">Pusat Import &amp; Export</a>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+            <a class="transition-colors hover:text-pine-deep" href="#">Import Data</a>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+            <span class="font-semibold text-text-primary">Data Siswa</span>
+          </nav>
+          <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h1 class="font-headline-lg text-headline-lg tracking-tight text-text-primary">
+                Import Data Siswa (students)
+              </h1>
+              <p class="mt-1 font-body-md text-body-md text-text-muted">
+                Tinjau hasil validasi otomatis sebelum menerapkan perubahan ke basis data sekolah.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full border border-amber-gold bg-amber-surface px-3 py-1.5 font-caption text-caption font-semibold text-amber-dark"
+              >
+                <span class="material-symbols-outlined text-[15px]">schedule</span>
+                <span>Sesi Validasi Aktif</span>
+              </span>
+            </div>
+          </div>
+        </section>
+        <!-- 2) Clean Horizontal 5-Step Stepper -->
+        <section
+          aria-label="Tahapan Import Data"
+          class="ambient-card overflow-x-auto rounded-[20px] border border-border-subtle bg-surface-card p-4 md:p-5"
+        >
+          <ol class="flex min-w-[720px] items-center justify-between gap-2">
+            <!-- Step 1: Completed -->
+            <li class="flex flex-1 items-center gap-2.5">
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-status-present text-pine-deep"
+              >
+                <span class="material-symbols-outlined text-[18px]">check</span>
+              </span>
+              <div class="min-w-0">
+                <div class="font-caption text-caption text-text-muted">Langkah 1</div>
+                <div class="truncate font-label-md text-label-md font-semibold text-text-primary">
+                  Pilih Entitas
+                </div>
+              </div>
+              <div class="mx-2 h-[2px] flex-1 bg-status-present"></div>
+            </li>
+            <!-- Step 2: Completed -->
+            <li class="flex flex-1 items-center gap-2.5">
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-status-present text-pine-deep"
+              >
+                <span class="material-symbols-outlined text-[18px]">check</span>
+              </span>
+              <div class="min-w-0">
+                <div class="font-caption text-caption text-text-muted">Langkah 2</div>
+                <div class="truncate font-label-md text-label-md font-semibold text-text-primary">
+                  Unggah File &amp; Template
+                </div>
+              </div>
+              <div class="mx-2 h-[2px] flex-1 bg-status-present"></div>
+            </li>
+            <!-- Step 3: Completed -->
+            <li class="flex flex-1 items-center gap-2.5">
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-status-present text-pine-deep"
+              >
+                <span class="material-symbols-outlined text-[18px]">check</span>
+              </span>
+              <div class="min-w-0">
+                <div class="font-caption text-caption text-text-muted">Langkah 3</div>
+                <div class="truncate font-label-md text-label-md font-semibold text-text-primary">
+                  Pemetaan Kolom
+                </div>
+              </div>
+              <div class="mx-2 h-[2px] flex-1 bg-pine-deep"></div>
+            </li>
+            <!-- Step 4: Active -->
+            <li aria-current="step" class="flex flex-1 items-center gap-2.5">
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pine-deep font-label-md text-label-md font-bold text-on-primary ring-4 ring-pine-light"
+              >
+                4
+              </span>
+              <div class="min-w-0">
+                <div class="font-caption text-caption font-semibold text-pine-deep">Langkah 4</div>
+                <div class="truncate font-label-md text-label-md font-bold text-pine-deep">
+                  Validasi Data
+                </div>
+              </div>
+              <div class="mx-2 h-[2px] flex-1 bg-border-subtle"></div>
+            </li>
+            <!-- Step 5: Upcoming -->
+            <li class="flex shrink-0 items-center gap-2.5">
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container font-label-md text-label-md font-semibold text-text-muted"
+              >
+                5
+              </span>
+              <div class="min-w-0">
+                <div class="font-caption text-caption text-text-muted">Langkah 5</div>
+                <div class="truncate font-label-md text-label-md text-text-muted">
+                  Konfirmasi &amp; Eksekusi
+                </div>
+              </div>
+            </li>
+          </ol>
+        </section>
+        <!-- 3) Compact File & Strategy Bar -->
+        <section
+          class="ambient-card flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-4 md:p-5 lg:flex-row lg:items-center"
+        >
+          <!-- Attached File Info -->
+          <div class="flex items-center gap-3.5">
+            <div
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pine-light text-pine-deep"
+            >
+              <span class="material-symbols-outlined text-[24px]">description</span>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-label-md text-label-md font-semibold text-text-primary"
+                  >Template_Data_Siswa_2025.xlsx</span
+                >
+                <span
+                  class="rounded-full bg-surface-container px-2 py-0.5 font-caption text-caption text-text-muted"
+                  >1.4 MB</span
+                >
+              </div>
+              <p class="mt-0.5 font-caption text-caption text-text-muted">
+                Diunggah oleh Administrator • 120 baris terdeteksi
+              </p>
+            </div>
+            <button
+              class="ml-2 h-9 shrink-0 rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-canvas-base"
+              type="button"
+            >
+              Ganti File
+            </button>
+          </div>
+          <!-- Import Strategy Selector -->
+          <div
+            class="flex flex-col gap-2.5 border-t border-border-subtle pt-3 sm:flex-row sm:items-center lg:border-t-0 lg:pt-0"
+          >
+            <span
+              class="font-caption text-caption font-semibold tracking-wider text-text-muted uppercase"
+              >Strategi Import:</span
+            >
+            <div
+              aria-label="Strategi Import"
+              class="inline-flex rounded-xl border border-border-subtle bg-canvas-base p-1"
+              role="radiogroup"
+            >
+              <button
+                class="strategy-btn rounded-lg px-3.5 py-1.5 font-label-md text-label-md text-text-muted transition-all hover:text-text-primary"
+                data-strategy="create"
+                type="button"
+              >
+                Create Only
+              </button>
+              <button
+                class="strategy-btn rounded-lg bg-pine-deep px-3.5 py-1.5 font-label-md text-label-md font-semibold text-on-primary shadow-sm transition-all"
+                data-strategy="upsert"
+                type="button"
+              >
+                Upsert / Update Existing
+              </button>
+            </div>
+            <span class="flex items-center gap-1 font-caption text-caption text-text-muted">
+              <span class="material-symbols-outlined text-[14px] text-pine-deep">key</span>
+              Cocokkan: <strong class="text-text-primary">NIS/NISN</strong>
+            </span>
+          </div>
+        </section>
+        <!-- 4) Validation Dashboard Strip (5 Clean Metrics) -->
+        <section
+          aria-label="Ringkasan Validasi"
+          class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+        >
+          <!-- Total Baris -->
+          <div class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-5">
+            <div class="flex items-center justify-between">
+              <span class="font-caption text-caption font-semibold text-text-muted"
+                >Total Baris</span
+              >
+              <span class="material-symbols-outlined text-[18px] text-text-muted">table_rows</span>
+            </div>
+            <div class="mt-2 font-headline-lg text-headline-lg text-text-primary">120</div>
+            <div class="mt-1 font-caption text-caption text-text-muted">100% terbaca</div>
+          </div>
+          <!-- Valid -->
+          <div class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-5">
+            <div class="flex items-center justify-between">
+              <span class="font-caption text-caption font-semibold text-text-muted">Valid</span>
+              <span
+                class="flex h-6 w-6 items-center justify-center rounded-full bg-status-present text-pine-deep"
+              >
+                <span class="material-symbols-outlined text-[15px]">check</span>
+              </span>
+            </div>
+            <div class="mt-2 font-headline-lg text-headline-lg text-pine-deep">110</div>
+            <div class="mt-1 font-caption text-caption text-text-muted">Siap diimport</div>
+          </div>
+          <!-- Peringatan -->
+          <div class="ambient-card rounded-[20px] border border-amber-gold bg-amber-surface p-5">
+            <div class="flex items-center justify-between">
+              <span class="font-caption text-caption font-semibold text-amber-dark"
+                >Peringatan</span
+              >
+              <span
+                class="flex h-6 w-6 items-center justify-center rounded-full bg-status-sick text-amber-dark"
+              >
+                <span class="material-symbols-outlined text-[15px]">warning</span>
+              </span>
+            </div>
+            <div class="mt-2 font-headline-lg text-headline-lg text-amber-dark">4</div>
+            <div class="mt-1 font-caption text-caption text-amber-dark">Perlu peninjauan</div>
+          </div>
+          <!-- Error -->
+          <div class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-5">
+            <div class="flex items-center justify-between">
+              <span class="font-caption text-caption font-semibold text-error">Error</span>
+              <span
+                class="flex h-6 w-6 items-center justify-center rounded-full bg-status-absent text-on-error-container"
+              >
+                <span class="material-symbols-outlined text-[15px]">close</span>
+              </span>
+            </div>
+            <div class="mt-2 font-headline-lg text-headline-lg text-error">6</div>
+            <div class="mt-1 font-caption text-caption text-text-muted">Gagal validasi</div>
+          </div>
+          <!-- Akan Diperbarui (Deep Pine Focus Card) -->
+          <div
+            class="ambient-card col-span-2 rounded-[20px] bg-pine-deep p-5 text-on-primary sm:col-span-1"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-caption text-caption font-semibold text-on-primary-container"
+                >Akan Diperbarui</span
+              >
+              <span class="material-symbols-outlined text-[18px] text-amber-gold">sync</span>
+            </div>
+            <div class="mt-2 font-headline-lg text-headline-lg text-amber-gold">18</div>
+            <div class="mt-1 font-caption text-caption text-on-primary-container">
+              Cocok via NIS/NISN
+            </div>
+          </div>
+        </section>
+        <!-- 5) Validation Preview Table -->
+        <section
+          class="ambient-card overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card"
+        >
+          <!-- Table Toolbar: Filter Tabs & Search -->
+          <div
+            class="flex flex-col justify-between gap-4 border-b border-border-subtle p-4 md:flex-row md:items-center md:p-5"
+          >
+            <div
+              aria-label="Filter Status Validasi"
+              class="flex flex-wrap items-center gap-2"
+              role="tablist"
+            >
+              <button
+                class="filter-tab rounded-full bg-pine-deep px-3.5 py-1.5 font-caption text-caption font-semibold text-on-primary transition-all"
+                data-filter="all"
+                type="button"
+              >
+                Semua 120
+              </button>
+              <button
+                class="filter-tab rounded-full bg-surface-container px-3.5 py-1.5 font-caption text-caption font-medium text-text-primary transition-all hover:bg-pine-light"
+                data-filter="valid"
+                type="button"
+              >
+                Valid 110
+              </button>
+              <button
+                class="filter-tab rounded-full bg-surface-container px-3.5 py-1.5 font-caption text-caption font-medium text-text-primary transition-all hover:bg-amber-surface"
+                data-filter="warning"
+                type="button"
+              >
+                Peringatan 4
+              </button>
+              <button
+                class="filter-tab rounded-full bg-surface-container px-3.5 py-1.5 font-caption text-caption font-medium text-text-primary transition-all hover:bg-error-container"
+                data-filter="error"
+                type="button"
+              >
+                Error 6
+              </button>
+            </div>
+            <div class="relative w-full md:w-72">
+              <span
+                class="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                >search</span
+              >
+              <input
+                class="h-10 w-full rounded-xl border border-border-control bg-surface-card pr-4 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                id="tableSearch"
+                placeholder="Cari NIS/NISN atau nama siswa..."
+                type="text"
+              />
+            </div>
+          </div>
+          <!-- Responsive Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr
+                  class="border-b border-border-subtle bg-canvas-base font-eyebrow text-eyebrow text-text-muted uppercase"
+                >
+                  <th class="w-24 px-5 py-3.5">No Baris</th>
+                  <th class="px-5 py-3.5">NIS/NISN</th>
+                  <th class="px-5 py-3.5">Nama Siswa</th>
+                  <th class="px-5 py-3.5">Kelas Tujuan</th>
+                  <th class="px-5 py-3.5">Status Validasi</th>
+                  <th class="px-5 py-3.5">Keterangan &amp; Solusi Rekomendasi</th>
+                </tr>
+              </thead>
+              <tbody
+                class="divide-y divide-border-subtle font-label-md text-label-md"
+                id="validationTableBody"
+              >
+                <!-- Row 1: Error - NIS Wajib -->
+                <tr
+                  class="table-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-status="error"
+                >
+                  <td class="px-5 py-4 font-semibold text-text-muted">#04</td>
+                  <td class="px-5 py-4 font-medium text-error italic">— Kosong —</td>
+                  <td class="px-5 py-4 font-semibold text-text-primary">Raka Pratama Wijaya</td>
+                  <td class="px-5 py-4 text-text-primary">VII-A</td>
+                  <td class="px-5 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-absent px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]">close</span>
+                      NIS Wajib
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 text-text-muted">
+                    <span class="font-medium text-text-primary"
+                      >Kolom NIS/NISN tidak boleh kosong.</span
+                    >
+                    Lengkapi NIS pada file Excel atau lewati baris ini.
+                  </td>
+                </tr>
+                <!-- Row 2: Warning - Duplikat NIS -->
+                <tr
+                  class="table-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-status="warning"
+                >
+                  <td class="px-5 py-4 font-semibold text-text-muted">#12</td>
+                  <td class="px-5 py-4 font-medium text-text-primary">202401088 / 0094812011</td>
+                  <td class="px-5 py-4 font-semibold text-text-primary">Siti Aisyah Putri</td>
+                  <td class="px-5 py-4 text-text-primary">VIII-B</td>
+                  <td class="px-5 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-sick px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]">warning</span>
+                      Duplikat NIS
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 text-text-muted">
+                    <span class="font-medium text-text-primary"
+                      >NIS sudah terdaftar di sistem.</span
+                    >
+                    Data kelas &amp; profil akan diperbarui otomatis (Upsert).
+                  </td>
+                </tr>
+                <!-- Row 3: Error - Format Salah -->
+                <tr
+                  class="table-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-status="error"
+                >
+                  <td class="px-5 py-4 font-semibold text-text-muted">#19</td>
+                  <td class="px-5 py-4 font-medium text-text-primary">202401102 / 0095120045</td>
+                  <td class="px-5 py-4 font-semibold text-text-primary">Budi Santoso</td>
+                  <td class="px-5 py-4 font-medium text-error">Kelas 99-Z</td>
+                  <td class="px-5 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-absent px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]">close</span>
+                      Format Salah
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 text-text-muted">
+                    <span class="font-medium text-text-primary"
+                      >Rombel "Kelas 99-Z" tidak ditemukan.</span
+                    >
+                    Gunakan format baku seperti
+                    <code
+                      class="rounded bg-surface-container px-1.5 py-0.5 font-caption text-pine-deep"
+                      >IX-A</code
+                    >.
+                  </td>
+                </tr>
+                <!-- Row 4: Valid -->
+                <tr
+                  class="table-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-status="valid"
+                >
+                  <td class="px-5 py-4 font-semibold text-text-muted">#21</td>
+                  <td class="px-5 py-4 font-medium text-text-primary">202501001 / 0102849102</td>
+                  <td class="px-5 py-4 font-semibold text-text-primary">Nadia Kusuma Wardani</td>
+                  <td class="px-5 py-4 text-text-primary">VII-C</td>
+                  <td class="px-5 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]">check</span>
+                      Valid
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 text-text-muted">
+                    Data lengkap dan siap ditambahkan sebagai siswa baru.
+                  </td>
+                </tr>
+                <!-- Row 5: Valid -->
+                <tr
+                  class="table-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-status="valid"
+                >
+                  <td class="px-5 py-4 font-semibold text-text-muted">#22</td>
+                  <td class="px-5 py-4 font-medium text-text-primary">202501002 / 0103918274</td>
+                  <td class="px-5 py-4 font-semibold text-text-primary">Dimas Bagus Prasetyo</td>
+                  <td class="px-5 py-4 text-text-primary">VII-C</td>
+                  <td class="px-5 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]">check</span>
+                      Valid
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 text-text-muted">
+                    Data lengkap dan siap ditambahkan sebagai siswa baru.
+                  </td>
+                </tr>
+                <!-- Row 6: Warning - Duplikat NIS -->
+                <tr
+                  class="table-row transition-colors duration-150 hover:bg-canvas-base"
+                  data-status="warning"
+                >
+                  <td class="px-5 py-4 font-semibold text-text-muted">#34</td>
+                  <td class="px-5 py-4 font-medium text-text-primary">202401045 / 0091128394</td>
+                  <td class="px-5 py-4 font-semibold text-text-primary">Muhammad Farhan</td>
+                  <td class="px-5 py-4 text-text-primary">IX-B</td>
+                  <td class="px-5 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-sick px-3 py-1 font-caption text-caption font-medium text-text-primary"
+                    >
+                      <span class="material-symbols-outlined text-[14px]">warning</span>
+                      Duplikat NIS
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 text-text-muted">
+                    <span class="font-medium text-text-primary"
+                      >NIS sudah terdaftar di sistem.</span
+                    >
+                    Data rombel akan diperbarui ke IX-B.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Table Footer -->
+          <div
+            class="flex items-center justify-between border-t border-border-subtle bg-canvas-base px-5 py-3.5 font-caption text-caption text-text-muted"
+          >
+            <span id="tableCountInfo">Menampilkan 6 dari 120 baris pratinjau</span>
+            <span>Gunakan filter di atas untuk meninjau baris bermasalah</span>
+          </div>
+        </section>
+      </main>
+      <!-- 6) Sticky Bottom Action Bar -->
+      <footer
+        class="sticky-bar-shadow sticky bottom-0 z-20 border-t border-border-subtle bg-surface-card"
+      >
+        <div
+          class="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-margin-mobile py-4 md:flex-row md:items-center md:px-margin"
+        >
+          <label class="flex cursor-pointer items-center gap-3 select-none">
+            <input
+              checked=""
+              class="h-5 w-5 cursor-pointer rounded-[6px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+              id="skipErrorsCheckbox"
+              type="checkbox"
+            />
+            <span class="font-label-md text-label-md font-medium text-text-primary">
+              Lewati 6 baris error dan import 114 baris valid
+            </span>
+          </label>
+          <div class="flex items-center justify-end gap-3">
+            <button
+              class="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all duration-150 hover:bg-canvas-base active:scale-[0.98]"
+              type="button"
+            >
+              Kembali ke Pemetaan
+            </button>
+            <button
+              class="flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:-translate-y-0.5 hover:bg-pine-hover active:scale-[0.98]"
+              id="confirmImportBtn"
+              type="button"
+            >
+              <span>Konfirmasi &amp; Eksekusi Import</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script>
+      // Filter tabs logic
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      const tableRows = document.querySelectorAll('.table-row');
+      const searchInput = document.getElementById('tableSearch');
+      const tableCountInfo = document.getElementById('tableCountInfo');
+
+      let currentFilter = 'all';
+
+      function applyFilters() {
+        const query = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        tableRows.forEach((row) => {
+          const status = row.getAttribute('data-status');
+          const text = row.innerText.toLowerCase();
+          const matchesFilter = currentFilter === 'all' || status === currentFilter;
+          const matchesSearch = text.includes(query);
+
+          if (matchesFilter && matchesSearch) {
+            row.style.display = '';
+            visibleCount++;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        tableCountInfo.textContent = `Menampilkan ${visibleCount} baris yang cocok`;
+      }
+
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          currentFilter = tab.getAttribute('data-filter');
+          filterTabs.forEach((t) => {
+            t.classList.remove('bg-pine-deep', 'text-on-primary', 'font-semibold');
+            t.classList.add('bg-surface-container', 'text-text-primary', 'font-medium');
+          });
+          tab.classList.remove('bg-surface-container', 'text-text-primary', 'font-medium');
+          tab.classList.add('bg-pine-deep', 'text-on-primary', 'font-semibold');
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+
+      // Strategy selector toggle
+      const strategyBtns = document.querySelectorAll('.strategy-btn');
+      strategyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          strategyBtns.forEach((b) => {
+            b.classList.remove('bg-pine-deep', 'text-on-primary', 'font-semibold', 'shadow-sm');
+            b.classList.add('text-text-muted');
+          });
+          btn.classList.remove('text-text-muted');
+          btn.classList.add('bg-pine-deep', 'text-on-primary', 'font-semibold', 'shadow-sm');
+        });
+      });
+
+      // Mobile sidebar toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const sidebar = document.getElementById('sidebar');
+      if (mobileMenuBtn && sidebar) {
+        mobileMenuBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+    </script>
+  </body>
+</html>

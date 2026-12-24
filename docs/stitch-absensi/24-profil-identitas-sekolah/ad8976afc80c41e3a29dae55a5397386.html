@@ -1,0 +1,682 @@
+<!doctype html>
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Profil &amp; Identitas Sekolah — Attendly</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'amber-surface': '#FDF8ED',
+              tertiary: '#0c2721',
+              'amber-hover': '#E5BB5A',
+              'surface-container': '#edeeed',
+              'on-tertiary': '#ffffff',
+              'surface-container-low': '#f3f4f3',
+              'tertiary-fixed': '#cbe9df',
+              'on-tertiary-fixed': '#05201a',
+              secondary: '#785a00',
+              'secondary-container': '#ffd576',
+              'surface-card': '#FFFFFF',
+              'error-container': '#ffdad6',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'pine-light': '#E9F0EE',
+              'surface-bright': '#f9f9f8',
+              'canvas-base': '#F8F9F8',
+              'inverse-primary': '#a6cfc3',
+              'surface-tint': '#3f665b',
+              'on-primary': '#ffffff',
+              'on-secondary-fixed-variant': '#5b4300',
+              surface: '#f9f9f8',
+              'pine-deep': '#173F36',
+              'on-secondary-container': '#795a00',
+              'surface-container-lowest': '#ffffff',
+              'primary-fixed': '#c1ebde',
+              'on-secondary': '#ffffff',
+              background: '#f9f9f8',
+              'inverse-on-surface': '#f0f1f0',
+              'border-subtle': '#E4E8E6',
+              'secondary-fixed': '#ffdf9b',
+              'primary-container': '#173f36',
+              primary: '#002921',
+              'on-secondary-fixed': '#251a00',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-absent': '#E7B9B9',
+              'status-permission': '#C7D5E5',
+              'surface-container-highest': '#e1e3e2',
+              'border-control': '#D4DAD7',
+              'on-error-container': '#93000a',
+              'on-tertiary-container': '#8ca89f',
+              'amber-dark': '#7A5E12',
+              'on-tertiary-fixed-variant': '#324c45',
+              outline: '#717975',
+              'surface-variant': '#e1e3e2',
+              error: '#ba1a1a',
+              'text-primary': '#111816',
+              'secondary-fixed-dim': '#eac165',
+              'amber-gold': '#F2C96C',
+              'tertiary-container': '#233d36',
+              'text-muted': '#6E7A76',
+              'surface-container-high': '#e7e8e7',
+              'on-surface': '#191c1c',
+              'status-active': '#D9A7E8',
+              'status-sick': '#E9D9A7',
+              'surface-dim': '#d9dad9',
+              'pine-hover': '#1F4F44',
+              'status-present': '#C5DCD8',
+              'outline-variant': '#c0c8c4',
+              'on-primary-fixed-variant': '#274e44',
+              'on-primary-fixed': '#00201a',
+              'inverse-surface': '#2e3131',
+              'on-background': '#191c1c',
+              'on-surface-variant': '#414846',
+              'on-error': '#ffffff',
+              'on-primary-container': '#82aa9e',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-md': '1rem',
+              'gutter-mobile': '0.75rem',
+              'space-2xl': '3rem',
+              'space-lg': '1.5rem',
+              'space-xl': '2rem',
+              'space-sm': '0.5rem',
+              'space-3xl': '4.5rem',
+              margin: '2rem',
+              gutter: '1.25rem',
+              'space-xs': '0.25rem',
+              'margin-mobile': '1rem',
+            },
+            fontFamily: {
+              'headline-sm': ['Inter'],
+              'body-lg': ['Inter'],
+              'headline-lg': ['Inter'],
+              'display-hero': ['Inter'],
+              'body-md': ['Inter'],
+              'label-md': ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              caption: ['Inter'],
+              eyebrow: ['Inter'],
+              'headline-xl': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+            },
+            fontSize: {
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f9f9f8;
+        color: #111816;
+      }
+      .ambient-card {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+      .nav-shadow {
+        box-shadow: 0 2px 12px rgba(23, 63, 54, 0.04);
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-text-primary antialiased">
+    <div class="flex min-h-screen">
+      <aside
+        class="fixed top-0 left-0 z-30 flex h-screen w-64 flex-col justify-between bg-primary-container px-space-md py-space-lg shadow-none dark:bg-pine-deep"
+      >
+        <div>
+          <div class="mb-10 flex items-center gap-3 px-2">
+            <div
+              aria-label="Logo Attendly"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-headline-sm text-headline-sm font-bold text-pine-deep"
+            >
+              A
+            </div>
+            <div class="flex flex-col">
+              <span
+                class="font-headline-sm text-headline-sm leading-none text-on-primary dark:text-on-primary"
+                >Attendly</span
+              >
+              <span class="mt-1 font-caption text-caption text-on-primary-container"
+                >Admin Workspace</span
+              >
+            </div>
+          </div>
+          <nav aria-label="Navigasi Utama" class="flex flex-col gap-1.5">
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">dashboard</span>
+              <span class="font-label-md text-label-md">Pusat Kendali</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">groups</span>
+              <span class="font-label-md text-label-md">Master Data &amp; Rombel</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">fact_check</span>
+              <span class="font-label-md text-label-md">Presensi &amp; Regulasi</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl bg-pine-hover px-3 py-2.5 font-bold text-amber-gold transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-amber-gold dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                style="font-variation-settings: 'FILL' 1"
+                >admin_panel_settings</span
+              >
+              <span class="font-label-md text-label-md">Governance &amp; Root</span>
+            </a>
+          </nav>
+        </div>
+        <div
+          class="rounded-xl border border-on-primary-container/20 bg-tertiary-container/70 px-3 py-3"
+        >
+          <p class="font-caption text-caption text-on-primary-container">Akses Root Aktif</p>
+          <p class="mt-0.5 font-label-md text-label-md text-on-primary">Profil Sekolah</p>
+        </div>
+      </aside>
+      <div class="ml-64 flex min-h-screen flex-1 flex-col">
+        <header class="nav-shadow sticky top-0 z-20 bg-surface-card dark:bg-inverse-surface">
+          <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-margin">
+            <div class="flex items-center gap-3">
+              <span
+                class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+                >SMP Negeri 1 Harapan Bangsa</span
+              >
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="relative hidden lg:block">
+                <span
+                  class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                  >search</span
+                >
+                <input
+                  class="h-9 w-60 rounded-xl border border-border-subtle bg-surface-container-low pr-3 pl-9 font-caption text-caption text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  placeholder="Cari pengaturan atau data..."
+                  type="text"
+                />
+              </div>
+              <span
+                class="inline-flex items-center rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption text-pine-deep"
+              >
+                Tahun Ajaran 2024/2025
+              </span>
+              <button
+                aria-label="Notifikasi"
+                class="flex h-9 w-9 items-center justify-center rounded-xl text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[20px]">notifications</span>
+              </button>
+              <div class="flex items-center gap-2.5 pl-2">
+                <img
+                  alt="Profil Administrator"
+                  class="h-9 w-9 rounded-full border border-border-subtle object-cover"
+                  data-alt="A clean editorial portrait of an Indonesian school administrator in smart casual attire, warm natural daylight, soft neutral ivory background, calm and authoritative expression, Scandinavian minimalist SaaS aesthetic with subtle forest green and warm amber tones."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBx7sn3Y9ZhO9xRLGPZpDJaoVS51nGRBedpMfNmvr201x8oHqNQtXDIqUx5AX97Bzsj30eE-hvLnh1JVjQ01uRB4D-6_xMRIvDRblPMxroiOmzUOleDO5EffGwA4JjSsXXI9nuxqVZuIa0qXLpSSslsNHI12LuiYevIyomTsUpj5FcEiy5Y_QXQHYJP4BJDLu3_J2oCIWR00WPEf8NUTNsObzyp8mmB_jzoRdX8GdSZ"
+                />
+              </div>
+            </div>
+          </div>
+        </header>
+        <main class="mx-auto w-full max-w-[1240px] flex-1 px-margin py-space-xl">
+          <div class="mb-space-xl flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <p class="mb-2 font-eyebrow text-eyebrow text-text-muted">
+                GOVERNANCE &amp; ROOT • IDENTITAS INSTITUSI
+              </p>
+              <h1 class="font-headline-lg text-headline-lg text-text-primary">
+                Profil &amp; Identitas Sekolah
+              </h1>
+              <p class="mt-2 max-w-2xl font-body-md text-body-md text-text-muted">
+                Kelola identitas institusi dan konfigurasi dasar sekolah yang digunakan di seluruh
+                platform Attendly.
+              </p>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-3">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3.5 py-1.5 font-caption text-caption text-text-primary"
+              >
+                <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                Konfigurasi Terverifikasi
+              </span>
+              <button
+                class="h-[44px] rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:-translate-y-0.5 hover:bg-pine-hover active:scale-[0.98]"
+                id="topSaveBtn"
+                type="button"
+              >
+                Simpan Perubahan
+              </button>
+            </div>
+          </div>
+          <section
+            class="ambient-card relative mb-space-xl overflow-hidden rounded-[20px] bg-pine-deep p-space-xl"
+          >
+            <div
+              class="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-amber-gold/10"
+            ></div>
+            <div
+              class="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center"
+            >
+              <div class="flex items-start gap-6 sm:items-center">
+                <div
+                  class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-amber-gold/40 bg-tertiary-container"
+                >
+                  <span
+                    class="font-headline-lg text-headline-lg tracking-tight text-amber-gold"
+                    id="heroMonogram"
+                    >SN</span
+                  >
+                </div>
+                <div>
+                  <span class="mb-1.5 block font-eyebrow text-eyebrow text-amber-gold"
+                    >IDENTITAS RESMI TERDAFTAR</span
+                  >
+                  <h2
+                    class="font-headline-sm text-headline-sm text-on-primary sm:font-headline-lg sm:text-headline-lg"
+                    id="heroSchoolName"
+                  >
+                    SMP Negeri 1 Harapan Bangsa
+                  </h2>
+                  <div
+                    class="mt-2.5 inline-flex items-center gap-2 rounded-lg border border-on-primary-container/25 bg-tertiary-container px-3 py-1"
+                  >
+                    <span class="font-caption text-caption text-on-primary-container">NPSN:</span>
+                    <span
+                      class="font-label-md text-label-md tracking-wider text-amber-gold tabular-nums"
+                      id="heroNpsn"
+                      >20219845</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <div
+                class="grid shrink-0 grid-cols-1 gap-4 border-t border-on-primary-container/20 pt-5 sm:grid-cols-3 lg:grid-cols-1 lg:gap-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 lg:text-right"
+              >
+                <div>
+                  <p class="font-caption text-caption text-on-primary-container">
+                    Jenjang Pendidikan
+                  </p>
+                  <p
+                    class="mt-0.5 font-label-md text-label-md font-semibold text-on-primary"
+                    id="heroJenjang"
+                  >
+                    SMP
+                  </p>
+                </div>
+                <div>
+                  <p class="font-caption text-caption text-on-primary-container">
+                    Zona Waktu Aktif
+                  </p>
+                  <p
+                    class="mt-0.5 font-label-md text-label-md font-semibold text-amber-gold"
+                    id="heroTimezone"
+                  >
+                    Asia/Jakarta • WIB
+                  </p>
+                </div>
+                <div>
+                  <p class="font-caption text-caption text-on-primary-container">Terdaftar Sejak</p>
+                  <p class="mt-0.5 font-label-md text-label-md text-on-primary">12 Juli 2024</p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div class="grid grid-cols-12 gap-gutter">
+            <div class="col-span-12 lg:col-span-7">
+              <div
+                class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+              >
+                <div class="mb-6 border-b border-border-subtle pb-5">
+                  <h3 class="font-headline-sm text-headline-sm text-text-primary">
+                    Identitas Resmi Sekolah
+                  </h3>
+                  <p class="mt-1 font-caption text-caption text-text-muted">
+                    Data pokok institusi yang terhubung dengan pelaporan presensi dan administrasi.
+                  </p>
+                </div>
+                <form class="space-y-6" id="identityForm">
+                  <div>
+                    <label
+                      class="mb-2 block font-label-md text-label-md text-text-primary"
+                      for="schoolNameInput"
+                      >Nama Sekolah</label
+                    >
+                    <input
+                      class="h-[44px] w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+                      id="schoolNameInput"
+                      maxlength="120"
+                      type="text"
+                      value="SMP Negeri 1 Harapan Bangsa"
+                    />
+                    <p class="mt-1.5 font-caption text-caption text-text-muted">
+                      Maksimal 120 karakter sesuai standar database.
+                    </p>
+                  </div>
+                  <div>
+                    <label
+                      class="mb-2 block font-label-md text-label-md text-text-primary"
+                      for="npsnInput"
+                      >NPSN (Nomor Pokok Sekolah Nasional)</label
+                    >
+                    <input
+                      class="h-[44px] w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md tracking-wider text-text-primary tabular-nums transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+                      id="npsnInput"
+                      maxlength="8"
+                      type="text"
+                      value="20219845"
+                    />
+                    <p class="mt-1.5 font-caption text-caption text-text-muted">
+                      Harus terdiri dari tepat 8 digit angka dan bersifat unik.
+                    </p>
+                    <div
+                      class="mt-3 flex items-start gap-2.5 rounded-xl border border-amber-gold bg-amber-surface p-3.5"
+                    >
+                      <span
+                        class="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-amber-dark"
+                        >info</span
+                      >
+                      <p class="font-caption text-caption text-amber-dark">
+                        Perubahan NPSN memerlukan konfirmasi karena menjadi identitas unik sekolah.
+                      </p>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-2 block font-label-md text-label-md text-text-primary"
+                      >Jenjang Pendidikan</label
+                    >
+                    <div
+                      aria-label="Jenjang Pendidikan"
+                      class="grid grid-cols-4 gap-2.5"
+                      role="radiogroup"
+                    >
+                      <button
+                        class="jenjang-btn h-[44px] rounded-xl border border-border-control bg-surface-card font-label-md text-label-md text-text-primary transition-all hover:bg-surface-container-low"
+                        data-jenjang="SD"
+                        type="button"
+                      >
+                        SD
+                      </button>
+                      <button
+                        class="jenjang-btn h-[44px] rounded-xl border border-pine-deep bg-pine-deep font-label-md text-label-md font-semibold text-on-primary transition-all"
+                        data-jenjang="SMP"
+                        type="button"
+                      >
+                        SMP
+                      </button>
+                      <button
+                        class="jenjang-btn h-[44px] rounded-xl border border-border-control bg-surface-card font-label-md text-label-md text-text-primary transition-all hover:bg-surface-container-low"
+                        data-jenjang="SMA"
+                        type="button"
+                      >
+                        SMA
+                      </button>
+                      <button
+                        class="jenjang-btn h-[44px] rounded-xl border border-border-control bg-surface-card font-label-md text-label-md text-text-primary transition-all hover:bg-surface-container-low"
+                        data-jenjang="SMK"
+                        type="button"
+                      >
+                        SMK
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="flex items-center justify-end gap-3 border-t border-border-subtle pt-5"
+                  >
+                    <button
+                      class="h-[44px] rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all duration-150 hover:bg-canvas-base"
+                      id="cancelBtn"
+                      type="button"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      class="h-[44px] rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:-translate-y-0.5 hover:bg-pine-hover active:scale-[0.98]"
+                      type="submit"
+                    >
+                      Simpan Identitas
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="col-span-12 flex flex-col gap-gutter lg:col-span-5">
+              <div
+                class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+              >
+                <h3 class="font-headline-sm text-headline-sm text-text-primary">
+                  Konfigurasi Zona Waktu
+                </h3>
+                <p class="mt-1.5 mb-5 font-caption text-caption text-text-muted">
+                  Zona waktu digunakan sebagai acuan waktu pencatatan aktivitas dan kehadiran
+                  sekolah.
+                </p>
+                <div class="mb-5">
+                  <label
+                    class="mb-2 block font-label-md text-label-md text-text-primary"
+                    for="timezoneSelect"
+                    >Zona Waktu IANA</label
+                  >
+                  <select
+                    class="h-[44px] w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary transition-all focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+                    id="timezoneSelect"
+                  >
+                    <option data-abbr="WIB" data-time="08:42 WIB" selected="" value="Asia/Jakarta">
+                      Asia/Jakarta (WIB — UTC+7)
+                    </option>
+                    <option data-abbr="WITA" data-time="09:42 WITA" value="Asia/Makassar">
+                      Asia/Makassar (WITA — UTC+8)
+                    </option>
+                    <option data-abbr="WIT" data-time="10:42 WIT" value="Asia/Jayapura">
+                      Asia/Jayapura (WIT — UTC+9)
+                    </option>
+                  </select>
+                </div>
+                <div class="rounded-2xl border border-border-subtle bg-pine-light/70 p-4">
+                  <div class="mb-2 flex items-center justify-between">
+                    <span class="font-caption text-caption font-semibold text-pine-deep"
+                      >Waktu Lokal Sekolah Saat Ini</span
+                    >
+                    <span class="font-caption text-caption text-text-muted" id="previewZoneLabel"
+                      >Asia/Jakarta</span
+                    >
+                  </div>
+                  <div class="flex items-baseline justify-between">
+                    <span class="font-label-md text-label-md text-text-primary"
+                      >Senin, 14 Oktober 2024</span
+                    >
+                    <span
+                      class="font-headline-sm text-headline-sm text-pine-deep tabular-nums"
+                      id="previewTime"
+                      >08:42 WIB</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <div
+                class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+              >
+                <h3 class="mb-4 font-headline-sm text-headline-sm text-text-primary">
+                  Ringkasan &amp; Metadata
+                </h3>
+                <div class="divide-y divide-border-subtle">
+                  <div class="flex items-center justify-between gap-4 py-3">
+                    <span class="font-caption text-caption text-text-muted"
+                      >Status Validasi NPSN</span
+                    >
+                    <span class="font-caption text-caption font-semibold text-pine-deep"
+                      >Valid (8 Digit Numerik)</span
+                    >
+                  </div>
+                  <div class="flex items-center justify-between gap-4 py-3">
+                    <span class="font-caption text-caption text-text-muted">Acuan Zona Waktu</span>
+                    <span
+                      class="font-caption text-caption font-semibold text-text-primary"
+                      id="metaTimezone"
+                      >IANA Valid (Asia/Jakarta)</span
+                    >
+                  </div>
+                  <div class="flex items-center justify-between gap-4 py-3">
+                    <span class="font-caption text-caption text-text-muted"
+                      >Tanggal Pembuatan Akun (created_at)</span
+                    >
+                    <span class="font-caption text-caption text-text-primary tabular-nums"
+                      >12 Juli 2024, 09:15 WIB</span
+                    >
+                  </div>
+                </div>
+                <div class="mt-4 border-t border-border-subtle pt-3">
+                  <a
+                    class="inline-flex items-center font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:text-pine-hover"
+                    href="#"
+                  >
+                    Lihat Riwayat Perubahan di Audit Log →
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div
+      class="fixed right-6 bottom-6 z-50 hidden items-center gap-2.5 rounded-xl bg-pine-deep px-4 py-3 font-label-md text-label-md text-on-primary shadow-lg"
+      id="toast"
+    >
+      <span class="material-symbols-outlined text-[20px] text-amber-gold">check_circle</span>
+      <span>Perubahan identitas sekolah berhasil disimpan.</span>
+    </div>
+    <script>
+      const jenjangButtons = document.querySelectorAll('.jenjang-btn');
+      const heroJenjang = document.getElementById('heroJenjang');
+      const timezoneSelect = document.getElementById('timezoneSelect');
+      const previewZoneLabel = document.getElementById('previewZoneLabel');
+      const previewTime = document.getElementById('previewTime');
+      const heroTimezone = document.getElementById('heroTimezone');
+      const metaTimezone = document.getElementById('metaTimezone');
+      const schoolNameInput = document.getElementById('schoolNameInput');
+      const heroSchoolName = document.getElementById('heroSchoolName');
+      const npsnInput = document.getElementById('npsnInput');
+      const heroNpsn = document.getElementById('heroNpsn');
+      const identityForm = document.getElementById('identityForm');
+      const topSaveBtn = document.getElementById('topSaveBtn');
+      const toast = document.getElementById('toast');
+
+      jenjangButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          jenjangButtons.forEach((b) => {
+            b.classList.remove(
+              'border-pine-deep',
+              'bg-pine-deep',
+              'text-on-primary',
+              'font-semibold',
+            );
+            b.classList.add('border-border-control', 'bg-surface-card', 'text-text-primary');
+          });
+          btn.classList.remove('border-border-control', 'bg-surface-card', 'text-text-primary');
+          btn.classList.add('border-pine-deep', 'bg-pine-deep', 'text-on-primary', 'font-semibold');
+          heroJenjang.textContent = btn.dataset.jenjang;
+        });
+      });
+
+      timezoneSelect.addEventListener('change', () => {
+        const selected = timezoneSelect.options[timezoneSelect.selectedIndex];
+        const zone = selected.value;
+        const abbr = selected.dataset.abbr;
+        const time = selected.dataset.time;
+
+        previewZoneLabel.textContent = zone;
+        previewTime.textContent = time;
+        heroTimezone.textContent = `${zone} • ${abbr}`;
+        metaTimezone.textContent = `IANA Valid (${zone})`;
+      });
+
+      function showToast() {
+        heroSchoolName.textContent = schoolNameInput.value.trim() || 'SMP Negeri 1 Harapan Bangsa';
+        heroNpsn.textContent = npsnInput.value.trim() || '20219845';
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3000);
+      }
+
+      identityForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showToast();
+      });
+
+      topSaveBtn.addEventListener('click', showToast);
+    </script>
+  </body>
+</html>

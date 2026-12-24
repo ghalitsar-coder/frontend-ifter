@@ -20,7 +20,11 @@ type StudentInput = StudentIdentity & {
   class_id: number;
   tgl_masuk: string;
 };
-type MasterStudent = Omit<StudentIdentity, 'nis'> & {
+type StudentUpdateInput = StudentIdentity & {
+  nisn?: string;
+  no_hp_ortu?: string;
+};
+export type MasterStudent = Omit<StudentIdentity, 'nis'> & {
   id: number;
   nis: string | null;
   nisn: string | null;
@@ -51,7 +55,7 @@ export type MasterStaff = StaffIdentity & {
 };
 
 type SubjectInput = { kode: string; nama: string };
-export type MasterSubject = SubjectInput & { id: number };
+export type MasterSubject = SubjectInput & { id: number; is_active: boolean; is_shared: boolean };
 type MasterAssignment = { id: number; class_id: number; subject_id: number; teacher_id: number };
 type HolidayInput = {
   academic_year_id: number;
@@ -62,7 +66,7 @@ type HolidayInput = {
 export type MasterHoliday = HolidayInput & { id: number };
 
 export type MasterData = {
-  school: { id: number; nama: string; jenjang: string };
+  school: { id: number; nama: string; jenjang: string; time_zone: string };
   academic_years: AcademicYearRecord[];
   classes: MasterClass[];
   students: MasterStudent[];
@@ -101,14 +105,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 async function write<T extends { id: number }>(options: {
   path: string;
-  body: object;
-  method: 'POST' | 'PUT';
+  body?: object;
+  method: 'POST' | 'PUT' | 'DELETE';
 }) {
-  const result = await request<T>(options.path, {
-    body: JSON.stringify(options.body),
-    headers: { 'Content-Type': 'application/json' },
-    method: options.method,
-  });
+  const result = await request<T>(
+    options.path,
+    options.body === undefined
+      ? { method: options.method }
+      : {
+          body: JSON.stringify(options.body),
+          headers: { 'Content-Type': 'application/json' },
+          method: options.method,
+        },
+  );
   if (!Number.isSafeInteger(result.id) || result.id <= 0) {
     throw invalidResponse();
   }
@@ -145,6 +154,14 @@ export async function createAcademicYear(body: AcademicYearInput) {
   return await write<AcademicYearRecord>({ path: '/academic-years', body, method: 'POST' });
 }
 
+export async function updateAcademicYear(id: number, body: AcademicYearInput) {
+  return await write<AcademicYearRecord>({ path: `/academic-years/${id}`, body, method: 'PUT' });
+}
+
+export async function deleteAcademicYear(id: number) {
+  return await write<AcademicYearRecord>({ path: `/academic-years/${id}`, method: 'DELETE' });
+}
+
 export async function activateAcademicYear(id: number) {
   return await write<AcademicYearRecord>({
     path: `/academic-years/${id}/active`,
@@ -155,6 +172,14 @@ export async function activateAcademicYear(id: number) {
 
 export async function createMasterClass(body: ClassInput) {
   return await write<MasterClass>({ path: '/classes', body, method: 'POST' });
+}
+
+export async function updateMasterClass(id: number, body: { nama_kelas: string; tingkat: number }) {
+  return await write<MasterClass>({ path: `/classes/${id}`, body, method: 'PUT' });
+}
+
+export async function deleteMasterClass(id: number) {
+  return await write<MasterClass>({ path: `/classes/${id}`, method: 'DELETE' });
 }
 
 export async function setHomeroomTeacher(
@@ -173,6 +198,14 @@ export async function createStudent(body: StudentInput) {
   return await write<MasterStudent>({ path: '/students', body, method: 'POST' });
 }
 
+export async function updateStudent(id: number, body: StudentUpdateInput) {
+  return await write<MasterStudent>({ path: `/students/${id}`, body, method: 'PUT' });
+}
+
+export async function deactivateStudent(id: number) {
+  return await write<MasterStudent>({ path: `/students/${id}`, method: 'DELETE' });
+}
+
 export async function setStudentEnrollment(
   id: number,
   body: {
@@ -186,6 +219,13 @@ export async function setStudentEnrollment(
 
 export async function createStaff(body: StaffInput) {
   return await write<MasterStaff>({ path: '/staff', body, method: 'POST' });
+}
+
+export async function updateStaffProfile(
+  id: number,
+  body: { nama: string; nip?: string; jabatan?: string; no_hp?: string },
+) {
+  return await write<MasterStaff>({ path: `/staff/${id}`, body, method: 'PUT' });
 }
 
 export async function updateStaffAccess(
@@ -228,6 +268,24 @@ export async function createSubject(body: SubjectInput) {
   return await write<MasterSubject>({ path: '/subjects', body, method: 'POST' });
 }
 
+export async function updateSubject(
+  id: number,
+  body: { kode: string; nama: string; is_active: boolean },
+) {
+  return await write<MasterSubject>({ path: `/subjects/${id}`, body, method: 'PUT' });
+}
+
+export async function unassignSubject(options: { classId: number; subjectId: number }) {
+  const result = await request<{ class_id: number; subject_id: number }>(
+    `/classes/${options.classId}/subjects/${options.subjectId}`,
+    { method: 'DELETE' },
+  );
+  if (result.class_id !== options.classId || result.subject_id !== options.subjectId) {
+    throw invalidResponse();
+  }
+  return result;
+}
+
 export async function assignSubject(options: {
   onlyIfEmpty?: boolean;
   classId: number;
@@ -243,4 +301,16 @@ export async function assignSubject(options: {
 
 export async function createHoliday(body: HolidayInput) {
   return await write<MasterHoliday>({ path: '/holidays', body, method: 'POST' });
+}
+
+export async function updateHoliday(id: number, body: HolidayInput) {
+  return await write<MasterHoliday>({ path: `/holidays/${id}`, body, method: 'PUT' });
+}
+
+export async function deleteHoliday(id: number) {
+  return await write<MasterHoliday>({ path: `/holidays/${id}`, method: 'DELETE' });
+}
+
+export async function updateSchool(body: { nama: string; jenjang: string; time_zone: string }) {
+  return await write<MasterData['school']>({ path: '/school', body, method: 'PUT' });
 }

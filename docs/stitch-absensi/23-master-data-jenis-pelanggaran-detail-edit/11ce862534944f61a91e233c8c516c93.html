@@ -1,0 +1,727 @@
+<!doctype html>
+
+<html class="light" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Attendly — Master Data Jenis Pelanggaran (Detail &amp; Edit Aturan)</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'canvas-base': '#F8F9F8',
+              'surface-container': '#edeeed',
+              'tertiary-fixed-dim': '#b0cdc3',
+              surface: '#f9f9f8',
+              tertiary: '#0c2721',
+              'error-container': '#ffdad6',
+              'on-surface': '#191c1c',
+              secondary: '#785a00',
+              'surface-dim': '#d9dad9',
+              'on-tertiary': '#ffffff',
+              'on-tertiary-container': '#8ca89f',
+              'status-present': '#C5DCD8',
+              'tertiary-fixed': '#cbe9df',
+              'on-secondary-container': '#795a00',
+              'on-secondary': '#ffffff',
+              'on-secondary-fixed': '#251a00',
+              'surface-container-lowest': '#ffffff',
+              'secondary-fixed-dim': '#eac165',
+              'border-subtle': '#E4E8E6',
+              'surface-tint': '#3f665b',
+              'surface-container-low': '#f3f4f3',
+              'secondary-fixed': '#ffdf9b',
+              'amber-surface': '#FDF8ED',
+              'on-primary-container': '#82aa9e',
+              'on-secondary-fixed-variant': '#5b4300',
+              'pine-hover': '#1F4F44',
+              primary: '#002921',
+              'amber-dark': '#7A5E12',
+              'on-primary': '#ffffff',
+              outline: '#717975',
+              'primary-fixed': '#c1ebde',
+              error: '#ba1a1a',
+              'on-error': '#ffffff',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-absent': '#E7B9B9',
+              'on-primary-fixed-variant': '#274e44',
+              'text-primary': '#111816',
+              'inverse-on-surface': '#f0f1f0',
+              'on-primary-fixed': '#00201a',
+              background: '#f9f9f8',
+              'surface-container-high': '#e7e8e7',
+              'surface-card': '#FFFFFF',
+              'secondary-container': '#ffd576',
+              'tertiary-container': '#233d36',
+              'surface-variant': '#e1e3e2',
+              'pine-light': '#E9F0EE',
+              'inverse-surface': '#2e3131',
+              'outline-variant': '#c0c8c4',
+              'border-control': '#D4DAD7',
+              'surface-container-highest': '#e1e3e2',
+              'amber-hover': '#E5BB5A',
+              'on-background': '#191c1c',
+              'on-tertiary-fixed-variant': '#324c45',
+              'pine-deep': '#173F36',
+              'on-surface-variant': '#414846',
+              'on-error-container': '#93000a',
+              'primary-container': '#173f36',
+              'status-permission': '#C7D5E5',
+              'surface-bright': '#f9f9f8',
+              'status-active': '#D9A7E8',
+              'inverse-primary': '#a6cfc3',
+              'status-sick': '#E9D9A7',
+              'on-tertiary-fixed': '#05201a',
+              'text-muted': '#6E7A76',
+              'amber-gold': '#F2C96C',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'gutter-mobile': '0.75rem',
+              'space-sm': '0.5rem',
+              'margin-mobile': '1rem',
+              'space-xl': '2rem',
+              margin: '2rem',
+              'space-md': '1rem',
+              'space-xs': '0.25rem',
+              'space-2xl': '3rem',
+              'space-lg': '1.5rem',
+              gutter: '1.25rem',
+              'space-3xl': '4.5rem',
+            },
+            fontFamily: {
+              'headline-xl-mobile': ['Inter'],
+              'display-hero': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'label-md': ['Inter'],
+              'headline-xl': ['Inter'],
+              'headline-sm': ['Inter'],
+              eyebrow: ['Inter'],
+              'headline-lg': ['Inter'],
+              'body-md': ['Inter'],
+              caption: ['Inter'],
+              'body-lg': ['Inter'],
+            },
+            fontSize: {
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+      }
+      .editorial-shadow {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+      .drawer-shadow {
+        box-shadow: -16px 0 40px rgba(17, 24, 22, 0.12);
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden bg-canvas-base text-text-primary">
+    <!-- SideNavBar (Shared Component) -->
+    <aside
+      class="z-10 flex h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg dark:bg-pine-deep"
+    >
+      <div>
+        <!-- Brand Header -->
+        <div class="mb-space-xl flex items-center gap-3 px-2">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-headline-sm text-headline-sm text-pine-deep"
+          >
+            A
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="font-headline-sm text-headline-sm leading-none text-on-primary dark:text-on-primary"
+              >Attendly</span
+            >
+            <span class="mt-1 font-caption text-caption text-on-primary-container"
+              >Admin Workspace</span
+            >
+          </div>
+        </div>
+        <!-- Navigation Tabs -->
+        <nav class="flex flex-col gap-1.5">
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]">dashboard</span>
+            <span>Pusat Kendali</span>
+          </a>
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]">groups</span>
+            <span>Master Data &amp; Rombel</span>
+          </a>
+          <a
+            class="flex items-center gap-3 rounded-xl bg-pine-hover/70 px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 hover:bg-pine-hover active:scale-[0.98] dark:text-amber-gold dark:hover:bg-pine-hover"
+            href="#"
+          >
+            <span
+              class="material-symbols-outlined text-[20px]"
+              style="font-variation-settings: 'FILL' 1"
+              >fact_check</span
+            >
+            <span>Presensi &amp; Regulasi</span>
+          </a>
+          <a
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+            <span>Governance &amp; Root</span>
+          </a>
+        </nav>
+      </div>
+      <!-- Workspace Footer Info -->
+      <div class="rounded-xl border border-on-primary-container/20 bg-pine-hover/50 px-3 py-3">
+        <p class="font-caption text-caption text-on-primary-container">Status Sinkronisasi</p>
+        <div class="mt-1 flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+          <span class="font-caption text-caption text-on-primary">Dapodik Terhubung</span>
+        </div>
+      </div>
+    </aside>
+    <!-- Main Workspace Area -->
+    <div class="relative flex h-screen flex-1 flex-col overflow-hidden">
+      <!-- TopNavBar (Shared Component) -->
+      <header
+        class="z-10 shrink-0 border-b border-border-subtle bg-surface-card dark:border-outline-variant dark:bg-inverse-surface"
+      >
+        <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-margin">
+          <div class="flex items-center gap-3">
+            <span
+              class="font-headline-sm text-headline-sm tracking-tight text-text-primary dark:text-inverse-on-surface"
+              >SMP Negeri 1 Harapan Bangsa</span
+            >
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="relative hidden lg:block">
+              <span
+                class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                >search</span
+              >
+              <input
+                class="h-9 w-64 rounded-xl border border-border-control bg-canvas-base pr-4 pl-9 font-label-md text-label-md text-text-primary placeholder:text-text-muted focus:border-pine-deep focus:outline-none"
+                placeholder="Cari aturan atau kode..."
+                type="text"
+              />
+            </div>
+            <span
+              class="rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption text-pine-deep"
+              >Tahun Ajaran 2024/2025</span
+            >
+            <button
+              class="flex h-9 w-9 items-center justify-center rounded-xl text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary"
+            >
+              <span class="material-symbols-outlined text-[20px]">notifications</span>
+            </button>
+            <div
+              class="flex h-9 w-9 items-center justify-center rounded-full bg-pine-deep font-label-md text-label-md text-on-primary"
+              title="Profil Administrator"
+            >
+              AD
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- Policy Catalog Workspace (Dimmed behind Drawer) -->
+      <main class="mx-auto w-full max-w-7xl flex-1 overflow-y-auto px-margin py-space-xl">
+        <!-- Page Header -->
+        <div class="mb-space-xl flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="mb-2 font-eyebrow text-eyebrow tracking-widest text-pine-deep uppercase">
+              REGULASI &amp; KEDISIPLINAN
+            </p>
+            <h1 class="font-headline-lg text-headline-lg text-text-primary">
+              Master Data Jenis Pelanggaran
+            </h1>
+            <p class="mt-1 font-body-md text-body-md text-text-muted">
+              Kelola katalog poin pelanggaran, kategori tata tertib, dan status keberlakuan aturan
+              sekolah.
+            </p>
+          </div>
+          <button
+            class="flex h-11 items-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md text-on-primary transition-all hover:bg-pine-hover"
+          >
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>Tambah Jenis Pelanggaran</span>
+          </button>
+        </div>
+        <!-- Filter Bar -->
+        <div class="mb-space-lg flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <span
+              class="rounded-full bg-pine-deep px-3.5 py-1.5 font-caption text-caption text-on-primary"
+              >Semua (8)</span
+            >
+            <span
+              class="rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 font-caption text-caption text-text-primary"
+              >Atribut (2)</span
+            >
+            <span
+              class="rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 font-caption text-caption text-text-primary"
+              >Kerapihan (2)</span
+            >
+            <span
+              class="rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 font-caption text-caption text-text-primary"
+              >Perilaku (3)</span
+            >
+            <span
+              class="rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 font-caption text-caption text-text-primary"
+              >Lainnya (1)</span
+            >
+          </div>
+        </div>
+        <!-- Policy Catalog Bento Grid -->
+        <div class="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
+          <!-- Card 1 -->
+          <div
+            class="editorial-shadow rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span
+                class="rounded-full bg-surface-container px-2.5 py-1 font-caption text-caption text-text-primary"
+                >PRL-01</span
+              >
+              <span
+                class="rounded-full bg-status-present px-2.5 py-1 font-caption text-caption text-text-primary"
+                >• Aktif</span
+              >
+            </div>
+            <h3 class="mb-2 font-label-md text-label-md font-semibold text-text-primary">
+              Terlambat Masuk Sekolah (&gt; 15 Menit)
+            </h3>
+            <div class="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
+              <span class="font-caption text-caption text-text-muted">Perilaku</span>
+              <span class="font-label-md text-label-md font-semibold text-pine-deep">5 Poin</span>
+            </div>
+          </div>
+          <!-- Card 2 (Selected / Active Item being edited) -->
+          <div
+            class="editorial-shadow rounded-[20px] border-2 border-pine-deep bg-surface-card p-space-lg ring-4 ring-pine-deep/10"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span
+                class="rounded-full bg-pine-light px-2.5 py-1 font-caption text-caption font-semibold text-pine-deep"
+                >PRL-02</span
+              >
+              <span
+                class="rounded-full bg-status-present px-2.5 py-1 font-caption text-caption text-text-primary"
+                >• Aktif</span
+              >
+            </div>
+            <h3 class="mb-2 font-label-md text-label-md font-semibold text-text-primary">
+              Membawa/Menggunakan Ponsel Saat KBM
+            </h3>
+            <div class="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
+              <span class="font-caption text-caption text-text-muted">Perilaku</span>
+              <span class="font-label-md text-label-md font-semibold text-pine-deep">15 Poin</span>
+            </div>
+          </div>
+          <!-- Card 3 -->
+          <div
+            class="editorial-shadow rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span
+                class="rounded-full bg-surface-container px-2.5 py-1 font-caption text-caption text-text-primary"
+                >ATR-01</span
+              >
+              <span
+                class="rounded-full bg-status-present px-2.5 py-1 font-caption text-caption text-text-primary"
+                >• Aktif</span
+              >
+            </div>
+            <h3 class="mb-2 font-label-md text-label-md font-semibold text-text-primary">
+              Tidak Memakai Dasi &amp; Topi Saat Upacara
+            </h3>
+            <div class="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
+              <span class="font-caption text-caption text-text-muted">Atribut</span>
+              <span class="font-label-md text-label-md font-semibold text-pine-deep">5 Poin</span>
+            </div>
+          </div>
+          <!-- Card 4 -->
+          <div
+            class="editorial-shadow rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span
+                class="rounded-full bg-surface-container px-2.5 py-1 font-caption text-caption text-text-primary"
+                >KRP-01</span
+              >
+              <span
+                class="rounded-full bg-status-present px-2.5 py-1 font-caption text-caption text-text-primary"
+                >• Aktif</span
+              >
+            </div>
+            <h3 class="mb-2 font-label-md text-label-md font-semibold text-text-primary">
+              Rambut Gondrong / Tidak Sesuai Ketentuan
+            </h3>
+            <div class="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
+              <span class="font-caption text-caption text-text-muted">Kerapihan</span>
+              <span class="font-label-md text-label-md font-semibold text-pine-deep">10 Poin</span>
+            </div>
+          </div>
+          <!-- Card 5 -->
+          <div
+            class="editorial-shadow rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span
+                class="rounded-full bg-surface-container px-2.5 py-1 font-caption text-caption text-text-primary"
+                >PRL-03</span
+              >
+              <span
+                class="rounded-full bg-status-present px-2.5 py-1 font-caption text-caption text-text-primary"
+                >• Aktif</span
+              >
+            </div>
+            <h3 class="mb-2 font-label-md text-label-md font-semibold text-text-primary">
+              Meninggalkan Kelas Tanpa Izin Guru
+            </h3>
+            <div class="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
+              <span class="font-caption text-caption text-text-muted">Perilaku</span>
+              <span class="font-label-md text-label-md font-semibold text-pine-deep">20 Poin</span>
+            </div>
+          </div>
+          <!-- Card 6 -->
+          <div
+            class="editorial-shadow rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span
+                class="rounded-full bg-surface-container px-2.5 py-1 font-caption text-caption text-text-primary"
+                >ATR-02</span
+              >
+              <span
+                class="rounded-full bg-surface-container px-2.5 py-1 font-caption text-caption text-text-muted"
+                >• Nonaktif</span
+              >
+            </div>
+            <h3 class="mb-2 font-label-md text-label-md font-semibold text-text-primary">
+              Tidak Memakai Sepatu Hitam Polos
+            </h3>
+            <div class="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
+              <span class="font-caption text-caption text-text-muted">Atribut</span>
+              <span class="font-label-md text-label-md font-semibold text-pine-deep">5 Poin</span>
+            </div>
+          </div>
+        </div>
+      </main>
+      <!-- Dimmed Backdrop Overlay -->
+      <div class="fixed inset-0 z-20 bg-primary/25 backdrop-blur-[2px] transition-opacity"></div>
+      <!-- Contextual Right-Side Drawer (~480px) -->
+      <aside
+        class="drawer-shadow fixed top-0 right-0 z-30 flex h-screen w-[480px] flex-col justify-between border-l border-border-subtle bg-surface-card"
+        id="detail-drawer"
+      >
+        <!-- Drawer Header -->
+        <div class="shrink-0 border-b border-border-subtle px-space-lg pt-space-lg pb-space-md">
+          <div class="mb-3 flex items-center justify-between">
+            <span class="font-eyebrow text-eyebrow text-text-muted"
+              >DETAIL &amp; EDIT JENIS PELANGGARAN</span
+            >
+            <button
+              aria-label="Tutup panel"
+              class="flex h-8 w-8 items-center justify-center rounded-lg text-xl leading-none text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+              id="close-drawer-btn"
+              type="button"
+            >
+              ×
+            </button>
+          </div>
+          <div class="mb-2.5 flex items-center gap-2">
+            <span
+              class="rounded-full bg-pine-light px-2.5 py-1 font-caption text-caption font-semibold text-pine-deep"
+              >PRL-02</span
+            >
+            <span
+              class="rounded-full bg-status-present px-2.5 py-1 font-caption text-caption text-text-primary"
+              id="header-status-pill"
+              >• Aktif</span
+            >
+          </div>
+          <h2 class="font-headline-sm text-headline-sm leading-snug text-text-primary">
+            Membawa/Menggunakan Ponsel Saat KBM
+          </h2>
+        </div>
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 space-y-5 overflow-y-auto px-space-lg py-space-lg">
+          <!-- Historical Usage Context Strip -->
+          <div
+            class="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-amber-surface px-3.5 py-2.5"
+          >
+            <span class="material-symbols-outlined shrink-0 text-[18px] text-amber-dark"
+              >history</span
+            >
+            <p class="font-caption text-caption text-amber-dark">
+              Digunakan pada 14 catatan pelanggaran siswa (TA 2024/2025)
+            </p>
+          </div>
+          <!-- Form Fields -->
+          <form class="space-y-4" id="violation-form">
+            <!-- 1. Kode Pelanggaran * -->
+            <div>
+              <label class="mb-1.5 block font-label-md text-label-md text-text-primary" for="kode">
+                Kode Pelanggaran <span class="text-error">*</span>
+              </label>
+              <input
+                class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                id="kode"
+                maxlength="20"
+                name="kode"
+                type="text"
+                value="PRL-02"
+              />
+              <p class="mt-1 font-caption text-caption text-text-muted">
+                Maksimal 20 karakter, unik per sekolah.
+              </p>
+            </div>
+            <!-- 2. Nama Jenis Pelanggaran * -->
+            <div>
+              <label class="mb-1.5 block font-label-md text-label-md text-text-primary" for="nama">
+                Nama Jenis Pelanggaran <span class="text-error">*</span>
+              </label>
+              <input
+                class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                id="nama"
+                maxlength="100"
+                name="nama"
+                type="text"
+                value="Membawa/Menggunakan Ponsel Saat KBM"
+              />
+              <p class="mt-1 font-caption text-caption text-text-muted">Maksimal 100 karakter.</p>
+            </div>
+            <!-- 3. Kategori * -->
+            <div>
+              <label class="mb-2 block font-label-md text-label-md text-text-primary">
+                Kategori <span class="text-error">*</span>
+              </label>
+              <div class="grid grid-cols-4 gap-2" id="kategori-selector">
+                <button
+                  class="cat-btn h-10 rounded-xl border border-border-control bg-surface-card font-caption text-caption text-text-primary transition-all hover:bg-pine-light"
+                  data-category="Atribut"
+                  type="button"
+                >
+                  Atribut
+                </button>
+                <button
+                  class="cat-btn h-10 rounded-xl border border-border-control bg-surface-card font-caption text-caption text-text-primary transition-all hover:bg-pine-light"
+                  data-category="Kerapihan"
+                  type="button"
+                >
+                  Kerapihan
+                </button>
+                <button
+                  class="cat-btn h-10 rounded-xl border border-pine-deep bg-pine-deep font-caption text-caption text-on-primary transition-all"
+                  data-category="Perilaku"
+                  type="button"
+                >
+                  Perilaku
+                </button>
+                <button
+                  class="cat-btn h-10 rounded-xl border border-border-control bg-surface-card font-caption text-caption text-text-primary transition-all hover:bg-pine-light"
+                  data-category="Lainnya"
+                  type="button"
+                >
+                  Lainnya
+                </button>
+              </div>
+            </div>
+            <!-- 4. Bobot Poin Default * -->
+            <div>
+              <label
+                class="mb-1.5 block font-label-md text-label-md text-text-primary"
+                for="poin_default"
+              >
+                Bobot Poin Default <span class="text-error">*</span>
+              </label>
+              <div class="relative flex items-center">
+                <input
+                  class="h-11 w-full rounded-xl border border-border-control bg-surface-card pr-16 pl-3.5 font-label-md text-label-md text-text-primary transition-all focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="poin_default"
+                  min="1"
+                  name="poin_default"
+                  type="number"
+                  value="15"
+                />
+                <span
+                  class="pointer-events-none absolute right-3.5 font-caption text-caption text-text-muted"
+                  >Poin</span
+                >
+              </div>
+            </div>
+            <!-- Critical Historical Rule Helper Box -->
+            <div
+              class="flex items-start gap-2.5 rounded-xl border border-amber-gold bg-amber-surface p-3.5"
+            >
+              <span class="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-amber-dark"
+                >info</span
+              >
+              <p class="font-caption text-caption leading-relaxed text-amber-dark">
+                Perubahan poin default hanya berlaku untuk pencatatan pelanggaran berikutnya.
+                Riwayat pelanggaran yang sudah tercatat tidak akan berubah.
+              </p>
+            </div>
+            <!-- Status Toggle -->
+            <div class="flex items-start justify-between gap-4 border-t border-border-subtle pt-2">
+              <div>
+                <label
+                  class="block cursor-pointer font-label-md text-label-md text-text-primary"
+                  for="is_active"
+                >
+                  Status Aturan Aktif
+                </label>
+                <p class="mt-0.5 font-caption text-caption text-text-muted">
+                  Nonaktifkan aturan jika tidak lagi digunakan untuk pencatatan baru.
+                </p>
+              </div>
+              <label class="relative mt-0.5 inline-flex shrink-0 cursor-pointer items-center">
+                <input
+                  checked=""
+                  class="peer sr-only"
+                  id="is_active"
+                  name="is_active"
+                  type="checkbox"
+                />
+                <div
+                  class="peer h-6 w-11 rounded-full bg-border-control transition-colors peer-checked:bg-pine-deep after:absolute after:top-0.5 after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-surface-card after:transition-all after:content-[''] peer-checked:after:translate-x-full"
+                ></div>
+              </label>
+            </div>
+          </form>
+        </div>
+        <!-- Drawer Footer -->
+        <div
+          class="flex shrink-0 items-center justify-between gap-3 border-t border-border-subtle bg-surface-card px-space-lg py-space-md"
+        >
+          <button
+            class="h-11 rounded-xl px-3 font-label-md text-label-md text-error transition-colors hover:bg-error-container/40"
+            id="deactivate-btn"
+            type="button"
+          >
+            Nonaktifkan
+          </button>
+          <div class="flex items-center gap-2.5">
+            <button
+              class="h-11 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md text-pine-deep transition-colors hover:bg-canvas-base"
+              id="cancel-btn"
+              type="button"
+            >
+              Batal
+            </button>
+            <button
+              class="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md text-on-primary transition-all hover:bg-pine-hover"
+              id="save-btn"
+              type="button"
+            >
+              Simpan Perubahan
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <script>
+      // Interactive Category Selector
+      const catButtons = document.querySelectorAll('.cat-btn');
+      catButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          catButtons.forEach((b) => {
+            b.classList.remove('bg-pine-deep', 'text-on-primary', 'border-pine-deep');
+            b.classList.add('bg-surface-card', 'text-text-primary', 'border-border-control');
+          });
+          btn.classList.remove('bg-surface-card', 'text-text-primary', 'border-border-control');
+          btn.classList.add('bg-pine-deep', 'text-on-primary', 'border-pine-deep');
+        });
+      });
+
+      // Interactive Status Toggle sync with Header Pill
+      const statusToggle = document.getElementById('is_active');
+      const headerStatusPill = document.getElementById('header-status-pill');
+      statusToggle.addEventListener('change', () => {
+        if (statusToggle.checked) {
+          headerStatusPill.textContent = '• Aktif';
+          headerStatusPill.className =
+            'px-2.5 py-1 rounded-full bg-status-present text-text-primary font-caption text-caption';
+        } else {
+          headerStatusPill.textContent = '• Nonaktif';
+          headerStatusPill.className =
+            'px-2.5 py-1 rounded-full bg-surface-container text-text-muted font-caption text-caption';
+        }
+      });
+    </script>
+  </body>
+</html>

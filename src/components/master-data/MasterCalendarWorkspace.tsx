@@ -8,7 +8,13 @@ import {
   MasterTableError,
 } from '@/components/master-data/MasterStitchPrimitives';
 import { Link } from '@/libs/I18nNavigation';
-import { createHoliday, loadMasterData, MASTER_DATA_QUERY_KEY } from '@/services/masterDataApi';
+import {
+  createHoliday,
+  deleteHoliday,
+  loadMasterData,
+  MASTER_DATA_QUERY_KEY,
+  updateHoliday,
+} from '@/services/masterDataApi';
 import type { AcademicYearRecord, MasterHoliday } from '@/services/masterDataApi';
 import { PresensiApiError } from '@/services/presensiApi';
 
@@ -550,8 +556,7 @@ function HolidayListPanel(props: {
 /**
  * Stitch screens "Kalender Akademik" (#25) and "Modal Tambah & Edit Hari Libur" (#22): academic
  * year selector, monthly holiday calendar, selected-date detail, summary card, and holiday list.
- * Creating holidays is wired to the backend; editing/deleting is not exposed because the API has
- * no update/delete holiday endpoint yet.
+ * Holidays can be created, edited, and deleted for the selected academic year.
  *
  * @returns The academic calendar workspace.
  */
@@ -564,8 +569,12 @@ export function MasterCalendarWorkspace() {
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [modalOpen, setModalOpen] = useState(false);
   const [modalDate, setModalDate] = useState<string | null>(null);
+  const [editingHoliday, setEditingHoliday] = useState<MasterHoliday | null>(null);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MasterHoliday | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const inventory = useQuery({
     queryKey: [...MASTER_DATA_QUERY_KEY],
@@ -606,18 +615,43 @@ export function MasterCalendarWorkspace() {
     setSaving(true);
     setModalError(null);
     try {
-      await createHoliday(input);
+      await (editingHoliday ? updateHoliday(editingHoliday.id, input) : createHoliday(input));
       await inventory.refetch();
       setModalOpen(false);
-      notify('Hari libur berhasil disimpan.');
+      setEditingHoliday(null);
+      notify(editingHoliday ? 'Hari libur berhasil diperbarui.' : 'Hari libur berhasil disimpan.');
     } catch (error) {
-      if (error instanceof PresensiApiError && error.status === 409) {
+      if (error instanceof PresensiApiError && error.code === 'period_locked') {
+        setModalError('Periode presensi pada bulan ini sudah dikunci.');
+      } else if (error instanceof PresensiApiError && error.status === 409) {
         setModalError('Tanggal tersebut sudah memiliki catatan hari libur.');
       } else {
         setModalError('Periksa tanggal, jenis, dan keterangan hari libur.');
       }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const removeHoliday = async () => {
+    if (!deleteTarget) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteHoliday(deleteTarget.id);
+      await inventory.refetch();
+      setDeleteTarget(null);
+      notify('Hari libur berhasil dihapus.');
+    } catch (error) {
+      if (error instanceof PresensiApiError && error.code === 'period_locked') {
+        setDeleteError('Periode presensi pada bulan ini sudah dikunci.');
+      } else {
+        setDeleteError('Hari libur gagal dihapus. Coba muat ulang data.');
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -654,6 +688,7 @@ export function MasterCalendarWorkspace() {
                 disabled={!year}
                 onClick={() => {
                   setModalDate(null);
+                  setEditingHoliday(null);
                   setModalError(null);
                   setModalOpen(true);
                 }}
@@ -778,6 +813,7 @@ export function MasterCalendarWorkspace() {
                       className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep hover:bg-canvas-base"
                       onClick={() => {
                         setModalDate(selectedHoliday.tanggal);
+                        setEditingHoliday(selectedHoliday);
                         setModalError(null);
                         setModalOpen(true);
                       }}
@@ -785,6 +821,17 @@ export function MasterCalendarWorkspace() {
                     >
                       <MasterIcon className="text-[15px]" name="edit" />
                       <span>Edit</span>
+                    </button>
+                    <button
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-error/30 bg-surface-card px-3.5 font-caption text-caption font-semibold text-error hover:bg-error-container"
+                      onClick={() => {
+                        setDeleteTarget(selectedHoliday);
+                        setDeleteError(null);
+                      }}
+                      type="button"
+                    >
+                      <MasterIcon className="text-[15px]" name="delete" />
+                      <span>Hapus</span>
                     </button>
                   </div>
                 </div>
@@ -798,6 +845,7 @@ export function MasterCalendarWorkspace() {
                     disabled={!year}
                     onClick={() => {
                       setModalDate(selectedDate);
+                      setEditingHoliday(null);
                       setModalError(null);
                       setModalOpen(true);
                     }}
@@ -814,6 +862,7 @@ export function MasterCalendarWorkspace() {
               holidays={holidays}
               onAdd={(date) => {
                 setModalDate(date);
+                setEditingHoliday(null);
                 setModalError(null);
                 setModalOpen(true);
               }}
@@ -833,9 +882,10 @@ export function MasterCalendarWorkspace() {
         <HolidayModal
           defaultDate={modalDate}
           error={modalError}
-          holiday={selectedHoliday ?? null}
+          holiday={editingHoliday}
           onClose={() => {
             setModalOpen(false);
+            setEditingHoliday(null);
           }}
           onSubmit={(input) => {
             void submitHoliday(input);
@@ -843,6 +893,58 @@ export function MasterCalendarWorkspace() {
           saving={saving}
           year={year}
         />
+      ) : null}
+
+      {deleteTarget ? (
+        <dialog
+          aria-label={`Hapus ${deleteTarget.keterangan}`}
+          className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
+          open
+        >
+          <button
+            aria-label="Tutup dialog"
+            className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+            onClick={() => {
+              setDeleteTarget(null);
+            }}
+            type="button"
+          />
+          <div className="relative z-10 w-full max-w-md rounded-[20px] border border-border-control bg-surface-card p-6 shadow-[0_16px_40px_rgba(17,24,22,0.12)]">
+            <h2 className="font-headline-sm text-headline-sm font-bold text-text-primary">
+              Hapus Hari Libur?
+            </h2>
+            <p className="mt-2 font-body-md text-body-md text-text-muted">
+              {deleteTarget.keterangan} pada {formatLong(deleteTarget.tanggal)} akan dihapus dari
+              kalender akademik.
+            </p>
+            {deleteError ? (
+              <p className="mt-3 font-caption text-caption text-error" role="alert">
+                {deleteError}
+              </p>
+            ) : null}
+            <div className="mt-6 flex items-center justify-end gap-3">
+              <button
+                className="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+                onClick={() => {
+                  setDeleteTarget(null);
+                }}
+                type="button"
+              >
+                Batal
+              </button>
+              <button
+                className="h-11 rounded-xl bg-error px-5 font-label-md text-label-md font-semibold text-on-error hover:opacity-90 disabled:opacity-50"
+                disabled={deleting}
+                onClick={() => {
+                  void removeHoliday();
+                }}
+                type="button"
+              >
+                {deleting ? 'Menghapus…' : 'Hapus Hari Libur'}
+              </button>
+            </div>
+          </div>
+        </dialog>
       ) : null}
 
       {toast ? (

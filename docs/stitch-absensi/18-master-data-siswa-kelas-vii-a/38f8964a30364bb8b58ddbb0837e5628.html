@@ -1,0 +1,1130 @@
+<!doctype html>
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Rombongan Belajar VII A — Attendly Admin Workspace</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'primary-fixed-dim': '#a6cfc3',
+              'error-container': '#ffdad6',
+              'on-surface': '#191c1c',
+              'on-secondary-container': '#795a00',
+              'status-active': '#D9A7E8',
+              secondary: '#785a00',
+              'status-present': '#C5DCD8',
+              outline: '#717975',
+              'surface-variant': '#e1e3e2',
+              'on-primary': '#ffffff',
+              'on-secondary-fixed-variant': '#5b4300',
+              'pine-deep': '#173F36',
+              'primary-container': '#173f36',
+              'on-surface-variant': '#414846',
+              'amber-gold': '#F2C96C',
+              'on-background': '#191c1c',
+              'inverse-on-surface': '#f0f1f0',
+              'on-secondary': '#ffffff',
+              'secondary-fixed': '#ffdf9b',
+              'on-error': '#ffffff',
+              primary: '#002921',
+              'on-tertiary-fixed': '#05201a',
+              'on-tertiary-fixed-variant': '#324c45',
+              'on-secondary-fixed': '#251a00',
+              'on-tertiary': '#ffffff',
+              'border-control': '#D4DAD7',
+              'surface-container-high': '#e7e8e7',
+              'status-absent': '#E7B9B9',
+              'surface-container-highest': '#e1e3e2',
+              'surface-dim': '#d9dad9',
+              'surface-container': '#edeeed',
+              'on-primary-fixed-variant': '#274e44',
+              'secondary-container': '#ffd576',
+              'secondary-fixed-dim': '#eac165',
+              'tertiary-container': '#233d36',
+              'amber-surface': '#FDF8ED',
+              'tertiary-fixed': '#cbe9df',
+              'status-sick': '#E9D9A7',
+              'amber-dark': '#7A5E12',
+              'border-subtle': '#E4E8E6',
+              'text-muted': '#6E7A76',
+              'surface-container-low': '#f3f4f3',
+              error: '#ba1a1a',
+              'amber-hover': '#E5BB5A',
+              'on-primary-container': '#82aa9e',
+              'status-permission': '#C7D5E5',
+              'surface-bright': '#f9f9f8',
+              'canvas-base': '#F8F9F8',
+              surface: '#f9f9f8',
+              'text-primary': '#111816',
+              'pine-light': '#E9F0EE',
+              'outline-variant': '#c0c8c4',
+              'on-primary-fixed': '#00201a',
+              'inverse-surface': '#2e3131',
+              tertiary: '#0c2721',
+              'on-tertiary-container': '#8ca89f',
+              'primary-fixed': '#c1ebde',
+              'surface-tint': '#3f665b',
+              'surface-container-lowest': '#ffffff',
+              'pine-hover': '#1F4F44',
+              'inverse-primary': '#a6cfc3',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'surface-card': '#FFFFFF',
+              'on-error-container': '#93000a',
+              background: '#f9f9f8',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-xs': '0.25rem',
+              'space-2xl': '3rem',
+              'space-md': '1rem',
+              'space-3xl': '4.5rem',
+              'gutter-mobile': '0.75rem',
+              'margin-mobile': '1rem',
+              margin: '2rem',
+              gutter: '1.25rem',
+              'space-xl': '2rem',
+              'space-sm': '0.5rem',
+              'space-lg': '1.5rem',
+            },
+            fontFamily: {
+              'headline-xl': ['Inter'],
+              'headline-lg': ['Inter'],
+              'display-hero': ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'body-md': ['Inter'],
+              'body-lg': ['Inter'],
+              eyebrow: ['Inter'],
+              caption: ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'label-md': ['Inter'],
+              'headline-sm': ['Inter'],
+            },
+            fontSize: {
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+    </style>
+  </head>
+  <body class="flex min-h-screen bg-canvas-base text-text-primary antialiased">
+    <!-- SideNavBar (Desktop) -->
+    <aside
+      class="sticky top-0 left-0 z-30 hidden h-screen w-64 shrink-0 flex-col justify-between bg-pine-deep px-space-md py-space-lg shadow-none md:flex"
+    >
+      <div class="flex flex-col gap-space-lg overflow-y-auto">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 px-2">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-on-primary-container/20 bg-pine-hover"
+          >
+            <img
+              alt="Logo Attendly"
+              class="h-full w-full object-cover"
+              data-alt="Minimalist geometric school emblem logo for Attendly featuring an abstract pine leaf and check-in mark in warm golden amber and crisp white on a deep forest pine green background, Scandinavian editorial SaaS aesthetic, clean vector style, soft studio lighting."
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAau097xSDRMoPSDWDSpGYNcJJz7G_-QWgX9NY0-vZ3StUGc2cXWZ6v7LtupoRyjoTGPnXqF_0R_YlnrYaRcEVqVuR-56O68Vhr8fg38Vhne4Q-jmaKCy_CoAgJE8mCGiy-4N1WR1LZrkrxf-ijhsTOPB5hThjMCL-2jq46Gd2iET1O-TnlypKR5w891e1DaJU1FLqHNvHnXPFFptEdjgOdldHr9hB-W-sgJyIeuZaK"
+            />
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline-sm text-headline-sm leading-tight text-on-primary"
+              >Attendly</span
+            >
+            <span class="font-caption text-caption text-on-primary-container">Admin Workspace</span>
+          </div>
+        </div>
+        <!-- Grouped Navigation Links -->
+        <nav aria-label="Navigasi Utama" class="flex flex-col gap-5">
+          <div>
+            <p
+              class="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-on-primary-container/70 uppercase"
+            >
+              Pusat Kendali
+            </p>
+            <div class="flex flex-col gap-1">
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                <span>Ringkasan Eksekutif</span>
+              </a>
+            </div>
+          </div>
+          <div>
+            <p
+              class="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-on-primary-container/70 uppercase"
+            >
+              Master Data &amp; Rombel
+            </p>
+            <div class="flex flex-col gap-1">
+              <a
+                aria-current="page"
+                class="flex items-center gap-3 rounded-xl border border-amber-gold/20 bg-pine-hover/90 px-3 py-2 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 active:scale-[0.98]"
+                href="#"
+              >
+                <span
+                  class="material-symbols-outlined text-[20px]"
+                  style="font-variation-settings: 'FILL' 1"
+                  >groups</span
+                >
+                <span>Data Siswa &amp; Rombel</span>
+              </a>
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">badge</span>
+                <span>Data Guru &amp; Penugasan</span>
+              </a>
+            </div>
+          </div>
+          <div>
+            <p
+              class="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-on-primary-container/70 uppercase"
+            >
+              Presensi &amp; Regulasi
+            </p>
+            <div class="flex flex-col gap-1">
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">fact_check</span>
+                <span>Rekap Kehadiran</span>
+              </a>
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">gavel</span>
+                <span>Poin &amp; Disiplin</span>
+              </a>
+            </div>
+          </div>
+          <div>
+            <p
+              class="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-on-primary-container/70 uppercase"
+            >
+              Governance &amp; Root
+            </p>
+            <div class="flex flex-col gap-1">
+              <a
+                class="flex items-center gap-3 rounded-xl px-3 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98]"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+                <span>Hak Akses &amp; Audit</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <!-- Sidebar Footer -->
+      <div class="border-t border-on-primary-container/20 pt-space-md">
+        <div
+          class="flex items-center gap-3 rounded-xl bg-pine-hover/40 px-3 py-2.5 text-on-primary-container"
+        >
+          <span class="material-symbols-outlined text-[18px] text-amber-gold">verified_user</span>
+          <div class="flex flex-col">
+            <span class="font-caption text-caption text-on-primary">Mode Administrator</span>
+            <span class="font-caption text-caption text-on-primary-container"
+              >v2.4 • Sinkronisasi Aktif</span
+            >
+          </div>
+        </div>
+      </div>
+    </aside>
+    <!-- Main Workspace Wrapper -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- TopNavBar -->
+      <header class="sticky top-0 z-20 border-b border-border-subtle bg-surface-card">
+        <div
+          class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-margin-mobile md:px-margin"
+        >
+          <!-- Left: School Identity -->
+          <div class="flex min-w-0 items-center gap-3">
+            <button
+              aria-label="Buka Menu"
+              class="-ml-2 rounded-xl p-2 text-primary transition-colors hover:bg-pine-light md:hidden"
+              type="button"
+            >
+              <span class="material-symbols-outlined">menu</span>
+            </button>
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span class="truncate text-base font-bold text-text-primary sm:text-lg"
+                >SMP Negeri 1 Harapan Bangsa</span
+              >
+              <span
+                class="hidden shrink-0 items-center rounded-full bg-pine-light px-2.5 py-1 font-caption text-caption whitespace-nowrap text-pine-deep sm:inline-flex"
+              >
+                Tahun Ajaran 2024/2025
+              </span>
+            </div>
+          </div>
+          <!-- Right: Search, Notifications, Profile -->
+          <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+            <div class="relative hidden items-center lg:flex">
+              <span
+                class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-text-muted"
+                >search</span
+              >
+              <input
+                class="h-9 w-56 rounded-xl border border-border-control bg-canvas-base pr-3 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                placeholder="Cari cepat modul atau siswa..."
+                type="text"
+              />
+            </div>
+            <button
+              aria-label="Notifikasi"
+              class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]">notifications</span>
+              <span
+                class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-gold ring-2 ring-surface-card"
+              ></span>
+            </button>
+            <div class="hidden h-6 w-px bg-border-subtle sm:block"></div>
+            <button
+              class="flex items-center gap-2.5 rounded-full p-1 pr-2 transition-colors hover:bg-pine-light"
+              type="button"
+            >
+              <img
+                alt="Profil Administrator"
+                class="h-8 w-8 rounded-full border border-border-control object-cover"
+                data-alt="Professional headshot portrait of an Indonesian school administrator in smart-casual attire, warm natural daylight, soft neutral off-white background, calm confident expression, Scandinavian editorial photography style with subtle pine and warm tones."
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwPNfjg7z1dxj6kaGGJRCapftLfpuaCN9kViiSQ5PsHoHUzy0hNoNJF03MHEyVY6NxwhrRuTgUkV1viCYkxqP_-80gjTEUnb2NaTB9IRzuGiZ_hBwfzaegnZNoNsgg5mpTfN2v4cI9G7B0kmki-N5wCVJLusy_oWw88whw-HLjWLnT6DWtV3N_bUOEYZVO-Wh-g1L97Tknvng6OL2RxPCAWYOU56KRXHWg2DQjKWbq"
+              />
+              <div class="hidden flex-col items-start text-left sm:flex">
+                <span class="font-caption text-caption leading-none text-text-primary"
+                  >Budi Santoso, S.Kom</span
+                >
+                <span class="mt-0.5 font-caption text-caption leading-tight text-text-muted"
+                  >Administrator</span
+                >
+              </div>
+            </button>
+          </div>
+        </div>
+      </header>
+      <!-- Main Content Canvas -->
+      <main
+        class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-space-lg px-margin-mobile py-space-lg pb-16 md:px-margin"
+      >
+        <!-- 1. Breadcrumb & Navigasi Kembali -->
+        <nav
+          aria-label="Breadcrumb"
+          class="flex flex-wrap items-center gap-2 font-label-md text-label-md text-text-muted"
+        >
+          <a
+            class="inline-flex items-center gap-1.5 font-semibold text-pine-deep transition-colors hover:text-pine-hover"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Kembali ke Daftar Rombel</span>
+          </a>
+          <span class="text-outline-variant">/</span>
+          <a class="transition-colors hover:text-text-primary" href="#">Master Data Siswa</a>
+          <span class="text-outline-variant">/</span>
+          <a class="transition-colors hover:text-text-primary" href="#">Tingkat VII</a>
+          <span class="text-outline-variant">/</span>
+          <span class="font-semibold text-text-primary">VII A</span>
+        </nav>
+        <!-- 2. Editorial Classroom Identity Header -->
+        <section class="flex flex-col gap-5 pt-1">
+          <!-- Editorial Anchor -->
+          <div class="flex flex-col gap-1.5">
+            <p class="font-eyebrow text-eyebrow tracking-widest text-pine-deep uppercase">
+              ROMBONGAN BELAJAR • TINGKAT VII • AKTIF
+            </p>
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h1
+                class="text-4xl leading-none font-extrabold tracking-tight text-text-primary sm:text-5xl"
+              >
+                VII A
+              </h1>
+              <span class="font-body-md text-body-md font-medium text-text-muted"
+                >Tahun Ajaran 2024/2025 (Semester Ganjil)</span
+              >
+            </div>
+          </div>
+          <!-- Structured Horizontal Metadata Strip & Action Hierarchy -->
+          <div
+            class="flex flex-col justify-between gap-4 border-y border-border-subtle py-4 lg:flex-row lg:items-center"
+          >
+            <!-- Metadata Strip with Hairline Dividers -->
+            <div class="flex flex-wrap items-center gap-y-2 font-label-md text-label-md">
+              <div class="flex items-center gap-2 pr-5">
+                <span class="text-text-muted">Wali Kelas:</span>
+                <span class="font-semibold text-text-primary">Dra. Hj. Sri Wahyuni</span>
+              </div>
+              <div class="hidden h-4 w-px bg-border-subtle sm:block"></div>
+              <div class="flex items-center gap-2 sm:pl-5">
+                <span class="text-text-muted">Kapasitas:</span>
+                <span class="font-semibold text-text-primary tabular-nums">31 / 32 Siswa</span>
+                <span class="font-medium text-pine-deep">• 1 kursi tersedia</span>
+              </div>
+            </div>
+            <!-- Action Hierarchy -->
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-transparent px-3 font-label-md text-label-md font-medium text-pine-deep transition-colors hover:bg-pine-light/70"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+                <span>Ubah Wali Kelas</span>
+              </button>
+              <button
+                class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-transparent px-3 font-label-md text-label-md font-medium text-pine-deep transition-colors hover:bg-pine-light/70"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                <span>Import Excel</span>
+              </button>
+              <div class="mx-1 hidden h-5 w-px bg-border-subtle sm:block"></div>
+              <button
+                class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-canvas-base"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">download</span>
+                <span>Export Rombel (.xlsx)</span>
+              </button>
+              <button
+                class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-pine-deep px-4 font-label-md text-label-md font-semibold text-on-primary transition-colors hover:bg-pine-hover"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">person_add</span>
+                <span>+ Tambah Siswa ke VII A</span>
+              </button>
+            </div>
+          </div>
+        </section>
+        <!-- 3. Contextual Search & Filter Bar -->
+        <section class="flex flex-col justify-between gap-space-md md:flex-row md:items-center">
+          <!-- Search Input with Context Badge -->
+          <div
+            class="flex h-10 flex-1 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-3 transition-all focus-within:border-pine-deep focus-within:ring-2 focus-within:ring-pine-deep/10"
+          >
+            <span
+              class="inline-flex shrink-0 items-center rounded-md bg-pine-light px-2 py-0.5 font-caption text-caption font-semibold text-pine-deep"
+            >
+              Cari di VII A
+            </span>
+            <input
+              class="w-full border-none bg-transparent p-0 font-label-md text-label-md text-text-primary placeholder:text-text-muted focus:ring-0"
+              id="student-search"
+              placeholder="Cari nama atau NIS siswa di kelas VII A..."
+              type="text"
+            />
+            <span class="material-symbols-outlined text-[19px] text-text-muted">search</span>
+          </div>
+          <!-- Quick Filters -->
+          <div class="flex flex-wrap items-center gap-3">
+            <div
+              class="flex items-center gap-1 rounded-xl border border-border-subtle bg-surface-card p-1"
+            >
+              <span class="px-2 font-caption text-caption text-text-muted">Status:</span>
+              <button
+                class="rounded-lg bg-pine-deep px-3 py-1 font-caption text-caption text-on-primary transition-colors"
+                type="button"
+              >
+                Semua
+              </button>
+              <button
+                class="rounded-lg px-3 py-1 font-caption text-caption text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+                type="button"
+              >
+                Aktif
+              </button>
+              <button
+                class="rounded-lg px-3 py-1 font-caption text-caption text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+                type="button"
+              >
+                Mutasi
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="font-caption text-caption text-text-muted" for="sort-select"
+                >Urutkan:</label
+              >
+              <select
+                class="h-10 rounded-xl border border-border-control bg-surface-card px-3 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10"
+                id="sort-select"
+              >
+                <option value="name-asc">Nama A-Z</option>
+                <option value="nis-asc">NIS</option>
+              </select>
+            </div>
+          </div>
+        </section>
+        <!-- 4. Student Management Table with Integrated Contextual Bulk Action Bar -->
+        <section class="overflow-hidden rounded-xl border border-border-subtle bg-surface-card">
+          <!-- Integrated Contextual Bulk Action Bar -->
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-pine-light/60 px-6 py-3 transition-all duration-150"
+            id="bulk-action-bar"
+          >
+            <div class="flex items-center gap-2.5">
+              <span
+                class="flex h-6 w-6 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-on-primary tabular-nums"
+                id="selected-count-badge"
+                >2</span
+              >
+              <span
+                class="font-label-md text-label-md font-semibold text-pine-deep"
+                id="selected-count-text"
+                >2 Siswa Dipilih di VII A</span
+              >
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3 font-caption text-caption font-medium text-text-primary transition-colors hover:bg-canvas-base"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[16px] text-pine-deep">swap_horiz</span>
+                <span>Mutasi Kelas</span>
+              </button>
+              <button
+                class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3 font-caption text-caption font-medium text-text-primary transition-colors hover:bg-canvas-base"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[16px] text-pine-deep">download</span>
+                <span>Export Terpilih</span>
+              </button>
+              <button
+                class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-pine-deep px-3 font-caption text-caption font-medium text-on-primary transition-colors hover:bg-pine-hover"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[16px]">edit_note</span>
+                <span>Ubah Status</span>
+              </button>
+              <button
+                class="h-8 rounded-lg px-2.5 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-surface-card/60 hover:text-text-primary"
+                id="cancel-bulk-btn"
+                type="button"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-subtle bg-canvas-base/60">
+                  <th class="w-12 py-3.5 pr-3 pl-6">
+                    <input
+                      aria-label="Pilih semua siswa"
+                      class="h-4 w-4 cursor-pointer rounded-[4px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      id="select-all-checkbox"
+                      type="checkbox"
+                    />
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Siswa
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Jenis Kelamin
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Status
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Kehadiran Semester
+                  </th>
+                  <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                    Poin Disiplin
+                  </th>
+                  <th
+                    class="py-3.5 pr-6 pl-4 text-right font-eyebrow text-eyebrow text-text-muted uppercase"
+                  >
+                    Aksi
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle" id="student-table-body">
+                <!-- Row 1 (Checked) -->
+                <tr
+                  class="student-row bg-pine-light/35 transition-colors duration-150 hover:bg-pine-light/50"
+                >
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      aria-label="Pilih Ahmad Fauzan Pratama"
+                      checked=""
+                      class="row-checkbox h-4 w-4 cursor-pointer rounded-[4px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Ahmad Fauzan Pratama"
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="Clean school portrait of an Indonesian junior high school boy wearing a neat white and navy school uniform, warm natural daylight, soft off-white background, friendly composed expression, editorial portrait style."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuATSXPZlRE2LbhcS_pYmLliIcDaleCzdJdFAiVVWcl9DQiA2dJYmzUuEkwUNfQnb1xX8KKnSUCItQQL7npyyV7wea-jiLMkN_gIutOMmh7gpxAEcgx0qkBPb0s4fUHxqt-wtSKM7rnG-kX_8ibBmJKLFAGh_zLkVf1dwW6O6QcQ4zmWGrk3XugyZAXlJ7y0LgXUhYBuL-A7__W05hOE2BL-MgSHgRex5cd7kzE93jxR"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Ahmad Fauzan Pratama</span
+                        >
+                        <span class="font-caption text-caption text-text-muted tabular-nums"
+                          >NIS 242507001 • NISN 0114829301</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md text-text-primary">L</td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2 tabular-nums">
+                      <span class="h-2 w-2 shrink-0 rounded-full bg-pine-deep"></span>
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >98%</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-label-md text-label-md text-text-muted tabular-nums"
+                      >0 Poin</span
+                    >
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        class="rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-canvas-base"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        aria-label="Menu lainnya"
+                        class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 2 (Checked) -->
+                <tr
+                  class="student-row bg-pine-light/35 transition-colors duration-150 hover:bg-pine-light/50"
+                >
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      aria-label="Pilih Aisyah Putri Ramadhani"
+                      checked=""
+                      class="row-checkbox h-4 w-4 cursor-pointer rounded-[4px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Aisyah Putri Ramadhani"
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="Clean school portrait of an Indonesian junior high school girl wearing a neat white hijab and school uniform, warm natural daylight, soft off-white background, gentle confident smile, editorial portrait style."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6WrcafFtVKgY9ZiKJnSO1emQCqQI-moXH5JzW96v6VcMEqEVgp8TYHorfesenI_cAQycKjfFHswQfIxqD1zQvrukFv7_G8FeuzAjply_9HjObUB1W4pWuJFfkg9qMHVyK57BpLdkd98DQ0yMnjGs-DqrfBGfRswmiHslyHbiajWrWAAoviQ9Zuz8Zm61tIBAU8NsDtJPa5c4-FiXjTKH_HcSh7A7wKjXw3BJ7Y6E-"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Aisyah Putri Ramadhani</span
+                        >
+                        <span class="font-caption text-caption text-text-muted tabular-nums"
+                          >NIS 242507002 • NISN 0115938204</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md text-text-primary">P</td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2 tabular-nums">
+                      <span class="h-2 w-2 shrink-0 rounded-full bg-pine-deep"></span>
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >100%</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-label-md text-label-md text-text-muted tabular-nums"
+                      >0 Poin</span
+                    >
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        class="rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-canvas-base"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        aria-label="Menu lainnya"
+                        class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 3 -->
+                <tr class="student-row transition-colors duration-150 hover:bg-canvas-base/80">
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      aria-label="Pilih Bagas Aditya Nugroho"
+                      class="row-checkbox h-4 w-4 cursor-pointer rounded-[4px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Bagas Aditya Nugroho"
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="Clean school portrait of an Indonesian junior high school boy with short neat hair wearing a crisp white school shirt, warm natural daylight, soft off-white background, calm expression, editorial portrait style."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqMFLtMw032psFykV-zbDOnnn_2znqabKny0K1-300Xnj-CdBMQIQpz3qSQ-BZilB_9CKzoVBmN-Ld0CQNqS6eRFDC10yOlzE-R2YSsso6ASXkMfgHhwBFeBvqU8DDNFZnP_hUH10y0XRI3zTcsDLAQsP3dn0fb_Yn_696afOAjDJHz8qgGgHg7hEE5LK8pEIjFyIWIOgx7I5IgJUyD_aO_1LPeuQ4CIXtHZpvEwtr"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Bagas Aditya Nugroho</span
+                        >
+                        <span class="font-caption text-caption text-text-muted tabular-nums"
+                          >NIS 242507003 • NISN 0113749208</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md text-text-primary">L</td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2 tabular-nums">
+                      <span class="h-2 w-2 shrink-0 rounded-full bg-pine-deep"></span>
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >91%</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 font-label-md text-label-md font-semibold text-amber-dark tabular-nums"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-amber-gold"></span>
+                      12 Poin
+                    </span>
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        class="rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-canvas-base"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        aria-label="Menu lainnya"
+                        class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 4 -->
+                <tr class="student-row transition-colors duration-150 hover:bg-canvas-base/80">
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      aria-label="Pilih Citra Kirana Dewi"
+                      class="row-checkbox h-4 w-4 cursor-pointer rounded-[4px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Citra Kirana Dewi"
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="Clean school portrait of an Indonesian junior high school girl with neat braided hair wearing a crisp white school uniform, warm natural daylight, soft off-white background, bright polite smile, editorial portrait style."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCve9vN8npXtwp7r7azdZ4miByWxUuew9J593W96uhFqgaok3QE9glsI_EkALOxiRwrM0jA5N3j_g_9t-Y2SEkUibukZYlTpdnMmD1bmTPwrSSEwPILHab7avzkZXppcIEENo3Cr82_xGWMdtYkEz-vXBQCdpgdo0SpkEC-3dO8YZMBu1IqDAS6cVEClxShCeTKl1tkfK1OmT5nv8GWv5QNU3x2jH0vI85ifKe3_-tP"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Citra Kirana Dewi</span
+                        >
+                        <span class="font-caption text-caption text-text-muted tabular-nums"
+                          >NIS 242507004 • NISN 0116820194</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md text-text-primary">P</td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2 tabular-nums">
+                      <span class="h-2 w-2 shrink-0 rounded-full bg-pine-deep"></span>
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >96%</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-label-md text-label-md text-text-muted tabular-nums"
+                      >0 Poin</span
+                    >
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        class="rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-canvas-base"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        aria-label="Menu lainnya"
+                        class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 5 -->
+                <tr class="student-row transition-colors duration-150 hover:bg-canvas-base/80">
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      aria-label="Pilih Dimas Saputra Wijaya"
+                      class="row-checkbox h-4 w-4 cursor-pointer rounded-[4px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Dimas Saputra Wijaya"
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="Clean school portrait of an Indonesian junior high school boy wearing glasses and a neat white school uniform, warm natural daylight, soft off-white background, thoughtful expression, editorial portrait style."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDctzVK2LrhI-hpcejbgDsnLNjC9aFhCHzfOA5MEA_3nYAnA47uQEdWFJ8yNIxkR3ShuX7LOybg0hhQyYxubmvyiUTjA8z-lsHwH-DZaf2MQeJHs38-g8GcFwfg2pS6E9z4m6NJbhJSuGFBG-MhH8HrmWer1syDXuB8ejk6sOcy7OrMrrMmiptLcPKfj5BEpRe2kGOp7SHDkxo9JXc_S_5D1YBlCxFzRosB6wadvqMO"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Dimas Saputra Wijaya</span
+                        >
+                        <span class="font-caption text-caption text-text-muted tabular-nums"
+                          >NIS 242507005 • NISN 0112948571</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md text-text-primary">L</td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2 tabular-nums">
+                      <span class="h-2 w-2 shrink-0 rounded-full bg-amber-gold"></span>
+                      <span class="font-label-md text-label-md font-semibold text-amber-dark"
+                        >87%</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 font-label-md text-label-md font-semibold text-error tabular-nums"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-error"></span>
+                      20 Poin
+                    </span>
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        class="rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-canvas-base"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        aria-label="Menu lainnya"
+                        class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 6 -->
+                <tr class="student-row transition-colors duration-150 hover:bg-canvas-base/80">
+                  <td class="py-4 pr-3 pl-6">
+                    <input
+                      aria-label="Pilih Elena Maharani"
+                      class="row-checkbox h-4 w-4 cursor-pointer rounded-[4px] border-border-control text-pine-deep focus:ring-pine-deep/20"
+                      type="checkbox"
+                    />
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <img
+                        alt="Elena Maharani"
+                        class="h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
+                        data-alt="Clean school portrait of an Indonesian junior high school girl wearing a neat white school uniform, warm natural daylight, soft off-white background, calm confident expression, editorial portrait style."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSJqi0mwUbKhP-rKJGVJH10VCyMSLTnWgd5cyCyzolN-7D7-_15ISJA8J1THDae9-sIjttTfkJL1GXKueAx6OmKQXxXIq3UTu5_o5UathynHF_hup96_KfWdED-LkUzjKc7ulXFKJ_GMiPKNjUxqRK-AGqq7pbTPeQ24E8_hfqsCB753ll7bJVBA6Q3tWT61-6zBaiRXETjQzXSdSehHFVhwynBkKs0sL-t6-CkK0g"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md font-semibold text-text-primary"
+                          >Elena Maharani</span
+                        >
+                        <span class="font-caption text-caption text-text-muted tabular-nums"
+                          >NIS 242507006 • NISN 0117392045</span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 font-label-md text-label-md text-text-primary">P</td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                      Aktif
+                    </span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2 tabular-nums">
+                      <span class="h-2 w-2 shrink-0 rounded-full bg-pine-deep"></span>
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >95%</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="font-label-md text-label-md text-text-muted tabular-nums"
+                      >0 Poin</span
+                    >
+                  </td>
+                  <td class="py-4 pr-6 pl-4 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        class="rounded-lg border border-border-control bg-surface-card px-3 py-1.5 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-canvas-base"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        aria-label="Menu lainnya"
+                        class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div
+            class="flex flex-col justify-between gap-4 border-t border-border-subtle bg-canvas-base/40 px-6 py-4 sm:flex-row sm:items-center"
+          >
+            <span class="font-label-md text-label-md text-text-muted"
+              >Menampilkan <strong class="font-semibold text-text-primary">1–6</strong> dari
+              <strong class="font-semibold text-text-primary">31</strong> siswa di VII A</span
+            >
+            <div class="flex items-center gap-1.5">
+              <button
+                class="h-9 cursor-not-allowed rounded-lg border border-border-control bg-surface-card px-3 font-caption text-caption text-text-muted opacity-50"
+                disabled=""
+                type="button"
+              >
+                Sebelumnya
+              </button>
+              <button
+                class="h-9 w-9 rounded-lg bg-pine-deep font-caption text-caption text-on-primary"
+                type="button"
+              >
+                1
+              </button>
+              <button
+                class="h-9 w-9 rounded-lg border border-border-control bg-surface-card font-caption text-caption text-text-primary hover:bg-canvas-base"
+                type="button"
+              >
+                2
+              </button>
+              <button
+                class="h-9 w-9 rounded-lg border border-border-control bg-surface-card font-caption text-caption text-text-primary hover:bg-canvas-base"
+                type="button"
+              >
+                3
+              </button>
+              <span class="px-1 text-text-muted">...</span>
+              <button
+                class="h-9 w-9 rounded-lg border border-border-control bg-surface-card font-caption text-caption text-text-primary hover:bg-canvas-base"
+                type="button"
+              >
+                6
+              </button>
+              <button
+                class="h-9 rounded-lg border border-border-control bg-surface-card px-3 font-caption text-caption text-pine-deep hover:bg-canvas-base"
+                type="button"
+              >
+                Berikutnya
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script>
+      (function () {
+        const selectAllCheckbox = document.getElementById('select-all-checkbox');
+        const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+        const bulkBar = document.getElementById('bulk-action-bar');
+        const countBadge = document.getElementById('selected-count-badge');
+        const countText = document.getElementById('selected-count-text');
+        const cancelBulkBtn = document.getElementById('cancel-bulk-btn');
+
+        function updateBulkState() {
+          const checkedBoxes = Array.from(rowCheckboxes).filter((cb) => cb.checked);
+          const count = checkedBoxes.length;
+
+          rowCheckboxes.forEach((cb) => {
+            const row = cb.closest('.student-row');
+            if (cb.checked) {
+              row.classList.add('bg-pine-light/35');
+            } else {
+              row.classList.remove('bg-pine-light/35');
+            }
+          });
+
+          if (count > 0) {
+            bulkBar.classList.remove('hidden');
+            countBadge.textContent = count;
+            countText.textContent = `${count} Siswa Dipilih di VII A`;
+          } else {
+            bulkBar.classList.add('hidden');
+          }
+
+          selectAllCheckbox.checked = count === rowCheckboxes.length && count > 0;
+          selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
+        }
+
+        selectAllCheckbox.addEventListener('change', function () {
+          rowCheckboxes.forEach((cb) => {
+            cb.checked = selectAllCheckbox.checked;
+          });
+          updateBulkState();
+        });
+
+        rowCheckboxes.forEach((cb) => {
+          cb.addEventListener('change', updateBulkState);
+        });
+
+        cancelBulkBtn.addEventListener('click', function () {
+          rowCheckboxes.forEach((cb) => {
+            cb.checked = false;
+          });
+          updateBulkState();
+        });
+
+        updateBulkState();
+      })();
+    </script>
+  </body>
+</html>

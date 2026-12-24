@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Penugasan Akademik (Berdasarkan Mata Pelajaran) — Attendly Admin Workspace</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'amber-hover': '#E5BB5A',
+              'on-surface': '#191c1c',
+              'inverse-on-surface': '#f0f1f0',
+              'on-error': '#ffffff',
+              error: '#ba1a1a',
+              'amber-gold': '#F2C96C',
+              'surface-container-highest': '#e1e3e2',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-present': '#C5DCD8',
+              'secondary-fixed': '#ffdf9b',
+              'surface-container': '#edeeed',
+              'border-subtle': '#E4E8E6',
+              outline: '#717975',
+              'surface-dim': '#d9dad9',
+              'status-sick': '#E9D9A7',
+              'surface-container-lowest': '#ffffff',
+              'primary-fixed': '#c1ebde',
+              'on-primary-fixed': '#00201a',
+              'pine-light': '#E9F0EE',
+              'amber-dark': '#7A5E12',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'surface-tint': '#3f665b',
+              'status-absent': '#E7B9B9',
+              'on-tertiary': '#ffffff',
+              background: '#f9f9f8',
+              'status-permission': '#C7D5E5',
+              'on-primary-container': '#82aa9e',
+              'surface-card': '#FFFFFF',
+              'border-control': '#D4DAD7',
+              'surface-variant': '#e1e3e2',
+              'on-primary-fixed-variant': '#274e44',
+              'on-error-container': '#93000a',
+              'inverse-primary': '#a6cfc3',
+              'on-tertiary-fixed': '#05201a',
+              'error-container': '#ffdad6',
+              'inverse-surface': '#2e3131',
+              'on-secondary-container': '#795a00',
+              'on-tertiary-fixed-variant': '#324c45',
+              'pine-deep': '#173F36',
+              primary: '#002921',
+              'on-secondary': '#ffffff',
+              'surface-container-high': '#e7e8e7',
+              'on-tertiary-container': '#8ca89f',
+              'text-muted': '#6E7A76',
+              'text-primary': '#111816',
+              'status-active': '#D9A7E8',
+              'on-surface-variant': '#414846',
+              'surface-container-low': '#f3f4f3',
+              'pine-hover': '#1F4F44',
+              'secondary-container': '#ffd576',
+              'primary-container': '#173f36',
+              'on-background': '#191c1c',
+              'on-secondary-fixed': '#251a00',
+              surface: '#f9f9f8',
+              'outline-variant': '#c0c8c4',
+              'secondary-fixed-dim': '#eac165',
+              'canvas-base': '#F8F9F8',
+              'on-primary': '#ffffff',
+              'tertiary-container': '#233d36',
+              'surface-bright': '#f9f9f8',
+              tertiary: '#0c2721',
+              secondary: '#785a00',
+              'tertiary-fixed': '#cbe9df',
+              'on-secondary-fixed-variant': '#5b4300',
+              'amber-surface': '#FDF8ED',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-xs': '0.25rem',
+              gutter: '1.25rem',
+              'margin-mobile': '1rem',
+              'gutter-mobile': '0.75rem',
+              'space-xl': '2rem',
+              'space-md': '1rem',
+              'space-3xl': '4.5rem',
+              'space-lg': '1.5rem',
+              'space-sm': '0.5rem',
+              margin: '2rem',
+              'space-2xl': '3rem',
+            },
+            fontFamily: {
+              'body-lg': ['Inter'],
+              'headline-sm': ['Inter'],
+              'display-hero': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'body-md': ['Inter'],
+              'headline-lg': ['Inter'],
+              'label-md': ['Inter'],
+              eyebrow: ['Inter'],
+              caption: ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-xl': ['Inter'],
+            },
+            fontSize: {
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .ambient-card {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+      .modal-float {
+        box-shadow: 0 16px 40px rgba(17, 24, 22, 0.12);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-canvas-base text-text-primary antialiased selection:bg-amber-gold selection:text-pine-deep"
+  >
+    <div class="flex min-h-screen w-full">
+      <!-- SideNavBar (Shared Component) -->
+      <aside
+        class="sticky top-0 left-0 hidden h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg text-on-primary shadow-none lg:flex dark:bg-pine-deep dark:text-on-primary"
+      >
+        <div class="flex flex-col gap-space-xl">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-space-sm px-space-sm">
+            <div
+              aria-label="Logo Attendly"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-headline-sm text-headline-sm text-pine-deep"
+            >
+              A
+            </div>
+            <div class="flex flex-col">
+              <span
+                class="font-headline-sm text-headline-sm leading-none text-on-primary dark:text-on-primary"
+                >Attendly</span
+              >
+              <span class="mt-0.5 font-caption text-caption text-on-primary-container"
+                >Admin Workspace</span
+              >
+            </div>
+          </div>
+          <!-- Navigation Links -->
+          <nav aria-label="Navigasi Utama" class="flex flex-col gap-space-xs">
+            <a
+              class="flex items-center gap-space-sm rounded-xl px-space-md py-3 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="dashboard"
+                >dashboard</span
+              >
+              <span>Pusat Kendali</span>
+            </a>
+            <a
+              aria-current="page"
+              class="flex items-center gap-space-sm rounded-xl bg-pine-hover px-space-md py-3 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 hover:bg-pine-hover active:scale-[0.98] dark:text-amber-gold dark:hover:bg-pine-hover"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="groups"
+                style="font-variation-settings: 'FILL' 1"
+                >groups</span
+              >
+              <span>Master Data &amp; Rombel</span>
+            </a>
+            <a
+              class="flex items-center gap-space-sm rounded-xl px-space-md py-3 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="fact_check"
+                >fact_check</span
+              >
+              <span>Presensi &amp; Regulasi</span>
+            </a>
+            <a
+              class="flex items-center gap-space-sm rounded-xl px-space-md py-3 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="admin_panel_settings"
+                >admin_panel_settings</span
+              >
+              <span>Governance &amp; Root</span>
+            </a>
+          </nav>
+        </div>
+        <!-- Bottom Status Card -->
+        <div class="rounded-xl border border-on-primary-container/20 bg-pine-hover/70 p-space-md">
+          <div class="mb-space-xs flex items-center gap-space-sm">
+            <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+            <span class="font-caption text-caption text-amber-gold">Sinkronisasi Dapodik</span>
+          </div>
+          <p class="font-caption text-caption text-on-primary-container">
+            Terakhir diperbarui hari ini, 07:45 WIB
+          </p>
+        </div>
+      </aside>
+      <!-- Main Workspace Column -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <!-- TopNavBar (Shared Component - no border-b per Shell Border Ban, separated by tonal shift & subtle shadow) -->
+        <header
+          class="sticky top-0 z-20 bg-surface-card shadow-[0_2px_12px_rgba(23,63,54,0.04)] dark:bg-inverse-surface"
+        >
+          <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-margin">
+            <div class="flex items-center gap-space-md">
+              <button
+                aria-label="Buka Menu"
+                class="rounded-lg p-2 text-primary hover:bg-pine-light lg:hidden"
+                type="button"
+              >
+                <span class="material-symbols-outlined" data-icon="menu">menu</span>
+              </button>
+              <h1
+                class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+              >
+                SMP Negeri 1 Harapan Bangsa
+              </h1>
+            </div>
+            <div class="flex items-center gap-space-md">
+              <!-- Search Bar on right -->
+              <div class="relative hidden w-64 items-center md:flex">
+                <span
+                  class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-text-muted"
+                  data-icon="search"
+                  >search</span
+                >
+                <input
+                  class="h-10 w-full rounded-xl border border-border-control bg-canvas-base pr-3 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  placeholder="Cari guru, mapel, atau rombel..."
+                  type="text"
+                />
+              </div>
+              <!-- Trailing Secondary Action -->
+              <div
+                class="hidden items-center gap-1.5 rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption text-pine-deep sm:flex"
+              >
+                <span class="material-symbols-outlined text-[16px]" data-icon="calendar_today"
+                  >calendar_today</span
+                >
+                <span>Tahun Ajaran 2024/2025</span>
+              </div>
+              <!-- Notifications -->
+              <button
+                aria-label="Notifikasi"
+                class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[22px]" data-icon="notifications"
+                  >notifications</span
+                >
+                <span class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold"></span>
+              </button>
+              <!-- Profile Avatar -->
+              <div class="flex items-center gap-space-sm pl-space-xs">
+                <img
+                  class="h-9 w-9 rounded-full border border-border-control object-cover"
+                  data-alt="Foto profil administrator sekolah wanita Indonesia yang ramah mengenakan blazer hijau tua profesional di kantor sekolah modern dengan pencahayaan alami yang lembut dan hangat, estetika editorial Skandinavia."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCs-9EcmTiLID31aafJalYj7QgnoCWK90j2ATAaip1F8BMZKIl9EP8Mb6BH7c9U4Vmqdu2hecur3BueSSUtxj7Jw9ZNaLLIAnHPDjCm7QPB1Mxa_cWoeY4kQvIWbBOiZKlHnrKuwBtLidmQnex6TZjdYL18LXULymHe3Z0RwSSEMoE5jXzFN4AgAyls4oEeKp8ED57-gbJVKnim6B86fjqNrHeQy_fddDBW6aoubEop"
+                />
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- Main Content Canvas -->
+        <main class="mx-auto w-full max-w-7xl flex-1 px-margin-mobile py-space-xl md:px-margin">
+          <!-- Page Title & Breadcrumb -->
+          <div
+            class="mb-space-lg flex flex-col justify-between gap-space-md md:flex-row md:items-end"
+          >
+            <div>
+              <p class="mb-space-xs font-eyebrow text-eyebrow text-pine-deep uppercase">
+                MASTER DATA &amp; ROMBEL • DATA GURU &amp; PTK
+              </p>
+              <h2 class="font-headline-lg text-headline-lg text-text-primary">
+                Master Data Guru &amp; Pegawai
+              </h2>
+              <p class="mt-1 font-body-md text-body-md text-text-muted">
+                Kelola identitas personel sekolah, status kepegawaian, dan penugasan akademik secara
+                terpadu.
+              </p>
+            </div>
+            <div class="flex items-center gap-space-sm">
+              <button
+                class="flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all hover:bg-canvas-base active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]" data-icon="download"
+                  >download</span
+                >
+                <span>Ekspor Matriks</span>
+              </button>
+            </div>
+          </div>
+          <!-- Workspace Tabs -->
+          <div
+            class="mb-space-lg flex flex-wrap items-center gap-space-sm border-b border-border-subtle pb-space-md"
+          >
+            <a
+              class="rounded-xl px-4 py-2.5 font-label-md text-label-md text-text-muted transition-all hover:bg-pine-light hover:text-pine-deep"
+              href="#"
+              >Direktori Personel</a
+            ><a
+              aria-current="page"
+              class="rounded-xl bg-primary-container px-4 py-2.5 font-label-md text-label-md font-semibold text-on-primary shadow-sm transition-all"
+              href="#"
+              >Penugasan Akademik</a
+            >
+          </div>
+          <!-- Perspektif Switcher -->
+          <div
+            class="mb-space-xl flex flex-col justify-between gap-space-md sm:flex-row sm:items-center"
+          >
+            <div
+              class="inline-flex self-start rounded-xl border border-border-subtle bg-surface-container p-1"
+            >
+              <button
+                class="rounded-lg px-4 py-2 font-label-md text-label-md text-text-muted transition-all hover:text-text-primary"
+                type="button"
+              >
+                Berdasarkan Guru
+              </button>
+              <button
+                aria-pressed="true"
+                class="rounded-lg bg-surface-card px-4 py-2 font-label-md text-label-md font-semibold text-pine-deep shadow-sm transition-all"
+                type="button"
+              >
+                Berdasarkan Mata Pelajaran
+              </button>
+              <button
+                class="rounded-lg px-4 py-2 font-label-md text-label-md text-text-muted transition-all hover:text-text-primary"
+                type="button"
+              >
+                Berdasarkan Rombel
+              </button>
+            </div>
+            <div class="flex items-center gap-space-sm font-caption text-caption text-text-muted">
+              <span class="material-symbols-outlined text-[16px] text-pine-deep" data-icon="info"
+                >info</span
+              >
+              <span>Menampilkan 7 mata pelajaran aktif pada Kurikulum Merdeka</span>
+            </div>
+          </div>
+          <!-- Asymmetric Bento Workspace: Left Subject List (4 cols) + Right Subject Detail (8 cols) -->
+          <div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+            <!-- Left Column: Daftar Mata Pelajaran -->
+            <section
+              aria-label="Daftar Mata Pelajaran"
+              class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-space-lg lg:col-span-4"
+            >
+              <div class="mb-space-md flex items-center justify-between">
+                <h3 class="font-headline-sm text-headline-sm text-text-primary">Mata Pelajaran</h3>
+                <span
+                  class="rounded-full bg-pine-light px-2.5 py-1 font-caption text-caption text-pine-deep"
+                  >7 Mapel</span
+                >
+              </div>
+              <!-- Filter Input -->
+              <div class="relative mb-space-md">
+                <span
+                  class="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                  data-icon="filter_list"
+                  >filter_list</span
+                >
+                <input
+                  class="h-11 w-full rounded-xl border border-border-control bg-canvas-base pr-3 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="subjectFilter"
+                  placeholder="Filter mata pelajaran..."
+                  type="text"
+                />
+              </div>
+              <!-- Subject Cards List -->
+              <div class="flex flex-col gap-space-sm" id="subjectList">
+                <!-- Selected: Matematika -->
+                <button
+                  class="subject-item w-full rounded-xl bg-primary-container p-space-md text-left text-on-primary transition-all duration-150 active:scale-[0.98]"
+                  data-subject="matematika"
+                  type="button"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="mb-0.5 block font-caption text-caption text-amber-gold"
+                        >MTK-01 • Wajib Nasional</span
+                      >
+                      <span class="block font-label-md text-label-md font-semibold text-on-primary"
+                        >Matematika</span
+                      >
+                    </div>
+                    <span
+                      class="material-symbols-outlined text-[20px] text-amber-gold"
+                      data-icon="chevron_right"
+                      >chevron_right</span
+                    >
+                  </div>
+                  <div
+                    class="mt-3 flex items-center gap-space-md border-t border-on-primary/15 pt-2.5 font-caption text-caption text-on-primary-container"
+                  >
+                    <span class="flex items-center gap-1 text-on-primary">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-amber-gold"
+                        data-icon="person"
+                        >person</span
+                      >
+                      4 Guru Pengampu
+                    </span>
+                    <span class="flex items-center gap-1 text-on-primary">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-amber-gold"
+                        data-icon="meeting_room"
+                        >meeting_room</span
+                      >
+                      9 Rombel
+                    </span>
+                  </div>
+                </button>
+                <!-- Bahasa Indonesia -->
+                <button
+                  class="subject-item w-full rounded-xl border border-border-subtle bg-canvas-base p-space-md text-left text-text-primary transition-all duration-150 hover:bg-pine-light/60 active:scale-[0.98]"
+                  data-subject="bindo"
+                  type="button"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="mb-0.5 block font-caption text-caption text-text-muted"
+                        >BIN-02 • Wajib Nasional</span
+                      >
+                      <span class="block font-label-md text-label-md font-semibold"
+                        >Bahasa Indonesia</span
+                      >
+                    </div>
+                    <span
+                      class="material-symbols-outlined text-[20px] text-text-muted"
+                      data-icon="chevron_right"
+                      >chevron_right</span
+                    >
+                  </div>
+                  <div
+                    class="mt-3 flex items-center gap-space-md border-t border-border-subtle pt-2.5 font-caption text-caption text-text-muted"
+                  >
+                    <span class="flex items-center gap-1">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-pine-deep"
+                        data-icon="person"
+                        >person</span
+                      >
+                      3 Guru Pengampu
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-pine-deep"
+                        data-icon="meeting_room"
+                        >meeting_room</span
+                      >
+                      9 Rombel
+                    </span>
+                  </div>
+                </button>
+                <!-- IPA -->
+                <button
+                  class="subject-item w-full rounded-xl border border-border-subtle bg-canvas-base p-space-md text-left text-text-primary transition-all duration-150 hover:bg-pine-light/60 active:scale-[0.98]"
+                  data-subject="ipa"
+                  type="button"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="mb-0.5 block font-caption text-caption text-text-muted"
+                        >IPA-03 • Wajib Nasional</span
+                      >
+                      <span class="block font-label-md text-label-md font-semibold"
+                        >Ilmu Pengetahuan Alam (IPA)</span
+                      >
+                    </div>
+                    <span
+                      class="material-symbols-outlined text-[20px] text-text-muted"
+                      data-icon="chevron_right"
+                      >chevron_right</span
+                    >
+                  </div>
+                  <div
+                    class="mt-3 flex items-center gap-space-md border-t border-border-subtle pt-2.5 font-caption text-caption text-text-muted"
+                  >
+                    <span class="flex items-center gap-1">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-pine-deep"
+                        data-icon="person"
+                        >person</span
+                      >
+                      3 Guru Pengampu
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-pine-deep"
+                        data-icon="meeting_room"
+                        >meeting_room</span
+                      >
+                      9 Rombel
+                    </span>
+                  </div>
+                </button>
+                <!-- Bahasa Inggris -->
+                <button
+                  class="subject-item w-full rounded-xl border border-border-subtle bg-canvas-base p-space-md text-left text-text-primary transition-all duration-150 hover:bg-pine-light/60 active:scale-[0.98]"
+                  data-subject="bing"
+                  type="button"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="mb-0.5 block font-caption text-caption text-text-muted"
+                        >BIG-04 • Wajib Nasional</span
+                      >
+                      <span class="block font-label-md text-label-md font-semibold"
+                        >Bahasa Inggris</span
+                      >
+                    </div>
+                    <span
+                      class="material-symbols-outlined text-[20px] text-text-muted"
+                      data-icon="chevron_right"
+                      >chevron_right</span
+                    >
+                  </div>
+                  <div
+                    class="mt-3 flex items-center gap-space-md border-t border-border-subtle pt-2.5 font-caption text-caption text-text-muted"
+                  >
+                    <span class="flex items-center gap-1">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-pine-deep"
+                        data-icon="person"
+                        >person</span
+                      >
+                      3 Guru Pengampu
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-pine-deep"
+                        data-icon="meeting_room"
+                        >meeting_room</span
+                      >
+                      9 Rombel
+                    </span>
+                  </div>
+                </button>
+                <!-- IPS -->
+                <button
+                  class="subject-item w-full rounded-xl border border-border-subtle bg-canvas-base p-space-md text-left text-text-primary transition-all duration-150 hover:bg-pine-light/60 active:scale-[0.98]"
+                  data-subject="ips"
+                  type="button"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="mb-0.5 block font-caption text-caption text-text-muted"
+                        >IPS-05 • Wajib Nasional</span
+                      >
+                      <span class="block font-label-md text-label-md font-semibold"
+                        >Ilmu Pengetahuan Sosial (IPS)</span
+                      >
+                    </div>
+                    <span
+                      class="material-symbols-outlined text-[20px] text-text-muted"
+                      data-icon="chevron_right"
+                      >chevron_right</span
+                    >
+                  </div>
+                  <div
+                    class="mt-3 flex items-center gap-space-md border-t border-border-subtle pt-2.5 font-caption text-caption text-text-muted"
+                  >
+                    <span class="flex items-center gap-1">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-pine-deep"
+                        data-icon="person"
+                        >person</span
+                      >
+                      2 Guru Pengampu
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-pine-deep"
+                        data-icon="meeting_room"
+                        >meeting_room</span
+                      >
+                      8 Rombel
+                    </span>
+                  </div>
+                </button>
+              </div>
+            </section>
+            <!-- Right Column: Detail Mata Pelajaran Terpilih -->
+            <section
+              aria-label="Detail Mata Pelajaran Terpilih"
+              class="flex flex-col gap-space-lg lg:col-span-8"
+            >
+              <!-- Deep Pine Focus Hero Card -->
+              <div
+                class="ambient-card rounded-[20px] bg-primary-container p-space-lg text-on-primary md:p-space-xl"
+              >
+                <div class="flex flex-col justify-between gap-space-md md:flex-row md:items-center">
+                  <div>
+                    <div class="mb-space-xs flex items-center gap-2">
+                      <span
+                        class="rounded-full bg-pine-hover px-2.5 py-0.5 font-caption text-caption text-amber-gold"
+                        id="detailCode"
+                        >MTK-01</span
+                      >
+                      <span class="font-caption text-caption text-on-primary-container"
+                        >Kurikulum Merdeka • 5 JP / Minggu</span
+                      >
+                    </div>
+                    <h3 class="font-headline-lg text-headline-lg text-on-primary" id="detailTitle">
+                      Matematika
+                    </h3>
+                  </div>
+                  <!-- Primary CTA Button -->
+                  <button
+                    class="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-gold px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all hover:bg-amber-hover active:scale-[0.98]"
+                    id="openAssignModalBtn"
+                    type="button"
+                  >
+                    <span>+ Tugaskan Guru ke Mapel Ini</span>
+                  </button>
+                </div>
+                <!-- Metric Strip -->
+                <div
+                  class="mt-space-lg grid grid-cols-3 gap-space-md border-t border-on-primary/15 pt-space-lg"
+                >
+                  <div>
+                    <span class="block font-caption text-caption text-on-primary-container"
+                      >Guru Pengampu</span
+                    >
+                    <span
+                      class="mt-0.5 block font-headline-sm text-headline-sm text-amber-gold"
+                      id="detailTeacherCount"
+                      >4 Guru</span
+                    >
+                  </div>
+                  <div>
+                    <span class="block font-caption text-caption text-on-primary-container"
+                      >Rombel Tercover</span
+                    >
+                    <span
+                      class="mt-0.5 block font-headline-sm text-headline-sm text-on-primary"
+                      id="detailRombelCount"
+                      >9 / 9 Rombel</span
+                    >
+                  </div>
+                  <div>
+                    <span class="block font-caption text-caption text-on-primary-container"
+                      >Total Beban Mengajar</span
+                    >
+                    <span class="mt-0.5 block font-headline-sm text-headline-sm text-on-primary"
+                      >45 JP</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <!-- Section 1: Daftar Guru Pengampu -->
+              <div
+                class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+              >
+                <div class="mb-space-md flex items-center justify-between">
+                  <div>
+                    <h4 class="font-headline-sm text-headline-sm text-text-primary">
+                      Daftar Guru Pengampu
+                    </h4>
+                    <p class="mt-0.5 font-caption text-caption text-text-muted">
+                      Tenaga pendidik yang ditugaskan mengampu mata pelajaran ini
+                    </p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 gap-space-md md:grid-cols-2">
+                  <!-- Teacher Card 1 -->
+                  <div
+                    class="flex items-start gap-space-md rounded-xl border border-border-subtle bg-canvas-base p-space-md transition-all hover:border-pine-deep/40"
+                  >
+                    <img
+                      class="h-12 w-12 shrink-0 rounded-full border border-border-control object-cover"
+                      data-alt="Potret guru matematika wanita Indonesia berusia 40-an mengenakan kacamata dan kemeja batik modern bernuansa hijau tua di ruang guru yang terang dan rapi, pencahayaan alami lembut, gaya editorial profesional."
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSXwDJ7kdjQxRlkGfOZ-OZmFlOFa7VyN93jCH0kd7Sz3YKQB2TiGVM9E30xB2Czkw2s_eHm2ClrZGrYA-cT9Won36X667bnkPLc_yFKZCXRYKaOZHsTmYvNC3xAdz-8xPrPlQX22NmQAlWypSSmJbwZ1Ih-wxLOsXExvfPv-HUNc4EFhOC-WrPpwe5Yesx0YH3oK56s1cxp8JKXsyTZXd_ufXFwStRqp7eia6AlyCB"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <p
+                          class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                        >
+                          Dra. Siti Aminah, M.Pd.
+                        </p>
+                        <span
+                          class="shrink-0 rounded-full border border-amber-gold bg-amber-surface px-2 py-0.5 font-caption text-caption text-amber-dark"
+                          >Koordinator</span
+                        >
+                      </div>
+                      <p class="mt-0.5 font-caption text-caption text-text-muted">
+                        NIP. 19780412 200501 2 008
+                      </p>
+                      <div
+                        class="mt-3 flex items-center justify-between border-t border-border-subtle pt-2"
+                      >
+                        <span class="font-caption text-caption font-semibold text-pine-deep"
+                          >15 JP • 3 Rombel</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >IX-A, IX-B, IX-C</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Teacher Card 2 -->
+                  <div
+                    class="flex items-start gap-space-md rounded-xl border border-border-subtle bg-canvas-base p-space-md transition-all hover:border-pine-deep/40"
+                  >
+                    <img
+                      class="h-12 w-12 shrink-0 rounded-full border border-border-control object-cover"
+                      data-alt="Potret guru matematika pria Indonesia muda berusia 30-an mengenakan kemeja putih rapi dan dasi gelap di lingkungan sekolah modern dengan latar belakang dinding bersih, pencahayaan natural hangat."
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuBShmLy0aiTV-8JdvFhBZ7Qu5IMTc3SIe21K92dpNH-dNmtymFBCerLtWpMiVIVb2y-jiLzHcmltNEmIQcd7TUTMyZ1nMxx3kqAoay1RZY81q1pWId2w-MKEdBOxM01PUM9kv-vt2y0QsR2muuokAaIZZjMSzfyxKkeeC__OQcKHnHMDuJ9LWcBojJTUdCFFDbGM9rQMy9PSgDLyHWS9AiU-0Td3kwnAr9_0ZKkhc_O"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <p
+                          class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                        >
+                          Budi Santoso, S.Pd.
+                        </p>
+                        <span
+                          class="shrink-0 rounded-full bg-status-present px-2 py-0.5 font-caption text-caption text-text-primary"
+                          >Guru Tetap</span
+                        >
+                      </div>
+                      <p class="mt-0.5 font-caption text-caption text-text-muted">
+                        NIP. 19891123 201402 1 003
+                      </p>
+                      <div
+                        class="mt-3 flex items-center justify-between border-t border-border-subtle pt-2"
+                      >
+                        <span class="font-caption text-caption font-semibold text-pine-deep"
+                          >10 JP • 2 Rombel</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >VIII-A, VIII-B</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Teacher Card 3 -->
+                  <div
+                    class="flex items-start gap-space-md rounded-xl border border-border-subtle bg-canvas-base p-space-md transition-all hover:border-pine-deep/40"
+                  >
+                    <img
+                      class="h-12 w-12 shrink-0 rounded-full border border-border-control object-cover"
+                      data-alt="Potret guru wanita Indonesia berhijab hijau sage yang tersenyum ramah mengenakan blazer krem di ruang kelas yang terang dan minimalis, pencahayaan siang hari yang lembut, gaya editorial Skandinavia."
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcl0EmaiSVg1ua5FQncsf2WUyViyBS8wPQEmbCP17m6rdcOfqET-G19I-PnZj0UOJTUISkwRnJthK_tff-8ARAXnbpAbipgKdS3EUMMca80zRHLQpBPUX6xkgo88lnrAzh8FbMOW1WdHJJIHdV7dwXzPReKmdTm5McVtrGvi7KwNykvalUzkJvqcttNuvmxuOi1OtWUKulKSmg7_Ie5PTrpbhnw2ay2gW5RAduAW4B"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <p
+                          class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                        >
+                          Rina Wijaya, S.Si.
+                        </p>
+                        <span
+                          class="shrink-0 rounded-full bg-status-present px-2 py-0.5 font-caption text-caption text-text-primary"
+                          >Guru Tetap</span
+                        >
+                      </div>
+                      <p class="mt-0.5 font-caption text-caption text-text-muted">
+                        NIP. 19920515 201903 2 011
+                      </p>
+                      <div
+                        class="mt-3 flex items-center justify-between border-t border-border-subtle pt-2"
+                      >
+                        <span class="font-caption text-caption font-semibold text-pine-deep"
+                          >10 JP • 2 Rombel</span
+                        >
+                        <span class="font-caption text-caption text-text-muted">VIII-C, VII-A</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Teacher Card 4 -->
+                  <div
+                    class="flex items-start gap-space-md rounded-xl border border-border-subtle bg-canvas-base p-space-md transition-all hover:border-pine-deep/40"
+                  >
+                    <img
+                      class="h-12 w-12 shrink-0 rounded-full border border-border-control object-cover"
+                      data-alt="Potret guru pria Indonesia berusia 35 tahun mengenakan kemeja lengan panjang abu-abu muda di koridor sekolah yang bersih dan terang dengan nuansa hijau pinus, pencahayaan alami lembut."
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6W9-ygDADura1GEFzNZa6coJ_wxoK_AXXh0fE_Fxum3iYCknJcdifSskh9fGTk_zqRe0eNu35RMRoFeRln-pqoJipD19N2UR-ufX9cLYwJsg2OTcxxTdMlXqpo5x2KAt5J4XeCgKTFpSbWk7SGvWGnPkV5SOue7piVPjXvJvOTMallf9Gz73NN7HbY3eepwYJqdXsjQqV3PGStilrCLedv5KfrTuN1iNShvEgvwME"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <p
+                          class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                        >
+                          Ahmad Fauzi, S.Pd.
+                        </p>
+                        <span
+                          class="shrink-0 rounded-full bg-status-permission px-2 py-0.5 font-caption text-caption text-text-primary"
+                          >PPPK</span
+                        >
+                      </div>
+                      <p class="mt-0.5 font-caption text-caption text-text-muted">
+                        NIP. 19900817 202221 1 005
+                      </p>
+                      <div
+                        class="mt-3 flex items-center justify-between border-t border-border-subtle pt-2"
+                      >
+                        <span class="font-caption text-caption font-semibold text-pine-deep"
+                          >10 JP • 2 Rombel</span
+                        >
+                        <span class="font-caption text-caption text-text-muted">VII-B, VII-C</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Section 2: Daftar Rombel & Guru Pengampu -->
+              <div
+                class="ambient-card rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+              >
+                <div
+                  class="mb-space-md flex flex-col justify-between gap-space-sm sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <h4 class="font-headline-sm text-headline-sm text-text-primary">
+                      Daftar Rombel &amp; Guru Pengampu
+                    </h4>
+                    <p class="mt-0.5 font-caption text-caption text-text-muted">
+                      Pemetaan rombongan belajar yang menerima mata pelajaran ini
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span
+                      class="rounded-full bg-pine-deep px-3 py-1 font-caption text-caption text-on-primary"
+                      >Semua (9)</span
+                    >
+                    <span
+                      class="rounded-full border border-border-subtle bg-canvas-base px-3 py-1 font-caption text-caption text-text-muted"
+                      >Kelas VII</span
+                    >
+                    <span
+                      class="rounded-full border border-border-subtle bg-canvas-base px-3 py-1 font-caption text-caption text-text-muted"
+                      >Kelas VIII</span
+                    >
+                    <span
+                      class="rounded-full border border-border-subtle bg-canvas-base px-3 py-1 font-caption text-caption text-text-muted"
+                      >Kelas IX</span
+                    >
+                  </div>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full border-collapse text-left">
+                    <thead>
+                      <tr
+                        class="border-b border-border-subtle font-caption text-caption text-text-muted"
+                      >
+                        <th class="py-3 pr-4 font-semibold">Rombel</th>
+                        <th class="px-4 py-3 font-semibold">Tingkat</th>
+                        <th class="px-4 py-3 font-semibold">Guru Pengampu</th>
+                        <th class="px-4 py-3 font-semibold">Beban</th>
+                        <th class="py-3 pl-4 text-right font-semibold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle font-label-md text-label-md">
+                      <tr class="transition-colors hover:bg-canvas-base">
+                        <td class="py-3.5 pr-4 font-semibold text-text-primary">Kelas VII-A</td>
+                        <td class="px-4 py-3.5 text-text-muted">Tingkat 7</td>
+                        <td class="px-4 py-3.5 text-text-primary">Rina Wijaya, S.Si.</td>
+                        <td class="px-4 py-3.5 text-text-muted">5 JP/mg</td>
+                        <td class="py-3.5 pl-4 text-right">
+                          <span
+                            class="inline-flex items-center gap-1 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                            >✓ Tercover</span
+                          >
+                        </td>
+                      </tr>
+                      <tr class="transition-colors hover:bg-canvas-base">
+                        <td class="py-3.5 pr-4 font-semibold text-text-primary">Kelas VII-B</td>
+                        <td class="px-4 py-3.5 text-text-muted">Tingkat 7</td>
+                        <td class="px-4 py-3.5 text-text-primary">Ahmad Fauzi, S.Pd.</td>
+                        <td class="px-4 py-3.5 text-text-muted">5 JP/mg</td>
+                        <td class="py-3.5 pl-4 text-right">
+                          <span
+                            class="inline-flex items-center gap-1 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                            >✓ Tercover</span
+                          >
+                        </td>
+                      </tr>
+                      <tr class="transition-colors hover:bg-canvas-base">
+                        <td class="py-3.5 pr-4 font-semibold text-text-primary">Kelas VII-C</td>
+                        <td class="px-4 py-3.5 text-text-muted">Tingkat 7</td>
+                        <td class="px-4 py-3.5 text-text-primary">Ahmad Fauzi, S.Pd.</td>
+                        <td class="px-4 py-3.5 text-text-muted">5 JP/mg</td>
+                        <td class="py-3.5 pl-4 text-right">
+                          <span
+                            class="inline-flex items-center gap-1 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                            >✓ Tercover</span
+                          >
+                        </td>
+                      </tr>
+                      <tr class="transition-colors hover:bg-canvas-base">
+                        <td class="py-3.5 pr-4 font-semibold text-text-primary">Kelas VIII-A</td>
+                        <td class="px-4 py-3.5 text-text-muted">Tingkat 8</td>
+                        <td class="px-4 py-3.5 text-text-primary">Budi Santoso, S.Pd.</td>
+                        <td class="px-4 py-3.5 text-text-muted">5 JP/mg</td>
+                        <td class="py-3.5 pl-4 text-right">
+                          <span
+                            class="inline-flex items-center gap-1 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                            >✓ Tercover</span
+                          >
+                        </td>
+                      </tr>
+                      <tr class="transition-colors hover:bg-canvas-base">
+                        <td class="py-3.5 pr-4 font-semibold text-text-primary">Kelas VIII-B</td>
+                        <td class="px-4 py-3.5 text-text-muted">Tingkat 8</td>
+                        <td class="px-4 py-3.5 text-text-primary">Budi Santoso, S.Pd.</td>
+                        <td class="px-4 py-3.5 text-text-muted">5 JP/mg</td>
+                        <td class="py-3.5 pl-4 text-right">
+                          <span
+                            class="inline-flex items-center gap-1 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                            >✓ Tercover</span
+                          >
+                        </td>
+                      </tr>
+                      <tr class="transition-colors hover:bg-canvas-base">
+                        <td class="py-3.5 pr-4 font-semibold text-text-primary">Kelas IX-A</td>
+                        <td class="px-4 py-3.5 text-text-muted">Tingkat 9</td>
+                        <td class="px-4 py-3.5 text-text-primary">Dra. Siti Aminah, M.Pd.</td>
+                        <td class="px-4 py-3.5 text-text-muted">5 JP/mg</td>
+                        <td class="py-3.5 pl-4 text-right">
+                          <span
+                            class="inline-flex items-center gap-1 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                            >✓ Tercover</span
+                          >
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+    <!-- Modal: Tugaskan Guru ke Mapel Ini -->
+    <div
+      class="fixed inset-0 z-50 flex hidden items-center justify-center bg-text-primary/40 p-4 backdrop-blur-[2px]"
+      id="assignModal"
+    >
+      <div
+        class="modal-float w-full max-w-lg rounded-[20px] border border-border-control bg-surface-card p-space-lg"
+      >
+        <div class="flex items-center justify-between border-b border-border-subtle pb-space-md">
+          <div>
+            <span class="font-eyebrow text-eyebrow text-pine-deep uppercase">Penugasan Baru</span>
+            <h3 class="font-headline-sm text-headline-sm text-text-primary">
+              Tugaskan Guru ke Matematika
+            </h3>
+          </div>
+          <button
+            class="rounded-lg p-2 text-text-muted hover:bg-pine-light hover:text-pine-deep"
+            id="closeAssignModalBtn"
+            type="button"
+          >
+            <span class="material-symbols-outlined" data-icon="close">close</span>
+          </button>
+        </div>
+        <form class="mt-space-md flex flex-col gap-space-md">
+          <div>
+            <label class="mb-1.5 block font-label-md text-label-md text-text-primary"
+              >Pilih Guru</label
+            >
+            <select
+              class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+            >
+              <option>Hendra Kusuma, S.Pd. (Beban saat ini: 12 JP)</option>
+              <option>Dewi Lestari, M.Pd. (Beban saat ini: 16 JP)</option>
+              <option>Fajar Pratama, S.Si. (Beban saat ini: 10 JP)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block font-label-md text-label-md text-text-primary"
+              >Rombel yang Diampu</label
+            >
+            <select
+              class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+            >
+              <option>Kelas VIII-C (5 JP/minggu)</option>
+              <option>Kelas IX-B (5 JP/minggu)</option>
+              <option>Kelas IX-C (5 JP/minggu)</option>
+            </select>
+          </div>
+          <div
+            class="flex items-center justify-end gap-space-sm border-t border-border-subtle pt-space-md"
+          >
+            <button
+              class="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+              id="cancelAssignBtn"
+              type="button"
+            >
+              Batal
+            </button>
+            <button
+              class="h-11 rounded-xl bg-primary-container px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover"
+              id="saveAssignBtn"
+              type="button"
+            >
+              Simpan Penugasan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script>
+      const subjectData = {
+        matematika: {
+          code: 'MTK-01',
+          title: 'Matematika',
+          teachers: '4 Guru',
+          rombels: '9 / 9 Rombel',
+        },
+        bindo: {
+          code: 'BIN-02',
+          title: 'Bahasa Indonesia',
+          teachers: '3 Guru',
+          rombels: '9 / 9 Rombel',
+        },
+        ipa: {
+          code: 'IPA-03',
+          title: 'Ilmu Pengetahuan Alam (IPA)',
+          teachers: '3 Guru',
+          rombels: '9 / 9 Rombel',
+        },
+        bing: {
+          code: 'BIG-04',
+          title: 'Bahasa Inggris',
+          teachers: '3 Guru',
+          rombels: '9 / 9 Rombel',
+        },
+        ips: {
+          code: 'IPS-05',
+          title: 'Ilmu Pengetahuan Sosial (IPS)',
+          teachers: '2 Guru',
+          rombels: '8 / 9 Rombel',
+        },
+      };
+
+      const subjectItems = document.querySelectorAll('.subject-item');
+      const detailCode = document.getElementById('detailCode');
+      const detailTitle = document.getElementById('detailTitle');
+      const detailTeacherCount = document.getElementById('detailTeacherCount');
+      const detailRombelCount = document.getElementById('detailRombelCount');
+
+      subjectItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          const key = item.dataset.subject;
+          const data = subjectData[key];
+          if (!data) return;
+
+          subjectItems.forEach((el) => {
+            el.classList.remove('bg-primary-container', 'text-on-primary');
+            el.classList.add(
+              'bg-canvas-base',
+              'border',
+              'border-border-subtle',
+              'text-text-primary',
+            );
+          });
+          item.classList.remove(
+            'bg-canvas-base',
+            'border',
+            'border-border-subtle',
+            'text-text-primary',
+          );
+          item.classList.add('bg-primary-container', 'text-on-primary');
+
+          detailCode.textContent = data.code;
+          detailTitle.textContent = data.title;
+          detailTeacherCount.textContent = data.teachers;
+          detailRombelCount.textContent = data.rombels;
+        });
+      });
+
+      const assignModal = document.getElementById('assignModal');
+      const openAssignModalBtn = document.getElementById('openAssignModalBtn');
+      const closeAssignModalBtn = document.getElementById('closeAssignModalBtn');
+      const cancelAssignBtn = document.getElementById('cancelAssignBtn');
+      const saveAssignBtn = document.getElementById('saveAssignBtn');
+
+      const toggleModal = (show) => {
+        assignModal.classList.toggle('hidden', !show);
+      };
+
+      openAssignModalBtn.addEventListener('click', () => toggleModal(true));
+      closeAssignModalBtn.addEventListener('click', () => toggleModal(false));
+      cancelAssignBtn.addEventListener('click', () => toggleModal(false));
+      saveAssignBtn.addEventListener('click', () => toggleModal(false));
+    </script>
+  </body>
+</html>

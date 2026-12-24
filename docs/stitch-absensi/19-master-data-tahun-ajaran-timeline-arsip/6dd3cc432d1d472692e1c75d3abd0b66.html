@@ -1,0 +1,980 @@
+<!doctype html>
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Master Data Tahun Ajaran — Attendly</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'secondary-fixed-dim': '#eac165',
+              'text-muted': '#6E7A76',
+              background: '#f9f9f8',
+              'on-primary-fixed': '#00201a',
+              'on-secondary': '#ffffff',
+              'surface-variant': '#e1e3e2',
+              'on-secondary-container': '#795a00',
+              'amber-gold': '#F2C96C',
+              'tertiary-fixed': '#cbe9df',
+              'on-error': '#ffffff',
+              tertiary: '#0c2721',
+              'on-primary-fixed-variant': '#274e44',
+              'surface-dim': '#d9dad9',
+              'pine-deep': '#173F36',
+              'inverse-surface': '#2e3131',
+              'pine-hover': '#1F4F44',
+              'secondary-fixed': '#ffdf9b',
+              'inverse-primary': '#a6cfc3',
+              'on-primary': '#ffffff',
+              'on-secondary-fixed-variant': '#5b4300',
+              'surface-bright': '#f9f9f8',
+              'status-present': '#C5DCD8',
+              surface: '#f9f9f8',
+              'on-tertiary-container': '#8ca89f',
+              outline: '#717975',
+              'tertiary-container': '#233d36',
+              'amber-surface': '#FDF8ED',
+              secondary: '#785a00',
+              'surface-container': '#edeeed',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'outline-variant': '#c0c8c4',
+              'amber-dark': '#7A5E12',
+              'surface-container-high': '#e7e8e7',
+              'on-tertiary-fixed': '#05201a',
+              'surface-card': '#FFFFFF',
+              'status-permission': '#C7D5E5',
+              'on-primary-container': '#82aa9e',
+              'on-surface': '#191c1c',
+              'border-control': '#D4DAD7',
+              'on-background': '#191c1c',
+              'pine-light': '#E9F0EE',
+              'inverse-on-surface': '#f0f1f0',
+              'surface-container-low': '#f3f4f3',
+              'status-sick': '#E9D9A7',
+              'text-primary': '#111816',
+              'on-secondary-fixed': '#251a00',
+              'surface-container-highest': '#e1e3e2',
+              'error-container': '#ffdad6',
+              'on-tertiary': '#ffffff',
+              'primary-container': '#173f36',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-absent': '#E7B9B9',
+              'on-error-container': '#93000a',
+              'secondary-container': '#ffd576',
+              'status-active': '#D9A7E8',
+              'primary-fixed': '#c1ebde',
+              'surface-container-lowest': '#ffffff',
+              'canvas-base': '#F8F9F8',
+              primary: '#002921',
+              'on-surface-variant': '#414846',
+              'surface-tint': '#3f665b',
+              error: '#ba1a1a',
+              'on-tertiary-fixed-variant': '#324c45',
+              'border-subtle': '#E4E8E6',
+              'amber-hover': '#E5BB5A',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-sm': '0.5rem',
+              'space-lg': '1.5rem',
+              'gutter-mobile': '0.75rem',
+              gutter: '1.25rem',
+              'space-md': '1rem',
+              'space-3xl': '4.5rem',
+              'space-xs': '0.25rem',
+              'space-xl': '2rem',
+              'margin-mobile': '1rem',
+              'space-2xl': '3rem',
+              margin: '2rem',
+            },
+            fontFamily: {
+              eyebrow: ['Inter'],
+              'headline-sm': ['Inter'],
+              caption: ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-lg': ['Inter'],
+              'body-md': ['Inter'],
+              'display-hero': ['Inter'],
+              'body-lg': ['Inter'],
+              'label-md': ['Inter'],
+              'headline-xl': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+            },
+            fontSize: {
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8f9f8;
+        color: #111816;
+      }
+      .ambient-card {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-canvas-base text-text-primary antialiased selection:bg-amber-gold selection:text-pine-deep"
+  >
+    <div class="flex min-h-screen">
+      <!-- SideNavBar (Shared Component) -->
+      <aside
+        class="sticky top-0 left-0 z-30 hidden h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg text-on-primary shadow-none lg:flex dark:bg-pine-deep dark:text-on-primary"
+      >
+        <div>
+          <!-- Brand Header -->
+          <div class="mb-8 flex items-center gap-3 px-2">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-on-primary-container/30 bg-pine-hover"
+            >
+              <span class="material-symbols-outlined text-amber-gold" data-icon="school"
+                >school</span
+              >
+            </div>
+            <div>
+              <div
+                class="font-headline-sm text-headline-sm leading-none text-on-primary dark:text-on-primary"
+              >
+                Attendly
+              </div>
+              <div class="mt-1 font-caption text-caption text-on-primary-container">
+                Admin Workspace
+              </div>
+            </div>
+          </div>
+          <!-- Navigation Tabs -->
+          <nav aria-label="Main Navigation" class="space-y-1.5">
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="dashboard"
+                >dashboard</span
+              >
+              <span>Pusat Kendali</span>
+            </a>
+            <div>
+              <a
+                class="flex items-center justify-between rounded-xl bg-pine-hover/70 px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 hover:bg-pine-hover active:scale-[0.98] dark:text-amber-gold dark:hover:bg-pine-hover"
+                href="#"
+              >
+                <div class="flex items-center gap-3">
+                  <span
+                    class="material-symbols-outlined text-[20px]"
+                    data-icon="groups"
+                    style="font-variation-settings: 'FILL' 1"
+                    >groups</span
+                  >
+                  <span>Master Data &amp; Rombel</span>
+                </div>
+                <span class="material-symbols-outlined text-[18px]" data-icon="expand_more"
+                  >expand_more</span
+                >
+              </a>
+              <!-- Active Sub-item -->
+              <div class="mt-1 ml-9 space-y-1 border-l border-on-primary-container/30 pl-3">
+                <a
+                  class="block rounded-lg bg-pine-hover/40 px-2.5 py-1.5 font-caption text-caption font-semibold text-amber-gold"
+                  href="#"
+                >
+                  Tahun Ajaran
+                </a>
+                <a
+                  class="block rounded-lg px-2.5 py-1.5 font-caption text-caption text-on-primary-container transition-colors hover:text-on-primary"
+                  href="#"
+                >
+                  Rombel &amp; Kelas
+                </a>
+                <a
+                  class="block rounded-lg px-2.5 py-1.5 font-caption text-caption text-on-primary-container transition-colors hover:text-on-primary"
+                  href="#"
+                >
+                  Direktori Siswa
+                </a>
+              </div>
+            </div>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="fact_check"
+                >fact_check</span
+              >
+              <span>Presensi &amp; Regulasi</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="admin_panel_settings"
+                >admin_panel_settings</span
+              >
+              <span>Governance &amp; Root</span>
+            </a>
+          </nav>
+        </div>
+        <!-- Bottom Workspace Status -->
+        <div class="rounded-xl border border-on-primary-container/20 bg-pine-hover/50 px-3 py-3">
+          <div class="flex items-center gap-2.5">
+            <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+            <span class="font-caption text-caption text-on-primary">Sistem Sinkronisasi Aktif</span>
+          </div>
+          <p class="mt-1 font-caption text-caption text-on-primary-container">
+            Dapodik v2024.2 Terhubung
+          </p>
+        </div>
+      </aside>
+      <!-- Main Content Column -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <!-- TopNavBar (Shared Component) -->
+        <header
+          class="sticky top-0 z-20 bg-surface-card shadow-[0_2px_12px_rgba(23,63,54,0.04)] dark:bg-inverse-surface"
+        >
+          <div
+            class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-margin-mobile md:px-margin"
+          >
+            <div class="flex items-center gap-3">
+              <button
+                aria-label="Menu"
+                class="rounded-lg p-2 text-primary hover:bg-pine-light lg:hidden"
+                type="button"
+              >
+                <span class="material-symbols-outlined" data-icon="menu">menu</span>
+              </button>
+              <span
+                class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-text-primary dark:text-inverse-on-surface"
+              >
+                SMP Negeri 1 Harapan Bangsa
+              </span>
+            </div>
+            <div class="flex items-center gap-3 md:gap-4">
+              <!-- Search bar on right -->
+              <div class="relative hidden items-center md:flex">
+                <span
+                  class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-text-muted"
+                  data-icon="search"
+                  >search</span
+                >
+                <input
+                  class="h-9 w-52 rounded-xl border border-border-control bg-canvas-base pr-4 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  placeholder="Cari cepat modul..."
+                  type="text"
+                />
+              </div>
+              <!-- Trailing Secondary Action -->
+              <div
+                class="hidden items-center gap-2 rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption font-semibold text-primary sm:flex"
+              >
+                <span class="material-symbols-outlined text-[16px]" data-icon="calendar_today"
+                  >calendar_today</span
+                >
+                <span>Tahun Ajaran 2024/2025</span>
+              </div>
+              <!-- Notifications -->
+              <button
+                aria-label="Notifikasi"
+                class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[22px]" data-icon="notifications"
+                  >notifications</span
+                >
+                <span
+                  class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold ring-2 ring-surface-card"
+                ></span>
+              </button>
+              <!-- Profile Avatar -->
+              <div class="flex items-center gap-2.5 border-l border-border-subtle pl-2">
+                <img
+                  alt="Profil Administrator"
+                  class="h-9 w-9 rounded-full border border-border-control object-cover"
+                  data-alt="A clean, warm editorial portrait of an Indonesian school administrator in smart-casual attire, soft natural daylight, neutral warm off-white background matching a Scandinavian minimalist SaaS aesthetic with subtle forest pine green accents."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJnbW4SHRh1OTJFyFQ8FA_9cjsMfTpWAJX5pBNwyvknPb5qEc6m_tq2I-OlJwZhl9ekCcm8sc5q-npqBzGJJfd72OyBgeNlfNvy1V2Xz3WgrjudLwQXmwbf7bIyRyfJn4lw3pMWhUBIJDDJPx0iXGzTNFfPtpdCujVgZzsKkViFY66AWbT34gxT0Fp7MZPOip8u2IqpxVfnq322aw1yf8gXMnKOrp5fbF3v2lzuMRr"
+                />
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- Main Workspace Canvas -->
+        <main
+          class="mx-auto w-full max-w-7xl flex-1 space-y-space-xl px-margin-mobile py-space-xl md:px-margin"
+        >
+          <!-- 1. Page Header -->
+          <section class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div class="max-w-2xl space-y-2">
+              <p class="font-eyebrow text-eyebrow text-text-muted uppercase">
+                MODUL AKADEMIK A-03 • KONFIGURASI PERIODE
+              </p>
+              <h1
+                class="font-headline-xl-mobile text-headline-xl-mobile text-text-primary md:font-headline-lg md:text-headline-lg"
+              >
+                Tahun Ajaran &amp; Semester
+              </h1>
+              <p class="font-body-md text-body-md text-text-muted">
+                Kelola periode akademik, semester aktif, dan riwayat tahun ajaran sekolah.
+              </p>
+            </div>
+            <div class="shrink-0">
+              <button
+                class="inline-flex h-[44px] items-center justify-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-pine-hover active:scale-[0.98]"
+                onclick="openModal()"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+                <span>Tambah Tahun Ajaran</span>
+              </button>
+            </div>
+          </section>
+          <!-- 2. Featured Current Academic Period (Visual Anchor) -->
+          <section
+            class="ambient-card relative overflow-hidden rounded-[20px] bg-pine-deep p-6 text-on-primary md:p-8"
+          >
+            <!-- Subtle decorative geometric accent -->
+            <div
+              class="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-pine-hover/60"
+            ></div>
+            <div
+              class="pointer-events-none absolute right-12 -bottom-24 h-48 w-48 rounded-full border border-amber-gold/20"
+            ></div>
+            <div class="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div class="space-y-4 lg:col-span-7">
+                <div
+                  class="inline-flex items-center gap-2 rounded-full bg-amber-gold px-3 py-1 font-eyebrow text-eyebrow text-pine-deep"
+                >
+                  <span class="h-2 w-2 animate-pulse rounded-full bg-pine-deep"></span>
+                  <span>TAHUN AJARAN AKTIF</span>
+                </div>
+                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h2
+                    class="font-headline-xl-mobile text-headline-xl-mobile tracking-tight text-on-primary md:font-headline-xl md:text-headline-xl"
+                  >
+                    2024 / 2025
+                  </h2>
+                  <span class="font-headline-sm text-headline-sm text-amber-gold">
+                    SEMESTER GANJIL
+                  </span>
+                </div>
+                <div class="flex items-center gap-2.5 font-body-md text-body-md text-on-primary/85">
+                  <span
+                    class="material-symbols-outlined text-[20px] text-amber-gold"
+                    data-icon="date_range"
+                    >date_range</span
+                  >
+                  <span>15 Juli 2024 — 20 Desember 2024</span>
+                </div>
+              </div>
+              <!-- Metadata Strip -->
+              <div
+                class="flex flex-col justify-between gap-4 rounded-2xl border border-on-primary/10 bg-pine-hover/60 p-5 sm:flex-row lg:col-span-5 lg:flex-col"
+              >
+                <div class="font-eyebrow text-eyebrow text-on-primary-container">
+                  RINGKASAN OPERASIONAL PERIODE
+                </div>
+                <div
+                  class="flex flex-wrap items-center gap-x-4 gap-y-2 font-label-md text-label-md text-on-primary"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="font-headline-sm text-headline-sm text-amber-gold">24</span>
+                    <span class="text-on-primary/80">Kelas Aktif</span>
+                  </div>
+                  <span class="text-on-primary-container">•</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-headline-sm text-headline-sm text-amber-gold">748</span>
+                    <span class="text-on-primary/80">Siswa Terdaftar</span>
+                  </div>
+                  <span class="text-on-primary-container">•</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-headline-sm text-headline-sm text-amber-gold">8</span>
+                    <span class="text-on-primary/80">Hari Libur</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <!-- 3. Chronological Academic Timeline -->
+          <section class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-headline-sm text-headline-sm text-text-primary">
+                Linimasa Periode Akademik
+              </h3>
+              <span class="font-caption text-caption text-text-muted">Progresi Kronologis</span>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <!-- 2023/2024 Genap (Historis) -->
+              <div
+                class="flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-5 opacity-85 transition-opacity hover:opacity-100"
+              >
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span
+                      class="inline-flex items-center rounded-full bg-surface-container px-2.5 py-1 font-caption text-caption text-on-surface-variant"
+                    >
+                      Historis
+                    </span>
+                    <span
+                      class="material-symbols-outlined text-[18px] text-text-muted"
+                      data-icon="history"
+                      >history</span
+                    >
+                  </div>
+                  <div class="pt-1 font-label-md text-label-md font-bold text-text-primary">
+                    2023/2024 Genap
+                  </div>
+                  <div class="font-caption text-caption text-text-muted">
+                    2 Jan 2024 — 21 Jun 2024
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <span class="font-caption text-caption text-text-muted">Arsip Terkunci</span>
+                  <span
+                    class="material-symbols-outlined text-[16px] text-text-muted"
+                    data-icon="lock"
+                    >lock</span
+                  >
+                </div>
+              </div>
+              <!-- 2024/2025 Ganjil (Aktif) -->
+              <div
+                class="ambient-card flex flex-col justify-between gap-4 rounded-[20px] border-2 border-pine-deep bg-surface-card p-5 ring-2 ring-amber-gold/40"
+              >
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-2.5 py-1 font-caption text-caption font-semibold text-text-primary"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                      Aktif
+                    </span>
+                    <span
+                      class="material-symbols-outlined text-[18px] text-pine-deep"
+                      data-icon="verified"
+                      style="font-variation-settings: 'FILL' 1"
+                      >verified</span
+                    >
+                  </div>
+                  <div class="pt-1 font-label-md text-label-md font-bold text-pine-deep">
+                    2024/2025 Ganjil
+                  </div>
+                  <div class="font-caption text-caption text-text-muted">
+                    15 Jul 2024 — 20 Des 2024
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <span class="font-caption text-caption font-semibold text-pine-deep"
+                    >Sedang Berjalan</span
+                  >
+                  <span class="font-caption text-caption font-semibold text-amber-dark"
+                    >748 Siswa</span
+                  >
+                </div>
+              </div>
+              <!-- 2024/2025 Genap (Mendatang) -->
+              <div
+                class="flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-5 transition-colors hover:border-pine-deep/40"
+              >
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span
+                      class="inline-flex items-center rounded-full bg-status-permission px-2.5 py-1 font-caption text-caption text-text-primary"
+                    >
+                      Mendatang
+                    </span>
+                    <span
+                      class="material-symbols-outlined text-[18px] text-text-muted"
+                      data-icon="upcoming"
+                      >upcoming</span
+                    >
+                  </div>
+                  <div class="pt-1 font-label-md text-label-md font-bold text-text-primary">
+                    2024/2025 Genap
+                  </div>
+                  <div class="font-caption text-caption text-text-muted">
+                    6 Jan 2025 — 20 Jun 2025
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <span class="font-caption text-caption text-text-muted">Siap Dikonfigurasi</span>
+                  <button
+                    class="font-caption text-caption font-semibold text-pine-deep underline underline-offset-4 transition-colors hover:text-amber-dark"
+                    onclick="showToast('Periode 2024/2025 Genap siap diaktifkan')"
+                    type="button"
+                  >
+                    Aktifkan
+                  </button>
+                </div>
+              </div>
+              <!-- 2025/2026 Ganjil (Mendatang) -->
+              <div
+                class="flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-5 transition-colors hover:border-pine-deep/40"
+              >
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span
+                      class="inline-flex items-center rounded-full bg-status-permission px-2.5 py-1 font-caption text-caption text-text-primary"
+                    >
+                      Mendatang
+                    </span>
+                    <span
+                      class="material-symbols-outlined text-[18px] text-text-muted"
+                      data-icon="event_note"
+                      >event_note</span
+                    >
+                  </div>
+                  <div class="pt-1 font-label-md text-label-md font-bold text-text-primary">
+                    2025/2026 Ganjil
+                  </div>
+                  <div class="font-caption text-caption text-text-muted">
+                    14 Jul 2025 — 19 Des 2025
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-border-subtle pt-3">
+                  <span class="font-caption text-caption text-text-muted">Draf Perencanaan</span>
+                  <span class="font-caption text-caption text-text-muted">—</span>
+                </div>
+              </div>
+            </div>
+          </section>
+          <!-- 4. Period Archive Table -->
+          <section
+            class="ambient-card space-y-5 rounded-[20px] border border-border-subtle bg-surface-card p-6"
+          >
+            <!-- Table Toolbar -->
+            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+              <!-- Search Input -->
+              <div class="relative w-full lg:w-72">
+                <span
+                  class="material-symbols-outlined pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[20px] text-text-muted"
+                  data-icon="search"
+                  >search</span
+                >
+                <input
+                  class="h-[44px] w-full rounded-xl border border-border-control bg-surface-card pr-4 pl-10 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="searchInput"
+                  placeholder="Cari tahun ajaran..."
+                  type="text"
+                />
+              </div>
+              <!-- Filters -->
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Semester Filter Pills -->
+                <div
+                  aria-label="Filter Semester"
+                  class="flex items-center gap-1.5 rounded-full border border-border-subtle bg-canvas-base p-1"
+                  role="group"
+                >
+                  <button
+                    class="semester-pill rounded-full bg-pine-deep px-3.5 py-1.5 font-caption text-caption text-on-primary transition-all"
+                    data-semester="Semua"
+                    type="button"
+                  >
+                    Semua
+                  </button>
+                  <button
+                    class="semester-pill rounded-full px-3.5 py-1.5 font-caption text-caption text-text-muted transition-all hover:text-text-primary"
+                    data-semester="Ganjil"
+                    type="button"
+                  >
+                    Ganjil
+                  </button>
+                  <button
+                    class="semester-pill rounded-full px-3.5 py-1.5 font-caption text-caption text-text-muted transition-all hover:text-text-primary"
+                    data-semester="Genap"
+                    type="button"
+                  >
+                    Genap
+                  </button>
+                </div>
+                <!-- Status Filter Dropdown -->
+                <select
+                  class="h-[44px] cursor-pointer rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="statusFilter"
+                >
+                  <option value="Semua">Semua Status</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Historis">Historis</option>
+                  <option value="Mendatang">Mendatang</option>
+                  <option value="Demo">Demo</option>
+                </select>
+              </div>
+            </div>
+            <!-- Responsive Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-border-subtle">
+                    <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                      Tahun Ajaran
+                    </th>
+                    <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                      Semester
+                    </th>
+                    <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                      Rentang Tanggal
+                    </th>
+                    <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                      Status
+                    </th>
+                    <th class="px-4 py-3.5 font-eyebrow text-eyebrow text-text-muted uppercase">
+                      Data Terkait
+                    </th>
+                    <th
+                      class="px-4 py-3.5 text-right font-eyebrow text-eyebrow text-text-muted uppercase"
+                    >
+                      Aksi
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  class="divide-y divide-border-subtle font-label-md text-label-md"
+                  id="periodTableBody"
+                >
+                  <!-- Row 1: Aktif -->
+                  <tr
+                    class="period-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-semester="Ganjil"
+                    data-status="Aktif"
+                    data-year="2024/2025"
+                  >
+                    <td class="px-4 py-4 font-semibold text-text-primary">2024 / 2025</td>
+                    <td class="px-4 py-4 text-text-primary">Ganjil</td>
+                    <td class="px-4 py-4 text-text-muted">15 Jul 2024 — 20 Des 2024</td>
+                    <td class="px-4 py-4">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]" data-icon="check"
+                          >check</span
+                        >
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-4 py-4 text-text-muted">24 Kelas • 748 Siswa</td>
+                    <td class="space-x-2 px-4 py-4 text-right whitespace-nowrap">
+                      <button
+                        class="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                        onclick="showToast('Membuka detail 2024/2025 Ganjil')"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        class="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-text-muted transition-colors hover:bg-surface-container"
+                        onclick="showToast('Mode edit 2024/2025 Ganjil')"
+                        type="button"
+                      >
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                  <!-- Row 2: Mendatang -->
+                  <tr
+                    class="period-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-semester="Genap"
+                    data-status="Mendatang"
+                    data-year="2024/2025"
+                  >
+                    <td class="px-4 py-4 font-semibold text-text-primary">2024 / 2025</td>
+                    <td class="px-4 py-4 text-text-primary">Genap</td>
+                    <td class="px-4 py-4 text-text-muted">6 Jan 2025 — 20 Jun 2025</td>
+                    <td class="px-4 py-4">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-permission px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]" data-icon="schedule"
+                          >schedule</span
+                        >
+                        Mendatang
+                      </span>
+                    </td>
+                    <td class="px-4 py-4 text-text-muted">24 Kelas • Draf</td>
+                    <td class="space-x-2 px-4 py-4 text-right whitespace-nowrap">
+                      <button
+                        class="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                        onclick="showToast('Membuka detail 2024/2025 Genap')"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        class="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-text-muted transition-colors hover:bg-surface-container"
+                        onclick="showToast('Mode edit 2024/2025 Genap')"
+                        type="button"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        class="rounded-lg bg-amber-gold px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-amber-hover"
+                        onclick="showToast('Konfirmasi aktivasi 2024/2025 Genap')"
+                        type="button"
+                      >
+                        Aktifkan
+                      </button>
+                    </td>
+                  </tr>
+                  <!-- Row 3: Mendatang -->
+                  <tr
+                    class="period-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-semester="Ganjil"
+                    data-status="Mendatang"
+                    data-year="2025/2026"
+                  >
+                    <td class="px-4 py-4 font-semibold text-text-primary">2025 / 2026</td>
+                    <td class="px-4 py-4 text-text-primary">Ganjil</td>
+                    <td class="px-4 py-4 text-text-muted">14 Jul 2025 — 19 Des 2025</td>
+                    <td class="px-4 py-4">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-permission px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]" data-icon="schedule"
+                          >schedule</span
+                        >
+                        Mendatang
+                      </span>
+                    </td>
+                    <td class="px-4 py-4 text-text-muted">Belum ada rombel</td>
+                    <td class="space-x-2 px-4 py-4 text-right whitespace-nowrap">
+                      <button
+                        class="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                        onclick="showToast('Membuka detail 2025/2026 Ganjil')"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        class="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-text-muted transition-colors hover:bg-surface-container"
+                        onclick="showToast('Mode edit 2025/2026 Ganjil')"
+                        type="button"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        class="rounded-lg bg-amber-gold px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-amber-hover"
+                        onclick="showToast('Konfirmasi aktivasi 2025/2026 Ganjil')"
+                        type="button"
+                      >
+                        Aktifkan
+                      </button>
+                    </td>
+                  </tr>
+                  <!-- Row 4: Historis -->
+                  <tr
+                    class="period-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-semester="Genap"
+                    data-status="Historis"
+                    data-year="2023/2024"
+                  >
+                    <td class="px-4 py-4 font-semibold text-text-primary">2023 / 2024</td>
+                    <td class="px-4 py-4 text-text-primary">Genap</td>
+                    <td class="px-4 py-4 text-text-muted">2 Jan 2024 — 21 Jun 2024</td>
+                    <td class="px-4 py-4">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-3 py-1 font-caption text-caption text-on-surface-variant"
+                      >
+                        <span class="material-symbols-outlined text-[14px]" data-icon="history"
+                          >history</span
+                        >
+                        Historis
+                      </span>
+                    </td>
+                    <td class="px-4 py-4 text-text-muted">22 Kelas • 710 Siswa</td>
+                    <td class="space-x-2 px-4 py-4 text-right whitespace-nowrap">
+                      <button
+                        class="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                        onclick="showToast('Membuka arsip 2023/2024 Genap')"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                    </td>
+                  </tr>
+                  <!-- Row 5: Demo (Clearly marked with disabled activation) -->
+                  <tr
+                    class="period-row bg-amber-surface/50 transition-colors duration-150 hover:bg-amber-surface"
+                    data-semester="Ganjil"
+                    data-status="Demo"
+                    data-year="2023/2024 Demo"
+                  >
+                    <td class="px-4 py-4 font-semibold text-text-primary">
+                      2023/2024 Ganjil
+                      <span
+                        class="ml-1.5 rounded-md bg-status-sick px-2 py-0.5 font-caption text-caption text-amber-dark"
+                        >[Demo]</span
+                      >
+                    </td>
+                    <td class="px-4 py-4 text-text-primary">Ganjil</td>
+                    <td class="px-4 py-4 text-text-muted">17 Jul 2023 — 22 Des 2023</td>
+                    <td class="px-4 py-4">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-sick px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]" data-icon="science"
+                          >science</span
+                        >
+                        Demo
+                      </span>
+                    </td>
+                    <td class="px-4 py-4 text-text-muted">4 Kelas Simulasi • 120 Siswa</td>
+                    <td class="space-x-2 px-4 py-4 text-right whitespace-nowrap">
+                      <button
+                        class="rounded-lg px-3 py-1.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                        onclick="showToast('Membuka sandbox 2023/2024 Ganjil [Demo]')"
+                        type="button"
+                      >
+                        Detail
+                      </button>
+                      <button
+                        class="cursor-not-allowed rounded-lg bg-surface-container px-3 py-1.5 font-caption text-caption font-semibold text-text-muted opacity-50"
+                        disabled=""
+                        title="Periode Demo tidak dapat diaktifkan"
+                        type="button"
+                      >
+                        Aktifkan
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <!-- Toast Notification -->
+    <div
+      class="fixed right-6 bottom-6 z-50 hidden items-center gap-3 rounded-xl bg-pine-deep px-4 py-3 font-label-md text-label-md text-on-primary shadow-lg"
+      id="toast"
+    >
+      <span class="material-symbols-outlined text-[20px] text-amber-gold" data-icon="info"
+        >info</span
+      >
+      <span id="toastMessage">Aksi berhasil</span>
+    </div>
+    <script>
+      // Filtering logic for Period Archive Table
+      const searchInput = document.getElementById('searchInput');
+      const statusFilter = document.getElementById('statusFilter');
+      const semesterPills = document.querySelectorAll('.semester-pill');
+      const rows = document.querySelectorAll('.period-row');
+
+      let activeSemester = 'Semua';
+
+      function filterTable() {
+        const query = searchInput.value.toLowerCase();
+        const status = statusFilter.value;
+
+        rows.forEach((row) => {
+          const yearText = row.dataset.year.toLowerCase();
+          const rowSemester = row.dataset.semester;
+          const rowStatus = row.dataset.status;
+
+          const matchesSearch = yearText.includes(query);
+          const matchesSemester = activeSemester === 'Semua' || rowSemester === activeSemester;
+          const matchesStatus = status === 'Semua' || rowStatus === status;
+
+          row.style.display = matchesSearch && matchesSemester && matchesStatus ? '' : 'none';
+        });
+      }
+
+      searchInput.addEventListener('input', filterTable);
+      statusFilter.addEventListener('change', filterTable);
+
+      semesterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          semesterPills.forEach((p) => {
+            p.classList.remove('bg-pine-deep', 'text-on-primary');
+            p.classList.add('text-text-muted');
+          });
+          pill.classList.add('bg-pine-deep', 'text-on-primary');
+          pill.classList.remove('text-text-muted');
+          activeSemester = pill.dataset.semester;
+          filterTable();
+        });
+      });
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2800);
+      }
+
+      function openModal() {
+        showToast('Membuka formulir Tambah Tahun Ajaran baru');
+      }
+    </script>
+  </body>
+</html>

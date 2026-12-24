@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Direktori Personel - Staff &amp; TU | Attendly Admin Workspace</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'amber-hover': '#E5BB5A',
+              'on-surface': '#191c1c',
+              'inverse-on-surface': '#f0f1f0',
+              'on-error': '#ffffff',
+              error: '#ba1a1a',
+              'amber-gold': '#F2C96C',
+              'surface-container-highest': '#e1e3e2',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-present': '#C5DCD8',
+              'secondary-fixed': '#ffdf9b',
+              'surface-container': '#edeeed',
+              'border-subtle': '#E4E8E6',
+              outline: '#717975',
+              'surface-dim': '#d9dad9',
+              'status-sick': '#E9D9A7',
+              'surface-container-lowest': '#ffffff',
+              'primary-fixed': '#c1ebde',
+              'on-primary-fixed': '#00201a',
+              'pine-light': '#E9F0EE',
+              'amber-dark': '#7A5E12',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'surface-tint': '#3f665b',
+              'status-absent': '#E7B9B9',
+              'on-tertiary': '#ffffff',
+              background: '#f9f9f8',
+              'status-permission': '#C7D5E5',
+              'on-primary-container': '#82aa9e',
+              'surface-card': '#FFFFFF',
+              'border-control': '#D4DAD7',
+              'surface-variant': '#e1e3e2',
+              'on-primary-fixed-variant': '#274e44',
+              'on-error-container': '#93000a',
+              'inverse-primary': '#a6cfc3',
+              'on-tertiary-fixed': '#05201a',
+              'error-container': '#ffdad6',
+              'inverse-surface': '#2e3131',
+              'on-secondary-container': '#795a00',
+              'on-tertiary-fixed-variant': '#324c45',
+              'pine-deep': '#173F36',
+              primary: '#002921',
+              'on-secondary': '#ffffff',
+              'surface-container-high': '#e7e8e7',
+              'on-tertiary-container': '#8ca89f',
+              'text-muted': '#6E7A76',
+              'text-primary': '#111816',
+              'status-active': '#D9A7E8',
+              'on-surface-variant': '#414846',
+              'surface-container-low': '#f3f4f3',
+              'pine-hover': '#1F4F44',
+              'secondary-container': '#ffd576',
+              'primary-container': '#173f36',
+              'on-background': '#191c1c',
+              'on-secondary-fixed': '#251a00',
+              surface: '#f9f9f8',
+              'outline-variant': '#c0c8c4',
+              'secondary-fixed-dim': '#eac165',
+              'canvas-base': '#F8F9F8',
+              'on-primary': '#ffffff',
+              'tertiary-container': '#233d36',
+              'surface-bright': '#f9f9f8',
+              tertiary: '#0c2721',
+              secondary: '#785a00',
+              'tertiary-fixed': '#cbe9df',
+              'on-secondary-fixed-variant': '#5b4300',
+              'amber-surface': '#FDF8ED',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-xs': '0.25rem',
+              gutter: '1.25rem',
+              'margin-mobile': '1rem',
+              'gutter-mobile': '0.75rem',
+              'space-xl': '2rem',
+              'space-md': '1rem',
+              'space-3xl': '4.5rem',
+              'space-lg': '1.5rem',
+              'space-sm': '0.5rem',
+              margin: '2rem',
+              'space-2xl': '3rem',
+            },
+            fontFamily: {
+              'body-lg': ['Inter'],
+              'headline-sm': ['Inter'],
+              'display-hero': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'body-md': ['Inter'],
+              'headline-lg': ['Inter'],
+              'label-md': ['Inter'],
+              eyebrow: ['Inter'],
+              caption: ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-xl': ['Inter'],
+            },
+            fontSize: {
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .ambient-card {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+      .floating-modal {
+        box-shadow: 0 16px 40px rgba(17, 24, 22, 0.12);
+      }
+    </style>
+  </head>
+  <body class="bg-canvas-base text-text-primary antialiased">
+    <div class="flex min-h-screen w-full">
+      <!-- SideNavBar (Persistent Desktop) -->
+      <aside
+        class="sticky top-0 left-0 hidden h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg text-on-primary shadow-none md:flex dark:bg-pine-deep dark:text-on-primary"
+      >
+        <div class="flex flex-col gap-space-xl">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-3 px-2">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold text-pine-deep"
+            >
+              <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1"
+                >school</span
+              >
+            </div>
+            <div class="flex flex-col">
+              <span
+                class="font-headline-sm text-headline-sm leading-none text-on-primary dark:text-on-primary"
+                >Attendly</span
+              >
+              <span class="mt-1 font-caption text-caption text-on-primary-container"
+                >Admin Workspace</span
+              >
+            </div>
+          </div>
+          <!-- Navigation Links -->
+          <nav aria-label="Navigasi Utama" class="flex flex-col gap-1.5">
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">dashboard</span>
+              <span>Pusat Kendali</span>
+            </a>
+            <a
+              aria-current="page"
+              class="flex items-center gap-3 rounded-xl bg-pine-hover/70 px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 active:scale-[0.98] dark:text-amber-gold"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                style="font-variation-settings: 'FILL' 1"
+                >groups</span
+              >
+              <span>Master Data &amp; Rombel</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">fact_check</span>
+              <span>Presensi &amp; Regulasi</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+              <span>Governance &amp; Root</span>
+            </a>
+          </nav>
+        </div>
+        <!-- Bottom Workspace Info -->
+        <div class="rounded-xl border border-on-primary-container/20 bg-pine-hover/60 px-3 py-3">
+          <p class="font-caption text-caption text-on-primary-container">Status Sinkronisasi</p>
+          <div class="mt-1 flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+            <span class="font-label-md text-label-md text-on-primary">Dapodik Terhubung</span>
+          </div>
+        </div>
+      </aside>
+      <!-- Main Content Shell -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <!-- TopNavBar -->
+        <header
+          class="sticky top-0 z-20 bg-surface-card shadow-[0_2px_12px_rgba(23,63,54,0.04)] dark:bg-inverse-surface"
+        >
+          <div
+            class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-margin"
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <button
+                aria-label="Buka Menu"
+                class="rounded-lg p-2 text-primary hover:bg-pine-light md:hidden"
+                type="button"
+              >
+                <span class="material-symbols-outlined">menu</span>
+              </button>
+              <h1
+                class="truncate font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+              >
+                Master Data Guru &amp; Pegawai
+              </h1>
+            </div>
+            <div class="flex shrink-0 items-center gap-3">
+              <span
+                class="hidden items-center rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption text-pine-deep sm:inline-flex"
+              >
+                Tahun Ajaran 2024/2025
+              </span>
+              <button
+                aria-label="Notifikasi"
+                class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined">notifications</span>
+                <span class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold"></span>
+              </button>
+              <div
+                class="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-border-control"
+              >
+                <img
+                  class="h-full w-full object-cover"
+                  data-alt="A refined editorial portrait of an Indonesian school administrator in smart-casual attire, smiling warmly with calm confidence. Soft natural daylight illuminates a minimalist Scandinavian office background with subtle forest pine green accents and warm neutral tones, matching a dignified SaaS workspace aesthetic."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV-_GKeiysCueaa2H8CV5rXXsf4C7fL6GPi0yDEqPXNbXcA6mug1686o8JENsHQjOE4zD7JT03vm0LKgsm1Zdfw_WqBkOZ_fmJolv3FfZR8-U11f7jzmeeL7GVCotiUkKa9s3UWVOdS7IF3lilPnI1vkSF4iOtlq5cY5e4HBEmT5ITIJs6zxrXmXm5zAqr92Gn5slpNRGmKu5lVlz9Yh_McUmeJolmo-t0xCK7ldHA"
+                />
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- Workspace Canvas -->
+        <main
+          class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-space-lg px-margin-mobile py-space-lg md:px-margin md:py-space-xl"
+        >
+          <!-- Page Header & Primary Actions -->
+          <section class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div class="flex flex-col gap-1.5">
+              <span class="font-eyebrow text-eyebrow text-surface-tint uppercase"
+                >Master Data &amp; Rombel</span
+              >
+              <h2 class="font-headline-lg text-headline-lg text-text-primary">
+                Direktori Personel
+              </h2>
+              <p class="font-body-md text-body-md text-text-muted">
+                Kelola data induk tenaga pendidik, staf administrasi, dan hak akses akun sistem
+                sekolah.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                class="inline-flex h-[44px] items-center gap-2 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all duration-150 hover:bg-canvas-base active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">download</span>
+                <span>Ekspor Data</span>
+              </button>
+              <button
+                class="inline-flex h-[44px] items-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150 hover:-translate-y-px hover:bg-pine-hover active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">person_add</span>
+                <span>Tambah Pegawai</span>
+              </button>
+            </div>
+          </section>
+          <!-- Workspace Tabs -->
+          <div
+            class="flex w-fit flex-wrap items-center gap-2 rounded-xl border border-border-subtle bg-surface-container-low p-1.5"
+          >
+            <a
+              aria-current="page"
+              class="rounded-lg bg-pine-deep px-4 py-2 font-label-md text-label-md font-semibold text-on-primary transition-all duration-150"
+              href="#"
+              >Direktori Personel</a
+            ><a
+              class="rounded-lg px-4 py-2 font-label-md text-label-md text-text-muted transition-all duration-150 hover:bg-surface-card hover:text-text-primary"
+              href="#"
+              >Penugasan Akademik</a
+            >
+          </div>
+          <!-- Bento Summary Strip (Staff & TU) -->
+          <section class="grid grid-cols-1 gap-gutter sm:grid-cols-3">
+            <div
+              class="ambient-card flex items-center justify-between rounded-[20px] bg-pine-deep p-space-lg text-on-primary"
+            >
+              <div class="flex flex-col gap-1">
+                <span class="font-caption text-caption text-on-primary-container"
+                  >Total Staff &amp; TU</span
+                >
+                <span class="font-headline-lg text-headline-lg text-amber-gold">8</span>
+                <span class="font-caption text-caption text-on-primary-container"
+                  >7 Aktif · 1 Nonaktif</span
+                >
+              </div>
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-pine-hover text-amber-gold"
+              >
+                <span class="material-symbols-outlined text-[24px]">badge</span>
+              </div>
+            </div>
+            <div
+              class="ambient-card flex items-center justify-between rounded-[20px] border border-border-subtle bg-surface-card p-space-lg"
+            >
+              <div class="flex flex-col gap-1">
+                <span class="font-caption text-caption text-text-muted">Akun Sistem Terhubung</span>
+                <span class="font-headline-lg text-headline-lg text-text-primary"
+                  >6 <span class="font-body-md text-body-md text-text-muted">/ 8</span></span
+                >
+                <span class="font-caption text-caption text-surface-tint"
+                  >2 pegawai belum aktivasi</span
+                >
+              </div>
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-pine-light text-pine-deep"
+              >
+                <span class="material-symbols-outlined text-[24px]">verified_user</span>
+              </div>
+            </div>
+            <div
+              class="flex items-center justify-between rounded-[20px] border border-amber-gold bg-amber-surface p-space-lg"
+            >
+              <div class="flex flex-col gap-1">
+                <span class="font-caption text-caption text-amber-dark"
+                  >Unit Kerja Operasional</span
+                >
+                <span class="font-headline-lg text-headline-lg text-amber-dark">4 Unit</span>
+                <span class="font-caption text-caption text-amber-dark"
+                  >TU, Perpus, Lab, Keamanan</span
+                >
+              </div>
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-gold/30 text-amber-dark"
+              >
+                <span class="material-symbols-outlined text-[24px]">apartment</span>
+              </div>
+            </div>
+          </section>
+          <!-- Main Directory Card -->
+          <section
+            class="ambient-card flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card"
+          >
+            <!-- Sub-Tabs -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle px-space-lg pt-space-lg"
+            >
+              <div class="flex items-center gap-6 overflow-x-auto">
+                <a
+                  class="border-b-2 border-transparent pb-3.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-colors hover:text-text-primary"
+                  href="#"
+                  >Semua Personel (46)</a
+                ><a
+                  class="border-b-2 border-transparent pb-3.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-colors hover:text-text-primary"
+                  href="#"
+                  >Guru (38)</a
+                ><a
+                  aria-current="page"
+                  class="border-b-2 border-pine-deep pb-3.5 font-label-md text-label-md font-semibold whitespace-nowrap text-pine-deep"
+                  href="#"
+                  >Staff &amp; TU (8)</a
+                >
+              </div>
+            </div>
+            <!-- Search & Filter Toolbar -->
+            <div
+              class="flex flex-col items-stretch justify-between gap-3 border-b border-border-subtle bg-canvas-base/60 p-space-lg md:flex-row md:items-center"
+            >
+              <div class="relative max-w-md flex-1">
+                <span
+                  class="material-symbols-outlined pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[20px] text-text-muted"
+                  >search</span
+                >
+                <input
+                  class="h-[44px] w-full rounded-xl border border-border-control bg-surface-card pr-4 pl-10 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="searchInput"
+                  placeholder="Cari nama, NIK/NIP, email, atau unit kerja..."
+                  type="text"
+                />
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <select
+                  class="h-[44px] rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="unitFilter"
+                >
+                  <option value="all">Semua Unit Kerja</option>
+                  <option value="Tata Usaha">Tata Usaha</option>
+                  <option value="Perpustakaan">Perpustakaan</option>
+                  <option value="Laboratorium">Laboratorium</option>
+                  <option value="Keamanan">Keamanan</option>
+                </select>
+                <select
+                  class="h-[44px] rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="statusFilter"
+                >
+                  <option value="all">Semua Status</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Nonaktif">Nonaktif</option>
+                </select>
+              </div>
+            </div>
+            <!-- Contextual Table: Staff & Tenaga Kependidikan -->
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-border-subtle bg-surface-container-low/60">
+                    <th
+                      class="px-space-lg py-3.5 font-eyebrow text-eyebrow whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Nama &amp; NIK/NIP
+                    </th>
+                    <th
+                      class="px-4 py-3.5 font-eyebrow text-eyebrow whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Kontak
+                    </th>
+                    <th
+                      class="px-4 py-3.5 font-eyebrow text-eyebrow whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Kategori / Unit Kerja
+                    </th>
+                    <th
+                      class="px-4 py-3.5 font-eyebrow text-eyebrow whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Status Akun Sistem
+                    </th>
+                    <th
+                      class="px-4 py-3.5 font-eyebrow text-eyebrow whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Status
+                    </th>
+                    <th
+                      class="px-space-lg py-3.5 text-right font-eyebrow text-eyebrow whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Aksi
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle" id="staffTableBody">
+                  <tr class="transition-colors duration-150 hover:bg-canvas-base">
+                    <td class="px-space-lg py-3.5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                        >
+                          HW
+                        </div>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                            >Hendra Wijaya, S.Ak.</span
+                          >
+                          <span class="font-caption text-caption text-text-muted"
+                            >NIP. 19820415 200903 1 004</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary"
+                          >hendra.wijaya@smpn1hb.sch.id</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >0812-3456-7890</span
+                        >
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center rounded-full bg-pine-light px-3 py-1 font-caption text-caption text-pine-deep"
+                      >
+                        Tata Usaha
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        Terhubung
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-semibold text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-space-lg py-3.5 text-right">
+                      <button
+                        type="button"
+                        data-id="1"
+                        class="detail-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      >
+                        <span>Detail</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="transition-colors duration-150 hover:bg-canvas-base">
+                    <td class="px-space-lg py-3.5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                        >
+                          SA
+                        </div>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                            >Siti Aminah, A.Md.</span
+                          >
+                          <span class="font-caption text-caption text-text-muted"
+                            >NIK. 3273014506880012</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary"
+                          >siti.aminah@smpn1hb.sch.id</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >0813-2211-4455</span
+                        >
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center rounded-full bg-pine-light px-3 py-1 font-caption text-caption text-pine-deep"
+                      >
+                        Tata Usaha
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        Terhubung
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-semibold text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-space-lg py-3.5 text-right">
+                      <button
+                        type="button"
+                        data-id="2"
+                        class="detail-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      >
+                        <span>Detail</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="transition-colors duration-150 hover:bg-canvas-base">
+                    <td class="px-space-lg py-3.5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                        >
+                          RD
+                        </div>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                            >Ratna Dewi Lestari, S.IP.</span
+                          >
+                          <span class="font-caption text-caption text-text-muted"
+                            >NIP. 19891102 201502 2 001</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary"
+                          >ratna.perpus@smpn1hb.sch.id</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >0856-9876-5432</span
+                        >
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center rounded-full bg-status-permission px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        Perpustakaan
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        Terhubung
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-semibold text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-space-lg py-3.5 text-right">
+                      <button
+                        type="button"
+                        data-id="3"
+                        class="detail-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      >
+                        <span>Detail</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="transition-colors duration-150 hover:bg-canvas-base">
+                    <td class="px-space-lg py-3.5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                        >
+                          BS
+                        </div>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                            >Bambang Sudjatmiko</span
+                          >
+                          <span class="font-caption text-caption text-text-muted"
+                            >NIK. 3273051203790008</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary"
+                          >bambang.lab@smpn1hb.sch.id</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >0815-7788-9900</span
+                        >
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center rounded-full border border-amber-gold/50 bg-amber-surface px-3 py-1 font-caption text-caption text-amber-dark"
+                      >
+                        Laboratorium
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        Terhubung
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-semibold text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-space-lg py-3.5 text-right">
+                      <button
+                        type="button"
+                        data-id="4"
+                        class="detail-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      >
+                        <span>Detail</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="transition-colors duration-150 hover:bg-canvas-base">
+                    <td class="px-space-lg py-3.5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                        >
+                          AS
+                        </div>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                            >Agus Santoso</span
+                          >
+                          <span class="font-caption text-caption text-text-muted"
+                            >NIK. 3273082001850003</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary"
+                          >agus.keamanan@smpn1hb.sch.id</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >0819-0011-2233</span
+                        >
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container px-3 py-1 font-caption text-caption text-on-surface-variant"
+                      >
+                        Keamanan
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-sick px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">schedule</span>
+                        Belum Ada Akun
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-semibold text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-space-lg py-3.5 text-right">
+                      <button
+                        type="button"
+                        data-id="5"
+                        class="detail-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      >
+                        <span>Detail</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="transition-colors duration-150 hover:bg-canvas-base">
+                    <td class="px-space-lg py-3.5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                        >
+                          NP
+                        </div>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                            >Nadia Putri Pratama, S.Kom.</span
+                          >
+                          <span class="font-caption text-caption text-text-muted"
+                            >NIK. 3273026108950005</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary"
+                          >nadia.operator@smpn1hb.sch.id</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >0812-8899-7766</span
+                        >
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center rounded-full bg-pine-light px-3 py-1 font-caption text-caption text-pine-deep"
+                      >
+                        Tata Usaha
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        Terhubung
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-semibold text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-space-lg py-3.5 text-right">
+                      <button
+                        type="button"
+                        data-id="6"
+                        class="detail-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      >
+                        <span>Detail</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="transition-colors duration-150 hover:bg-canvas-base">
+                    <td class="px-space-lg py-3.5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                        >
+                          DK
+                        </div>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                            >Dedi Kurniawan</span
+                          >
+                          <span class="font-caption text-caption text-text-muted"
+                            >NIK. 3273041409810019</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary"
+                          >dedi.lab@smpn1hb.sch.id</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >0857-1122-3344</span
+                        >
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center rounded-full border border-amber-gold/50 bg-amber-surface px-3 py-1 font-caption text-caption text-amber-dark"
+                      >
+                        Laboratorium
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-present px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        Terhubung
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-pine-light px-3 py-1 font-caption text-caption font-semibold text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-space-lg py-3.5 text-right">
+                      <button
+                        type="button"
+                        data-id="7"
+                        class="detail-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      >
+                        <span>Detail</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="transition-colors duration-150 hover:bg-canvas-base">
+                    <td class="px-space-lg py-3.5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-deep font-caption text-caption font-bold text-amber-gold"
+                        >
+                          SR
+                        </div>
+                        <div class="flex min-w-0 flex-col">
+                          <span
+                            class="truncate font-label-md text-label-md font-semibold text-text-primary"
+                            >Slamet Riyadi</span
+                          >
+                          <span class="font-caption text-caption text-text-muted"
+                            >NIK. 3273090505720002</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary"
+                          >slamet.riyadi@smpn1hb.sch.id</span
+                        >
+                        <span class="font-caption text-caption text-text-muted"
+                          >0818-5544-3322</span
+                        >
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container px-3 py-1 font-caption text-caption text-on-surface-variant"
+                      >
+                        Keamanan
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-sick px-3 py-1 font-caption text-caption text-text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">schedule</span>
+                        Belum Ada Akun
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-status-absent px-3 py-1 font-caption text-caption font-semibold text-text-primary"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-error"></span>
+                        Nonaktif
+                      </span>
+                    </td>
+                    <td class="px-space-lg py-3.5 text-right">
+                      <button
+                        type="button"
+                        data-id="8"
+                        class="detail-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3.5 font-caption text-caption font-semibold text-pine-deep transition-colors hover:bg-pine-light"
+                      >
+                        <span>Detail</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Empty State (hidden by default) -->
+            <div
+              class="hidden flex-col items-center justify-center gap-2 px-6 py-12 text-center"
+              id="emptyState"
+            >
+              <span class="material-symbols-outlined text-[40px] text-text-muted"
+                >person_search</span
+              >
+              <p class="font-label-md text-label-md font-semibold text-text-primary">
+                Tidak ada pegawai yang sesuai
+              </p>
+              <p class="font-caption text-caption text-text-muted">
+                Coba ubah kata kunci pencarian atau filter unit kerja dan status.
+              </p>
+            </div>
+            <!-- Pagination Footer -->
+            <div
+              class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-surface-card px-space-lg py-4 sm:flex-row"
+            >
+              <p class="font-caption text-caption text-text-muted" id="paginationInfo">
+                Menampilkan 1–8 dari 8 pegawai
+              </p>
+              <div class="flex items-center gap-1.5">
+                <button
+                  class="inline-flex h-9 cursor-not-allowed items-center gap-1 rounded-lg border border-border-control bg-surface-card px-3 font-caption text-caption text-text-muted opacity-50"
+                  disabled=""
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+                  <span>Sebelumnya</span>
+                </button>
+                <button
+                  class="h-9 w-9 rounded-lg bg-pine-deep font-caption text-caption font-semibold text-on-primary"
+                  type="button"
+                >
+                  1
+                </button>
+                <button
+                  class="inline-flex h-9 cursor-not-allowed items-center gap-1 rounded-lg border border-border-control bg-surface-card px-3 font-caption text-caption text-text-muted opacity-50"
+                  disabled=""
+                  type="button"
+                >
+                  <span>Berikutnya</span>
+                  <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <!-- Detail Modal -->
+    <div
+      class="fixed inset-0 z-50 flex hidden items-center justify-center bg-text-primary/40 p-4 backdrop-blur-[2px]"
+      id="detailModal"
+    >
+      <div
+        class="floating-modal flex w-full max-w-lg flex-col gap-5 rounded-[20px] border border-border-control bg-surface-card p-space-lg"
+      >
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pine-deep font-headline-sm text-headline-sm text-amber-gold"
+              id="modalAvatar"
+            ></div>
+            <div>
+              <h3 class="font-headline-sm text-headline-sm text-text-primary" id="modalName"></h3>
+              <p class="font-caption text-caption text-text-muted" id="modalNip"></p>
+            </div>
+          </div>
+          <button
+            aria-label="Tutup"
+            class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+            id="closeModalBtn"
+            type="button"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div
+          class="grid grid-cols-1 gap-4 rounded-xl border border-border-subtle bg-canvas-base p-4 sm:grid-cols-2"
+        >
+          <div>
+            <span class="block font-caption text-caption text-text-muted">Unit Kerja</span>
+            <span
+              class="font-label-md text-label-md font-semibold text-text-primary"
+              id="modalUnit"
+            ></span>
+          </div>
+          <div>
+            <span class="block font-caption text-caption text-text-muted">Status Kepegawaian</span>
+            <span
+              class="font-label-md text-label-md font-semibold text-text-primary"
+              id="modalStatus"
+            ></span>
+          </div>
+          <div>
+            <span class="block font-caption text-caption text-text-muted">Email</span>
+            <span
+              class="font-label-md text-label-md break-all text-text-primary"
+              id="modalEmail"
+            ></span>
+          </div>
+          <div>
+            <span class="block font-caption text-caption text-text-muted">Telepon</span>
+            <span class="font-label-md text-label-md text-text-primary" id="modalPhone"></span>
+          </div>
+          <div class="sm:col-span-2">
+            <span class="block font-caption text-caption text-text-muted">Status Akun Sistem</span>
+            <span
+              class="font-label-md text-label-md font-semibold text-text-primary"
+              id="modalAccount"
+            ></span>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-3">
+          <button
+            class="h-[44px] rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-canvas-base"
+            id="closeModalFooterBtn"
+            type="button"
+          >
+            Tutup
+          </button>
+          <button
+            class="h-[44px] rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary transition-colors hover:bg-pine-hover"
+            type="button"
+          >
+            Edit Data Pegawai
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      const staffData = [
+        {
+          id: 1,
+          name: 'Hendra Wijaya, S.Ak.',
+          nip: 'NIP. 19820415 200903 1 004',
+          email: 'hendra.wijaya@smpn1hb.sch.id',
+          phone: '0812-3456-7890',
+          unit: 'Tata Usaha',
+          accountStatus: 'Terhubung',
+          status: 'Aktif',
+        },
+        {
+          id: 2,
+          name: 'Siti Aminah, A.Md.',
+          nip: 'NIK. 3273014506880012',
+          email: 'siti.aminah@smpn1hb.sch.id',
+          phone: '0813-2211-4455',
+          unit: 'Tata Usaha',
+          accountStatus: 'Terhubung',
+          status: 'Aktif',
+        },
+        {
+          id: 3,
+          name: 'Ratna Dewi Lestari, S.IP.',
+          nip: 'NIP. 19891102 201502 2 001',
+          email: 'ratna.perpus@smpn1hb.sch.id',
+          phone: '0856-9876-5432',
+          unit: 'Perpustakaan',
+          accountStatus: 'Terhubung',
+          status: 'Aktif',
+        },
+        {
+          id: 4,
+          name: 'Bambang Sudjatmiko',
+          nip: 'NIK. 3273051203790008',
+          email: 'bambang.lab@smpn1hb.sch.id',
+          phone: '0815-7788-9900',
+          unit: 'Laboratorium',
+          accountStatus: 'Terhubung',
+          status: 'Aktif',
+        },
+        {
+          id: 5,
+          name: 'Agus Santoso',
+          nip: 'NIK. 3273082001850003',
+          email: 'agus.keamanan@smpn1hb.sch.id',
+          phone: '0819-0011-2233',
+          unit: 'Keamanan',
+          accountStatus: 'Belum Ada Akun',
+          status: 'Aktif',
+        },
+        {
+          id: 6,
+          name: 'Nadia Putri Pratama, S.Kom.',
+          nip: 'NIK. 3273026108950005',
+          email: 'nadia.operator@smpn1hb.sch.id',
+          phone: '0812-8899-7766',
+          unit: 'Tata Usaha',
+          accountStatus: 'Terhubung',
+          status: 'Aktif',
+        },
+        {
+          id: 7,
+          name: 'Dedi Kurniawan',
+          nip: 'NIK. 3273041409810019',
+          email: 'dedi.lab@smpn1hb.sch.id',
+          phone: '0857-1122-3344',
+          unit: 'Laboratorium',
+          accountStatus: 'Terhubung',
+          status: 'Aktif',
+        },
+        {
+          id: 8,
+          name: 'Slamet Riyadi',
+          nip: 'NIK. 3273090505720002',
+          email: 'slamet.riyadi@smpn1hb.sch.id',
+          phone: '0818-5544-3322',
+          unit: 'Keamanan',
+          accountStatus: 'Belum Ada Akun',
+          status: 'Nonaktif',
+        },
+      ];
+
+      const tbody = document.getElementById('staffTableBody');
+      const searchInput = document.getElementById('searchInput');
+      const unitFilter = document.getElementById('unitFilter');
+      const statusFilter = document.getElementById('statusFilter');
+      const emptyState = document.getElementById('emptyState');
+      const paginationInfo = document.getElementById('paginationInfo');
+
+      const detailModal = document.getElementById('detailModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const closeModalFooterBtn = document.getElementById('closeModalFooterBtn');
+
+      function getInitials(name) {
+        return name
+          .split(' ')
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join('')
+          .toUpperCase();
+      }
+
+      function getUnitBadgeClass(unit) {
+        switch (unit) {
+          case 'Tata Usaha':
+            return 'bg-pine-light text-pine-deep';
+          case 'Perpustakaan':
+            return 'bg-status-permission text-text-primary';
+          case 'Laboratorium':
+            return 'bg-amber-surface text-amber-dark border border-amber-gold/50';
+          case 'Keamanan':
+            return 'bg-surface-container text-on-surface-variant';
+          default:
+            return 'bg-surface-container text-text-primary';
+        }
+      }
+
+      function renderTable() {
+        const query = searchInput.value.toLowerCase().trim();
+        const unitVal = unitFilter.value;
+        const statusVal = statusFilter.value;
+
+        const filtered = staffData.filter((item) => {
+          const matchesQuery =
+            item.name.toLowerCase().includes(query) ||
+            item.nip.toLowerCase().includes(query) ||
+            item.email.toLowerCase().includes(query) ||
+            item.unit.toLowerCase().includes(query);
+          const matchesUnit = unitVal === 'all' || item.unit === unitVal;
+          const matchesStatus = statusVal === 'all' || item.status === statusVal;
+          return matchesQuery && matchesUnit && matchesStatus;
+        });
+
+        tbody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+          emptyState.classList.add('flex');
+          paginationInfo.textContent = 'Menampilkan 0 dari 8 pegawai';
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+        paginationInfo.textContent = `Menampilkan 1–${filtered.length} dari ${filtered.length} pegawai`;
+
+        filtered.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-canvas-base transition-colors duration-150';
+
+          const accountBadge =
+            item.accountStatus === 'Terhubung'
+              ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-present text-text-primary font-caption text-caption">
+                 <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                 Terhubung
+               </span>`
+              : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-sick text-text-primary font-caption text-caption">
+                 <span class="material-symbols-outlined text-[14px]">schedule</span>
+                 Belum Ada Akun
+               </span>`;
+
+          const statusBadge =
+            item.status === 'Aktif'
+              ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">
+                 <span class="w-1.5 h-1.5 rounded-full bg-pine-deep"></span>
+                 Aktif
+               </span>`
+              : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-absent text-text-primary font-caption text-caption font-semibold">
+                 <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                 Nonaktif
+               </span>`;
+
+          tr.innerHTML = `
+          <td class="py-3.5 px-space-lg">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-pine-deep text-amber-gold flex items-center justify-center font-caption text-caption font-bold shrink-0">
+                ${getInitials(item.name)}
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-label-md text-label-md font-semibold text-text-primary truncate">${item.name}</span>
+                <span class="font-caption text-caption text-text-muted">${item.nip}</span>
+              </div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md text-text-primary">${item.email}</span>
+              <span class="font-caption text-caption text-text-muted">${item.phone}</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="inline-flex items-center px-3 py-1 rounded-full font-caption text-caption ${getUnitBadgeClass(item.unit)}">
+              ${item.unit}
+            </span>
+          </td>
+          <td class="py-3.5 px-4">${accountBadge}</td>
+          <td class="py-3.5 px-4">${statusBadge}</td>
+          <td class="py-3.5 px-space-lg text-right">
+            <button type="button" data-id="${item.id}" class="detail-btn h-9 px-3.5 rounded-lg border border-border-control bg-surface-card text-pine-deep font-caption text-caption font-semibold hover:bg-pine-light transition-colors inline-flex items-center gap-1.5">
+              <span>Detail</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </button>
+          </td>
+        `;
+          tbody.appendChild(tr);
+        });
+
+        document.querySelectorAll('.detail-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-id'));
+            const person = staffData.find((p) => p.id === id);
+            if (person) openDetailModal(person);
+          });
+        });
+      }
+
+      function openDetailModal(person) {
+        document.getElementById('modalAvatar').textContent = getInitials(person.name);
+        document.getElementById('modalName').textContent = person.name;
+        document.getElementById('modalNip').textContent = person.nip;
+        document.getElementById('modalUnit').textContent = person.unit;
+        document.getElementById('modalStatus').textContent = person.status;
+        document.getElementById('modalEmail').textContent = person.email;
+        document.getElementById('modalPhone').textContent = person.phone;
+        document.getElementById('modalAccount').textContent = person.accountStatus;
+        detailModal.classList.remove('hidden');
+      }
+
+      function closeDetailModal() {
+        detailModal.classList.add('hidden');
+      }
+
+      searchInput.addEventListener('input', renderTable);
+      unitFilter.addEventListener('change', renderTable);
+      statusFilter.addEventListener('change', renderTable);
+      closeModalBtn.addEventListener('click', closeDetailModal);
+      closeModalFooterBtn.addEventListener('click', closeDetailModal);
+      detailModal.addEventListener('click', (e) => {
+        if (e.target === detailModal) closeDetailModal();
+      });
+
+      renderTable();
+    </script>
+  </body>
+</html>

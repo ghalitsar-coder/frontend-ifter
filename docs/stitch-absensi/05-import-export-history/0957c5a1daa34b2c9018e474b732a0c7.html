@@ -1,0 +1,875 @@
+<!doctype html>
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Riwayat Import &amp; Export Data — Attendly</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'surface-variant': '#e1e3e2',
+              'amber-dark': '#7A5E12',
+              'surface-tint': '#3f665b',
+              'on-tertiary-fixed': '#05201a',
+              'on-secondary-container': '#795a00',
+              background: '#f9f9f8',
+              'primary-container': '#173f36',
+              'secondary-container': '#ffd576',
+              'pine-hover': '#1F4F44',
+              'on-surface': '#191c1c',
+              'status-absent': '#E7B9B9',
+              'on-primary-container': '#82aa9e',
+              'on-background': '#191c1c',
+              'canvas-base': '#F8F9F8',
+              'amber-hover': '#E5BB5A',
+              'tertiary-fixed-dim': '#b0cdc3',
+              'pine-deep': '#173F36',
+              'surface-bright': '#f9f9f8',
+              'on-primary-fixed': '#00201a',
+              'inverse-on-surface': '#f0f1f0',
+              'on-tertiary': '#ffffff',
+              surface: '#f9f9f8',
+              'outline-variant': '#c0c8c4',
+              'surface-container-lowest': '#ffffff',
+              'secondary-fixed-dim': '#eac165',
+              error: '#ba1a1a',
+              'text-muted': '#6E7A76',
+              tertiary: '#0c2721',
+              'inverse-surface': '#2e3131',
+              'pine-light': '#E9F0EE',
+              'surface-container-low': '#f3f4f3',
+              'error-container': '#ffdad6',
+              secondary: '#785a00',
+              'primary-fixed': '#c1ebde',
+              'surface-container': '#edeeed',
+              primary: '#002921',
+              'on-surface-variant': '#414846',
+              'surface-container-highest': '#e1e3e2',
+              'amber-gold': '#F2C96C',
+              'surface-dim': '#d9dad9',
+              'primary-fixed-dim': '#a6cfc3',
+              'on-tertiary-container': '#8ca89f',
+              'status-present': '#C5DCD8',
+              outline: '#717975',
+              'surface-container-high': '#e7e8e7',
+              'inverse-primary': '#a6cfc3',
+              'on-secondary-fixed-variant': '#5b4300',
+              'on-tertiary-fixed-variant': '#324c45',
+              'on-secondary': '#ffffff',
+              'surface-card': '#FFFFFF',
+              'tertiary-container': '#233d36',
+              'on-error-container': '#93000a',
+              'amber-surface': '#FDF8ED',
+              'status-active': '#D9A7E8',
+              'on-error': '#ffffff',
+              'status-sick': '#E9D9A7',
+              'status-permission': '#C7D5E5',
+              'border-subtle': '#E4E8E6',
+              'secondary-fixed': '#ffdf9b',
+              'on-primary': '#ffffff',
+              'border-control': '#D4DAD7',
+              'text-primary': '#111816',
+              'on-secondary-fixed': '#251a00',
+              'on-primary-fixed-variant': '#274e44',
+              'tertiary-fixed': '#cbe9df',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'space-lg': '1.5rem',
+              'gutter-mobile': '0.75rem',
+              margin: '2rem',
+              'space-sm': '0.5rem',
+              'margin-mobile': '1rem',
+              'space-2xl': '3rem',
+              'space-md': '1rem',
+              gutter: '1.25rem',
+              'space-xl': '2rem',
+              'space-3xl': '4.5rem',
+              'space-xs': '0.25rem',
+            },
+            fontFamily: {
+              eyebrow: ['Inter'],
+              'label-md': ['Inter'],
+              'body-lg': ['Inter'],
+              'body-md': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'headline-xl-mobile': ['Inter'],
+              'headline-sm': ['Inter'],
+              caption: ['Inter'],
+              'headline-lg': ['Inter'],
+              'display-hero': ['Inter'],
+              'headline-xl': ['Inter'],
+            },
+            fontSize: {
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .material-symbols-outlined {
+        font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-background text-text-primary antialiased selection:bg-pine-light selection:text-pine-deep"
+  >
+    <div class="flex min-h-screen">
+      <!-- SideNavBar (Shared Component) -->
+      <aside
+        class="fixed top-0 left-0 z-30 hidden h-screen w-64 flex-col justify-between bg-primary-container px-space-md py-space-lg shadow-none lg:flex dark:bg-pine-deep"
+      >
+        <div>
+          <!-- Brand Header -->
+          <div class="mb-space-xl flex items-center gap-3 px-space-sm">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-headline-sm text-headline-sm text-pine-deep"
+            >
+              <span
+                class="material-symbols-outlined text-pine-deep"
+                style="font-variation-settings: 'FILL' 1"
+                >school</span
+              >
+            </div>
+            <div class="flex flex-col">
+              <span
+                class="font-headline-sm text-headline-sm leading-none text-on-primary dark:text-on-primary"
+                >Attendly</span
+              >
+              <span class="mt-1 font-caption text-caption text-on-primary-container"
+                >Admin Workspace</span
+              >
+            </div>
+          </div>
+          <!-- Navigation Links -->
+          <nav aria-label="Navigasi Utama" class="space-y-1.5">
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">dashboard</span>
+              <span>Pusat Kendali</span>
+            </a>
+            <a
+              aria-current="page"
+              class="flex items-center gap-3 rounded-xl bg-pine-hover/70 px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-amber-gold dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                style="font-variation-settings: 'FILL' 1"
+                >groups</span
+              >
+              <span>Master Data &amp; Rombel</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">fact_check</span>
+              <span>Presensi &amp; Regulasi</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+              <span>Governance &amp; Root</span>
+            </a>
+          </nav>
+        </div>
+        <!-- Bottom Workspace Card -->
+        <div class="rounded-xl bg-pine-hover/60 p-3.5 text-on-primary-container">
+          <div class="mb-2 flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-amber-gold">verified_user</span>
+            <span class="font-caption text-caption font-semibold text-on-primary"
+              >Sinkronisasi Dapodik</span
+            >
+          </div>
+          <p class="font-caption text-caption leading-relaxed text-on-primary-container">
+            Terakhir diperbarui hari ini, 08:15 WIB.
+          </p>
+        </div>
+      </aside>
+      <!-- Main Content Wrapper -->
+      <div class="flex min-w-0 flex-1 flex-col lg:pl-64">
+        <!-- TopNavBar (Shared Component) -->
+        <header
+          class="sticky top-0 z-20 bg-surface-card shadow-[0_2px_12px_rgba(23,63,54,0.04)] dark:bg-inverse-surface"
+        >
+          <div
+            class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-margin-mobile md:px-margin"
+          >
+            <div class="flex items-center gap-3">
+              <button
+                aria-label="Buka Menu"
+                class="rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-pine-light hover:text-primary lg:hidden"
+                type="button"
+              >
+                <span class="material-symbols-outlined">menu</span>
+              </button>
+              <span
+                class="truncate font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+                >SMP Negeri 1 Harapan Bangsa</span
+              >
+            </div>
+            <div class="flex items-center gap-3 md:gap-4">
+              <span
+                class="hidden items-center rounded-full bg-pine-light px-3 py-1.5 font-caption text-caption font-semibold text-primary sm:inline-flex"
+              >
+                Tahun Ajaran 2024/2025
+              </span>
+              <div class="relative hidden items-center md:flex">
+                <span class="material-symbols-outlined absolute left-3 text-[18px] text-text-muted"
+                  >search</span
+                >
+                <input
+                  class="h-9 w-48 rounded-xl border border-border-control bg-canvas-base pr-3 pl-9 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  placeholder="Cari cepat..."
+                  type="text"
+                />
+              </div>
+              <button
+                aria-label="Notifikasi"
+                class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[22px]">notifications</span>
+                <span class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold"></span>
+              </button>
+              <div class="flex items-center gap-2.5 pl-1">
+                <img
+                  alt="Profil Administrator"
+                  class="h-9 w-9 rounded-full border border-border-subtle object-cover"
+                  data-alt="Portrait of an Indonesian school administrator in smart casual attire, warm natural studio lighting, clean neutral light-gray background, editorial corporate photography style with subtle deep pine and warm amber tones."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCC51_8nvNVGWS6vBzsg6VuAp-VNvAxnu6eQ8x0xvgtGhUQFEb6wFvvRY2C2-MlUiFQXl3o4XnernIPsJUM9ErdAA3KUMI57lMKMlpgXvuiQSOUZwkJPC0koOBPM1rOYrQO0u3oFfpd7saYSqv-Fk10VkYJixAzbqnxukqN3d-aMSgWRYVjWTMC-PeWflzGkt5eYNjDgbjt7z-E9H819P9vy5eNLzuAgGZkN55PHvc8"
+                />
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- Main Canvas -->
+        <main
+          class="mx-auto w-full max-w-7xl flex-1 px-margin-mobile py-space-lg md:px-margin md:py-space-xl"
+        >
+          <!-- 1) Breadcrumb & Page Title -->
+          <div class="mb-space-lg">
+            <nav
+              aria-label="Breadcrumb"
+              class="mb-space-sm flex items-center gap-2 font-caption text-caption text-text-muted"
+            >
+              <a class="transition-colors hover:text-pine-deep" href="#"
+                >Pusat Import &amp; Export</a
+              >
+              <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+              <span class="font-semibold text-pine-deep">Riwayat Operasi</span>
+            </nav>
+            <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <h1 class="font-headline-lg text-headline-lg tracking-tight text-text-primary">
+                  Riwayat Import &amp; Export Data
+                </h1>
+                <p class="mt-1.5 max-w-2xl font-body-md text-body-md text-text-muted">
+                  Pantau seluruh aktivitas unggah dan unduh data master sekolah, ringkasan
+                  pemrosesan baris, serta log kesalahan sistem secara terpusat.
+                </p>
+              </div>
+              <div class="flex shrink-0 items-center gap-3">
+                <a
+                  class="inline-flex h-11 items-center gap-2 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all duration-150 hover:bg-canvas-base active:scale-[0.98]"
+                  href="#"
+                >
+                  <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                  <span>Kembali ke Pusat</span>
+                </a>
+                <button
+                  class="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-gold px-5 font-label-md text-label-md font-semibold text-pine-deep transition-all duration-150 hover:bg-amber-hover active:scale-[0.98]"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                  <span>Import Baru</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- 2) Filter Toolbar -->
+          <section
+            aria-label="Filter Riwayat Operasi"
+            class="mb-space-lg rounded-[20px] border border-border-subtle bg-surface-card p-5 shadow-[0_8px_24px_rgba(23,63,54,0.04)]"
+          >
+            <div class="grid grid-cols-1 items-end gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+              <!-- Search by Operation ID or file name -->
+              <div class="lg:col-span-4">
+                <label
+                  class="mb-1.5 block font-caption text-caption text-text-muted"
+                  for="search-input"
+                  >Cari Operasi</label
+                >
+                <div class="relative">
+                  <span
+                    class="material-symbols-outlined absolute top-1/2 left-3.5 -translate-y-1/2 text-[19px] text-text-muted"
+                    >search</span
+                  >
+                  <input
+                    class="h-11 w-full rounded-xl border border-border-control bg-surface-card pr-4 pl-10 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+                    id="search-input"
+                    placeholder="Cari ID Operasi atau nama file..."
+                    type="text"
+                  />
+                </div>
+              </div>
+              <!-- Operasi Dropdown -->
+              <div class="lg:col-span-2">
+                <label
+                  class="mb-1.5 block font-caption text-caption text-text-muted"
+                  for="filter-operasi"
+                  >Operasi</label
+                >
+                <select
+                  class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary transition-all focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+                  id="filter-operasi"
+                >
+                  <option value="Semua">Semua</option>
+                  <option value="Import">Import</option>
+                  <option value="Export">Export</option>
+                </select>
+              </div>
+              <!-- Entitas Dropdown -->
+              <div class="lg:col-span-2">
+                <label
+                  class="mb-1.5 block font-caption text-caption text-text-muted"
+                  for="filter-entitas"
+                  >Entitas</label
+                >
+                <select
+                  class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary transition-all focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+                  id="filter-entitas"
+                >
+                  <option value="Semua">Semua</option>
+                  <option value="Siswa">Siswa</option>
+                  <option value="Guru &amp; Staf">Guru &amp; Staf</option>
+                  <option value="Kelas">Kelas</option>
+                  <option value="Mata Pelajaran">Mata Pelajaran</option>
+                </select>
+              </div>
+              <!-- Status Dropdown -->
+              <div class="lg:col-span-2">
+                <label
+                  class="mb-1.5 block font-caption text-caption text-text-muted"
+                  for="filter-status"
+                  >Status</label
+                >
+                <select
+                  class="h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary transition-all focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+                  id="filter-status"
+                >
+                  <option value="Semua">Semua</option>
+                  <option value="Berhasil">Berhasil</option>
+                  <option value="Parsial">Parsial</option>
+                  <option value="Gagal">Gagal</option>
+                </select>
+              </div>
+              <!-- Date Range Picker -->
+              <div class="lg:col-span-2">
+                <label
+                  class="mb-1.5 block font-caption text-caption text-text-muted"
+                  for="filter-date"
+                  >Rentang Tanggal</label
+                >
+                <div class="relative">
+                  <span
+                    class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-text-muted"
+                    >calendar_today</span
+                  >
+                  <input
+                    class="h-11 w-full cursor-pointer rounded-xl border border-border-control bg-surface-card pr-3 pl-9 font-label-md text-label-md text-text-primary transition-all focus:border-pine-deep focus:ring-[3px] focus:ring-pine-deep/10 focus:outline-none"
+                    id="filter-date"
+                    readonly=""
+                    type="text"
+                    value="01 Okt - 31 Okt 2024"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+          <!-- 3) Clean History Table -->
+          <section
+            class="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card shadow-[0_8px_24px_rgba(23,63,54,0.05)]"
+          >
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-border-subtle bg-canvas-base">
+                    <th
+                      class="px-5 py-4 font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      ID Operasi
+                    </th>
+                    <th
+                      class="px-5 py-4 font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Waktu &amp; Pelaksana
+                    </th>
+                    <th
+                      class="px-5 py-4 font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Tipe
+                    </th>
+                    <th
+                      class="px-5 py-4 font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Entitas
+                    </th>
+                    <th
+                      class="px-5 py-4 font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Nama File
+                    </th>
+                    <th
+                      class="px-5 py-4 font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Ringkasan Baris
+                    </th>
+                    <th
+                      class="px-5 py-4 font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Status
+                    </th>
+                    <th
+                      class="px-5 py-4 font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Durasi
+                    </th>
+                    <th
+                      class="px-5 py-4 text-right font-eyebrow text-eyebrow tracking-wider whitespace-nowrap text-text-muted uppercase"
+                    >
+                      Aksi
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle" id="history-table-body">
+                  <!-- Rows populated by JS for clean interactivity -->
+                </tbody>
+              </table>
+            </div>
+            <!-- Empty State (hidden by default) -->
+            <div class="hidden px-6 py-16 text-center" id="empty-state">
+              <div
+                class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-pine-light text-pine-deep"
+              >
+                <span class="material-symbols-outlined">search_off</span>
+              </div>
+              <p class="font-label-md text-label-md font-semibold text-text-primary">
+                Tidak ada riwayat operasi ditemukan
+              </p>
+              <p class="mt-1 font-caption text-caption text-text-muted">
+                Coba ubah kata kunci pencarian atau reset filter di atas.
+              </p>
+            </div>
+            <!-- 4) Pagination Footer -->
+            <div
+              class="flex flex-col items-center justify-between gap-4 border-t border-border-subtle bg-canvas-base px-5 py-4 sm:flex-row"
+            >
+              <p class="font-label-md text-label-md text-text-muted" id="pagination-info">
+                Menampilkan <span class="font-semibold text-text-primary">1-8</span> dari
+                <span class="font-semibold text-text-primary">42</span> operasi
+              </p>
+              <div aria-label="Paginasi" class="flex items-center gap-1.5" role="navigation">
+                <button
+                  aria-label="Halaman Sebelumnya"
+                  class="flex h-9 w-9 items-center justify-center rounded-lg border border-border-control bg-surface-card text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep disabled:opacity-40"
+                  disabled=""
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                </button>
+                <button
+                  class="flex h-9 w-9 items-center justify-center rounded-lg bg-pine-deep font-label-md text-label-md font-semibold text-on-primary"
+                  type="button"
+                >
+                  1
+                </button>
+                <button
+                  class="flex h-9 w-9 items-center justify-center rounded-lg border border-border-control bg-surface-card font-label-md text-label-md text-text-primary transition-colors hover:bg-pine-light hover:text-pine-deep"
+                  type="button"
+                >
+                  2
+                </button>
+                <button
+                  class="flex h-9 w-9 items-center justify-center rounded-lg border border-border-control bg-surface-card font-label-md text-label-md text-text-primary transition-colors hover:bg-pine-light hover:text-pine-deep"
+                  type="button"
+                >
+                  3
+                </button>
+                <span class="px-1.5 font-label-md text-label-md text-text-muted">...</span>
+                <button
+                  class="flex h-9 w-9 items-center justify-center rounded-lg border border-border-control bg-surface-card font-label-md text-label-md text-text-primary transition-colors hover:bg-pine-light hover:text-pine-deep"
+                  type="button"
+                >
+                  6
+                </button>
+                <button
+                  aria-label="Halaman Berikutnya"
+                  class="flex h-9 w-9 items-center justify-center rounded-lg border border-border-control bg-surface-card text-pine-deep transition-colors hover:bg-pine-light"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <!-- Detail Modal -->
+    <div
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 p-4 backdrop-blur-[2px]"
+      id="detail-modal"
+    >
+      <div
+        class="w-full max-w-lg rounded-[20px] border border-border-control bg-surface-card p-6 shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+      >
+        <div class="mb-4 flex items-start justify-between gap-4">
+          <div>
+            <span class="font-eyebrow text-eyebrow text-pine-deep uppercase" id="modal-op-id"
+              >OP-2024-1042</span
+            >
+            <h2 class="mt-0.5 font-headline-sm text-headline-sm text-text-primary">
+              Detail Operasi
+            </h2>
+          </div>
+          <button
+            aria-label="Tutup"
+            class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-canvas-base hover:text-text-primary"
+            id="close-modal"
+            type="button"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="space-y-3 font-label-md text-label-md text-text-primary" id="modal-body">
+          <!-- Populated by JS -->
+        </div>
+        <div class="mt-6 flex justify-end gap-3">
+          <button
+            class="h-10 rounded-xl border border-border-control bg-surface-card px-4 font-label-md text-label-md font-semibold text-pine-deep transition-colors hover:bg-canvas-base"
+            id="close-modal-btn"
+            type="button"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      const operations = [
+        {
+          id: 'OP-2024-1042',
+          time: '24 Okt 2024, 09:42 WIB',
+          actor: 'Budi Santoso, S.Pd',
+          type: 'Import',
+          entity: 'Siswa',
+          file: 'data_siswa_kelas_7_2024.xlsx',
+          total: 320,
+          success: 320,
+          failed: 0,
+          status: 'Berhasil',
+          duration: '4.2 dtk',
+        },
+        {
+          id: 'OP-2024-1041',
+          time: '24 Okt 2024, 08:15 WIB',
+          actor: 'Siti Aminah, M.Pd',
+          type: 'Import',
+          entity: 'Guru & Staf',
+          file: 'update_nuptk_guru_okt.csv',
+          total: 84,
+          success: 79,
+          failed: 5,
+          status: 'Parsial',
+          duration: '2.8 dtk',
+        },
+        {
+          id: 'OP-2024-1040',
+          time: '23 Okt 2024, 16:05 WIB',
+          actor: 'Budi Santoso, S.Pd',
+          type: 'Export',
+          entity: 'Kelas',
+          file: 'rekap_rombel_ganjil_2024.xlsx',
+          total: 24,
+          success: 24,
+          failed: 0,
+          status: 'Berhasil',
+          duration: '1.1 dtk',
+        },
+        {
+          id: 'OP-2024-1039',
+          time: '23 Okt 2024, 14:20 WIB',
+          actor: 'Ahmad Fauzi',
+          type: 'Import',
+          entity: 'Mata Pelajaran',
+          file: 'kurikulum_merdeka_mapel.xlsx',
+          total: 42,
+          success: 0,
+          failed: 42,
+          status: 'Gagal',
+          duration: '0.9 dtk',
+        },
+        {
+          id: 'OP-2024-1038',
+          time: '22 Okt 2024, 11:30 WIB',
+          actor: 'Siti Aminah, M.Pd',
+          type: 'Export',
+          entity: 'Siswa',
+          file: 'daftar_nisn_aktif_2024.csv',
+          total: 960,
+          success: 960,
+          failed: 0,
+          status: 'Berhasil',
+          duration: '5.6 dtk',
+        },
+        {
+          id: 'OP-2024-1037',
+          time: '21 Okt 2024, 15:48 WIB',
+          actor: 'Budi Santoso, S.Pd',
+          type: 'Import',
+          entity: 'Kelas',
+          file: 'penempatan_wali_kelas_8.xlsx',
+          total: 18,
+          success: 16,
+          failed: 2,
+          status: 'Parsial',
+          duration: '1.4 dtk',
+        },
+        {
+          id: 'OP-2024-1036',
+          time: '20 Okt 2024, 10:12 WIB',
+          actor: 'Ahmad Fauzi',
+          type: 'Export',
+          entity: 'Guru & Staf',
+          file: 'direktori_tendik_2024.xlsx',
+          total: 84,
+          success: 84,
+          failed: 0,
+          status: 'Berhasil',
+          duration: '1.3 dtk',
+        },
+        {
+          id: 'OP-2024-1035',
+          time: '19 Okt 2024, 09:05 WIB',
+          actor: 'Siti Aminah, M.Pd',
+          type: 'Import',
+          entity: 'Siswa',
+          file: 'mutasi_masuk_oktober.xlsx',
+          total: 15,
+          success: 15,
+          failed: 0,
+          status: 'Berhasil',
+          duration: '1.0 dtk',
+        },
+      ];
+
+      const tbody = document.getElementById('history-table-body');
+      const emptyState = document.getElementById('empty-state');
+      const searchInput = document.getElementById('search-input');
+      const filterOperasi = document.getElementById('filter-operasi');
+      const filterEntitas = document.getElementById('filter-entitas');
+      const filterStatus = document.getElementById('filter-status');
+      const modal = document.getElementById('detail-modal');
+      const modalOpId = document.getElementById('modal-op-id');
+      const modalBody = document.getElementById('modal-body');
+
+      function getStatusBadge(status) {
+        if (status === 'Berhasil') {
+          return `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-status-present text-text-primary font-caption text-caption font-medium"><span class="material-symbols-outlined text-[14px]">check</span>Berhasil</span>`;
+        }
+        if (status === 'Parsial') {
+          return `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-status-sick text-text-primary font-caption text-caption font-medium"><span class="material-symbols-outlined text-[14px]">warning</span>Parsial</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-status-absent text-text-primary font-caption text-caption font-medium"><span class="material-symbols-outlined text-[14px]">close</span>Gagal</span>`;
+      }
+
+      function getTypeBadge(type) {
+        if (type === 'Import') {
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-pine-light text-pine-deep font-caption text-caption font-semibold"><span class="material-symbols-outlined text-[14px]">south_west</span>Import</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-surface border border-amber-gold/50 text-amber-dark font-caption text-caption font-semibold"><span class="material-symbols-outlined text-[14px]">north_east</span>Export</span>`;
+      }
+
+      function renderTable() {
+        const q = searchInput.value.toLowerCase().trim();
+        const op = filterOperasi.value;
+        const ent = filterEntitas.value;
+        const st = filterStatus.value;
+
+        const filtered = operations.filter((item) => {
+          const matchQ =
+            !q || item.id.toLowerCase().includes(q) || item.file.toLowerCase().includes(q);
+          const matchOp = op === 'Semua' || item.type === op;
+          const matchEnt = ent === 'Semua' || item.entity === ent;
+          const matchSt = st === 'Semua' || item.status === st;
+          return matchQ && matchOp && matchEnt && matchSt;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = filtered
+          .map(
+            (item) => `
+        <tr class="hover:bg-canvas-base transition-colors duration-150">
+          <td class="py-4 px-5 font-label-md text-label-md font-semibold text-pine-deep whitespace-nowrap">${item.id}</td>
+          <td class="py-4 px-5 whitespace-nowrap">
+            <div class="font-label-md text-label-md text-text-primary font-medium">${item.time}</div>
+            <div class="font-caption text-caption text-text-muted mt-0.5">${item.actor}</div>
+          </td>
+          <td class="py-4 px-5 whitespace-nowrap">${getTypeBadge(item.type)}</td>
+          <td class="py-4 px-5 font-label-md text-label-md text-text-primary whitespace-nowrap">${item.entity}</td>
+          <td class="py-4 px-5">
+            <div class="flex items-center gap-2 font-label-md text-label-md text-text-primary max-w-[210px] truncate" title="${item.file}">
+              <span class="material-symbols-outlined text-[17px] text-text-muted shrink-0">description</span>
+              <span class="truncate">${item.file}</span>
+            </div>
+          </td>
+          <td class="py-4 px-5 whitespace-nowrap font-label-md text-label-md">
+            <span class="text-text-primary font-semibold">${item.total}</span>
+            <span class="text-text-muted mx-1">/</span>
+            <span class="text-pine-deep font-semibold">${item.success}</span>
+            <span class="text-text-muted mx-1">/</span>
+            <span class="${item.failed > 0 ? 'text-error font-semibold' : 'text-text-muted'}">${item.failed}</span>
+          </td>
+          <td class="py-4 px-5 whitespace-nowrap">${getStatusBadge(item.status)}</td>
+          <td class="py-4 px-5 font-label-md text-label-md text-text-muted whitespace-nowrap">${item.duration}</td>
+          <td class="py-4 px-5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-2">
+              <button type="button" onclick="openDetail('${item.id}')" class="px-3 py-1.5 rounded-lg border border-border-control bg-surface-card text-pine-deep font-caption text-caption font-semibold hover:bg-pine-light transition-colors">
+                Detail
+              </button>
+              ${
+                item.failed > 0
+                  ? `
+                <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-surface border border-amber-gold text-amber-dark font-caption text-caption font-semibold hover:bg-amber-gold/20 transition-colors">
+                  <span class="material-symbols-outlined text-[14px]">download</span>
+                  Unduh Log Error
+                </button>
+              `
+                  : `
+                <button type="button" disabled class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border-subtle text-text-muted/50 font-caption text-caption cursor-not-allowed">
+                  Unduh Log Error
+                </button>
+              `
+              }
+            </div>
+          </td>
+        </tr>
+      `,
+          )
+          .join('');
+      }
+
+      function openDetail(id) {
+        const item = operations.find((o) => o.id === id);
+        if (!item) return;
+        modalOpId.textContent = item.id;
+        modalBody.innerHTML = `
+        <div class="p-4 rounded-xl bg-canvas-base border border-border-subtle space-y-2.5">
+          <div class="flex justify-between"><span class="text-text-muted">Pelaksana</span><span class="font-semibold">${item.actor}</span></div>
+          <div class="flex justify-between"><span class="text-text-muted">Waktu</span><span>${item.time}</span></div>
+          <div class="flex justify-between"><span class="text-text-muted">Tipe & Entitas</span><span>${item.type} — ${item.entity}</span></div>
+          <div class="flex justify-between"><span class="text-text-muted">Nama File</span><span class="font-medium">${item.file}</span></div>
+          <div class="flex justify-between"><span class="text-text-muted">Ringkasan Baris</span><span>Total ${item.total} | Berhasil ${item.success} | Gagal ${item.failed}</span></div>
+          <div class="flex justify-between"><span class="text-text-muted">Durasi Proses</span><span>${item.duration}</span></div>
+        </div>
+      `;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('close-modal').addEventListener('click', closeModal);
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      searchInput.addEventListener('input', renderTable);
+      filterOperasi.addEventListener('change', renderTable);
+      filterEntitas.addEventListener('change', renderTable);
+      filterStatus.addEventListener('change', renderTable);
+
+      renderTable();
+    </script>
+  </body>
+</html>

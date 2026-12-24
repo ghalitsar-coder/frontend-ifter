@@ -1,0 +1,1192 @@
+<!doctype html>
+
+<html class="light" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Attendly — Master Data Jenis Pelanggaran</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'canvas-base': '#F8F9F8',
+              'surface-container': '#edeeed',
+              'tertiary-fixed-dim': '#b0cdc3',
+              surface: '#f9f9f8',
+              tertiary: '#0c2721',
+              'error-container': '#ffdad6',
+              'on-surface': '#191c1c',
+              secondary: '#785a00',
+              'surface-dim': '#d9dad9',
+              'on-tertiary': '#ffffff',
+              'on-tertiary-container': '#8ca89f',
+              'status-present': '#C5DCD8',
+              'tertiary-fixed': '#cbe9df',
+              'on-secondary-container': '#795a00',
+              'on-secondary': '#ffffff',
+              'on-secondary-fixed': '#251a00',
+              'surface-container-lowest': '#ffffff',
+              'secondary-fixed-dim': '#eac165',
+              'border-subtle': '#E4E8E6',
+              'surface-tint': '#3f665b',
+              'surface-container-low': '#f3f4f3',
+              'secondary-fixed': '#ffdf9b',
+              'amber-surface': '#FDF8ED',
+              'on-primary-container': '#82aa9e',
+              'on-secondary-fixed-variant': '#5b4300',
+              'pine-hover': '#1F4F44',
+              primary: '#002921',
+              'amber-dark': '#7A5E12',
+              'on-primary': '#ffffff',
+              outline: '#717975',
+              'primary-fixed': '#c1ebde',
+              error: '#ba1a1a',
+              'on-error': '#ffffff',
+              'primary-fixed-dim': '#a6cfc3',
+              'status-absent': '#E7B9B9',
+              'on-primary-fixed-variant': '#274e44',
+              'text-primary': '#111816',
+              'inverse-on-surface': '#f0f1f0',
+              'on-primary-fixed': '#00201a',
+              background: '#f9f9f8',
+              'surface-container-high': '#e7e8e7',
+              'surface-card': '#FFFFFF',
+              'secondary-container': '#ffd576',
+              'tertiary-container': '#233d36',
+              'surface-variant': '#e1e3e2',
+              'pine-light': '#E9F0EE',
+              'inverse-surface': '#2e3131',
+              'outline-variant': '#c0c8c4',
+              'border-control': '#D4DAD7',
+              'surface-container-highest': '#e1e3e2',
+              'amber-hover': '#E5BB5A',
+              'on-background': '#191c1c',
+              'on-tertiary-fixed-variant': '#324c45',
+              'pine-deep': '#173F36',
+              'on-surface-variant': '#414846',
+              'on-error-container': '#93000a',
+              'primary-container': '#173f36',
+              'status-permission': '#C7D5E5',
+              'surface-bright': '#f9f9f8',
+              'status-active': '#D9A7E8',
+              'inverse-primary': '#a6cfc3',
+              'status-sick': '#E9D9A7',
+              'on-tertiary-fixed': '#05201a',
+              'text-muted': '#6E7A76',
+              'amber-gold': '#F2C96C',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            spacing: {
+              'gutter-mobile': '0.75rem',
+              'space-sm': '0.5rem',
+              'margin-mobile': '1rem',
+              'space-xl': '2rem',
+              margin: '2rem',
+              'space-md': '1rem',
+              'space-xs': '0.25rem',
+              'space-2xl': '3rem',
+              'space-lg': '1.5rem',
+              gutter: '1.25rem',
+              'space-3xl': '4.5rem',
+            },
+            fontFamily: {
+              'headline-xl-mobile': ['Inter'],
+              'display-hero': ['Inter'],
+              'display-hero-mobile': ['Inter'],
+              'label-md': ['Inter'],
+              'headline-xl': ['Inter'],
+              'headline-sm': ['Inter'],
+              eyebrow: ['Inter'],
+              'headline-lg': ['Inter'],
+              'body-md': ['Inter'],
+              caption: ['Inter'],
+              'body-lg': ['Inter'],
+            },
+            fontSize: {
+              'headline-xl-mobile': [
+                '32px',
+                { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'display-hero': [
+                '72px',
+                { lineHeight: '1.0', letterSpacing: '-0.035em', fontWeight: '800' },
+              ],
+              'display-hero-mobile': [
+                '40px',
+                { lineHeight: '1.05', letterSpacing: '-0.025em', fontWeight: '800' },
+              ],
+              'label-md': [
+                '14px',
+                { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '500' },
+              ],
+              'headline-xl': [
+                '48px',
+                { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' },
+              ],
+              'headline-sm': [
+                '24px',
+                { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' },
+              ],
+              eyebrow: ['12px', { lineHeight: '1.2', letterSpacing: '0.08em', fontWeight: '600' }],
+              'headline-lg': [
+                '36px',
+                { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '700' },
+              ],
+              'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+              caption: ['12px', { lineHeight: '1.3', letterSpacing: '0em', fontWeight: '500' }],
+              'body-lg': [
+                '18px',
+                { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '400' },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+      }
+      .ambient-card-shadow {
+        box-shadow: 0 8px 24px rgba(23, 63, 54, 0.05);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-canvas-base text-text-primary antialiased selection:bg-pine-light selection:text-pine-deep"
+  >
+    <div class="flex min-h-screen w-full">
+      <!-- SideNavBar -->
+      <aside
+        class="sticky top-0 left-0 z-30 flex h-screen w-64 shrink-0 flex-col justify-between bg-primary-container px-space-md py-space-lg text-on-primary shadow-none dark:bg-pine-deep dark:text-on-primary"
+      >
+        <div>
+          <!-- Brand Header -->
+          <div class="mb-8 flex items-center gap-3 px-2">
+            <div
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-gold font-bold text-pine-deep"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="school"
+                style="font-variation-settings: 'FILL' 1"
+                >school</span
+              >
+            </div>
+            <div>
+              <div
+                class="font-headline-sm text-headline-sm leading-none tracking-tight text-on-primary dark:text-on-primary"
+              >
+                Attendly
+              </div>
+              <div class="mt-0.5 font-caption text-caption text-on-primary-container">
+                Admin Workspace
+              </div>
+            </div>
+          </div>
+          <!-- Navigation Items -->
+          <nav aria-label="Menu Utama" class="space-y-1.5">
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="dashboard"
+                >dashboard</span
+              >
+              <span>Pusat Kendali</span>
+            </a>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="groups">groups</span>
+              <span>Master Data &amp; Rombel</span>
+            </a>
+            <!-- Active Navigation: Presensi & Regulasi -->
+            <div>
+              <a
+                class="flex items-center justify-between rounded-xl bg-pine-hover px-3 py-2.5 font-label-md text-label-md font-bold text-amber-gold transition-all duration-150 active:scale-[0.98] dark:text-amber-gold"
+                href="#"
+              >
+                <div class="flex items-center gap-3">
+                  <span
+                    class="material-symbols-outlined text-[20px]"
+                    data-icon="fact_check"
+                    style="font-variation-settings: 'FILL' 1"
+                    >fact_check</span
+                  >
+                  <span>Presensi &amp; Regulasi</span>
+                </div>
+                <span class="material-symbols-outlined text-[16px]" data-icon="expand_more"
+                  >expand_more</span
+                >
+              </a>
+              <!-- Sub-menu indicator for Poin & Disiplin -->
+              <div class="mt-1 ml-9 space-y-1 border-l border-pine-hover pl-3">
+                <a
+                  class="block py-1.5 font-caption text-caption text-on-primary-container transition-colors hover:text-on-primary"
+                  href="#"
+                >
+                  Rekap Presensi Harian
+                </a>
+                <a
+                  class="block py-1.5 font-caption text-caption font-semibold text-amber-gold"
+                  href="#"
+                >
+                  Poin &amp; Disiplin
+                </a>
+              </div>
+            </div>
+            <a
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-primary-container transition-all duration-150 hover:bg-pine-hover hover:text-on-primary active:scale-[0.98] dark:text-on-primary-container dark:hover:bg-pine-hover dark:hover:text-on-primary"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]" data-icon="admin_panel_settings"
+                >admin_panel_settings</span
+              >
+              <span>Governance &amp; Root</span>
+            </a>
+          </nav>
+        </div>
+        <!-- Bottom Workspace Info -->
+        <div class="border-t border-pine-hover pt-4">
+          <div class="flex items-center gap-3 rounded-xl bg-pine-hover/50 px-2 py-2">
+            <div
+              class="flex h-8 w-8 items-center justify-center rounded-full bg-on-primary-container/20 text-amber-gold"
+            >
+              <span class="material-symbols-outlined text-[18px]" data-icon="verified_user"
+                >verified_user</span
+              >
+            </div>
+            <div class="min-w-0">
+              <p class="truncate font-caption text-caption font-medium text-on-primary">
+                Kesiswaan F-01
+              </p>
+              <p class="truncate font-caption text-caption text-on-primary-container">
+                v2.4 • Terverifikasi
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <!-- Main Content Column -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <!-- TopNavBar -->
+        <header
+          class="sticky top-0 z-20 bg-surface-card shadow-[0_1px_12px_rgba(17,24,22,0.04)] dark:bg-inverse-surface"
+        >
+          <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-margin">
+            <div class="flex items-center gap-3">
+              <span
+                class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary dark:text-inverse-on-surface"
+                >SMP Negeri 1 Harapan Bangsa</span
+              >
+            </div>
+            <div class="flex items-center gap-4">
+              <!-- Trailing Secondary Action -->
+              <div
+                class="hidden items-center gap-2 rounded-full border border-border-subtle bg-canvas-base px-3 py-1.5 sm:flex"
+              >
+                <span
+                  class="material-symbols-outlined text-[16px] text-pine-deep"
+                  data-icon="calendar_today"
+                  >calendar_today</span
+                >
+                <span class="font-caption text-caption font-medium text-text-primary"
+                  >Tahun Ajaran 2024/2025</span
+                >
+              </div>
+              <!-- Notifications -->
+              <button
+                aria-label="Notifikasi"
+                class="relative rounded-xl p-2 text-on-surface-variant transition-all duration-150 hover:bg-pine-light hover:text-primary active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[22px]" data-icon="notifications"
+                  >notifications</span
+                >
+                <span class="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-gold"></span>
+              </button>
+              <!-- Profile -->
+              <button
+                aria-label="Profil Administrator"
+                class="flex items-center gap-2.5 rounded-full py-1 pr-1 pl-2 transition-colors hover:bg-pine-light"
+                type="button"
+              >
+                <img
+                  alt="Profil Administrator"
+                  class="h-8 w-8 rounded-full border border-border-control object-cover"
+                  data-alt="A professional editorial portrait of an Indonesian school administrator in smart-casual attire, set against a soft neutral light-mode background with warm natural lighting, reflecting the calm certainty and dignified institutional aesthetic of the Attendly Pine and Amber SaaS design system."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiJoF7m8RUI8-T_8-elh5Mpyt6DsmWtjno15tSRX5Y_0-zzJpSwjuhyNLWxn0ixtucd5MXAzpWSDoEPoVMPy7jQTrfcXn7xfcWuB1E-09sBmwHSaY-cK0HQsSTlHbkNcLrFH3hlH2-8jdK_UJeBW9hyRURxDhY-Dhchmt79cTICkc4LyfjoXc8orxeTqQfG0VK3pd2WJDxjKuCeRNfPRfjEdBs8OYKnMOHUgSY0C0A"
+                />
+                <span
+                  class="material-symbols-outlined text-[18px] text-text-muted"
+                  data-icon="expand_more"
+                  >expand_more</span
+                >
+              </button>
+            </div>
+          </div>
+        </header>
+        <!-- Workspace Canvas -->
+        <main class="mx-auto w-full max-w-7xl flex-1 space-y-space-xl px-margin py-space-xl">
+          <!-- 1. EDITORIAL PAGE HEADER -->
+          <section class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div class="max-w-2xl space-y-2">
+              <p class="font-eyebrow text-eyebrow tracking-widest text-pine-deep uppercase">
+                MODUL KESISWAAN F-01 • KATALOG TATA TERTIB
+              </p>
+              <h1 class="font-headline-lg text-headline-lg tracking-tight text-text-primary">
+                Jenis Pelanggaran &amp; Tata Tertib
+              </h1>
+              <p class="font-body-md text-body-md text-text-muted">
+                Kelola katalog pelanggaran, kategori, dan bobot poin kedisiplinan siswa.
+              </p>
+            </div>
+            <div class="shrink-0">
+              <button
+                class="inline-flex h-[44px] items-center justify-center gap-2 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary shadow-sm transition-all duration-150 hover:-translate-y-[1px] hover:bg-pine-hover active:scale-[0.98]"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+                <span>+ Tambah Jenis Pelanggaran</span>
+              </button>
+            </div>
+          </section>
+          <!-- 2. ASYMMETRIC DISCIPLINE OVERVIEW -->
+          <section class="grid grid-cols-1 items-stretch gap-gutter lg:grid-cols-12">
+            <!-- Left Anchor Block (Deep Forest Green) -->
+            <div
+              class="ambient-card-shadow flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary lg:col-span-3"
+            >
+              <div>
+                <p class="font-eyebrow text-eyebrow text-on-primary-container">
+                  TOTAL JENIS PELANGGARAN
+                </p>
+                <div class="mt-4 flex items-baseline gap-2">
+                  <span class="font-headline-xl text-headline-xl leading-none text-amber-gold"
+                    >24</span
+                  >
+                  <span class="font-label-md text-label-md text-on-primary-container">Aturan</span>
+                </div>
+              </div>
+              <div class="mt-6 flex items-center gap-2 border-t border-pine-hover pt-4">
+                <span class="h-2 w-2 rounded-full bg-amber-gold"></span>
+                <p class="font-caption text-caption text-on-primary">21 Aktif • 3 Nonaktif</p>
+              </div>
+            </div>
+            <!-- Middle Panel (Warm White Surface) -->
+            <div
+              class="ambient-card-shadow flex flex-col justify-between rounded-[20px] border border-border-subtle bg-surface-card p-6 lg:col-span-5"
+            >
+              <div class="mb-4 flex items-center justify-between">
+                <p class="font-eyebrow text-eyebrow text-text-muted">
+                  DISTRIBUSI KATEGORI &amp; BOBOT POIN
+                </p>
+                <span class="font-caption text-caption text-text-muted">4 Kategori Tetap</span>
+              </div>
+              <div class="space-y-3.5">
+                <!-- Atribut -->
+                <div>
+                  <div class="mb-1 flex items-center justify-between font-caption text-caption">
+                    <span class="font-semibold text-text-primary">Atribut</span>
+                    <span class="text-text-muted">7 aturan • 2–10 poin</span>
+                  </div>
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-surface-container-low">
+                    <div class="h-full rounded-full bg-pine-deep" style="width: 29%"></div>
+                  </div>
+                </div>
+                <!-- Kerapihan -->
+                <div>
+                  <div class="mb-1 flex items-center justify-between font-caption text-caption">
+                    <span class="font-semibold text-text-primary">Kerapihan</span>
+                    <span class="text-text-muted">5 aturan • 3–10 poin</span>
+                  </div>
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-surface-container-low">
+                    <div class="h-full rounded-full bg-surface-tint" style="width: 21%"></div>
+                  </div>
+                </div>
+                <!-- Perilaku -->
+                <div>
+                  <div class="mb-1 flex items-center justify-between font-caption text-caption">
+                    <span class="font-semibold text-text-primary">Perilaku</span>
+                    <span class="text-text-muted">8 aturan • 5–50 poin</span>
+                  </div>
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-surface-container-low">
+                    <div class="h-full rounded-full bg-amber-gold" style="width: 33%"></div>
+                  </div>
+                </div>
+                <!-- Lainnya -->
+                <div>
+                  <div class="mb-1 flex items-center justify-between font-caption text-caption">
+                    <span class="font-semibold text-text-primary">Lainnya</span>
+                    <span class="text-text-muted">4 aturan • 2–15 poin</span>
+                  </div>
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-surface-container-low">
+                    <div
+                      class="h-full rounded-full bg-on-primary-container"
+                      style="width: 17%"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Right Contextual Block (Amber Surface) -->
+            <div
+              class="flex flex-col justify-between rounded-[20px] border border-amber-gold bg-amber-surface p-6 lg:col-span-4"
+            >
+              <div>
+                <div class="mb-3 flex items-center gap-2">
+                  <span
+                    class="material-symbols-outlined text-[18px] text-amber-dark"
+                    data-icon="info"
+                    >info</span
+                  >
+                  <p class="font-eyebrow text-eyebrow text-amber-dark">KEBIJAKAN SNAPSHOT POIN</p>
+                </div>
+                <p class="font-body-md text-body-md leading-relaxed text-amber-dark">
+                  Perubahan poin default hanya berlaku untuk pencatatan pelanggaran berikutnya.
+                  Riwayat pelanggaran yang sudah tercatat tidak akan berubah.
+                </p>
+              </div>
+              <div
+                class="mt-4 flex items-center justify-between border-t border-amber-gold/40 pt-3"
+              >
+                <span class="font-caption text-caption font-medium text-amber-dark"
+                  >Audit Trail Aktif</span
+                >
+                <span class="material-symbols-outlined text-[16px] text-amber-dark" data-icon="lock"
+                  >lock</span
+                >
+              </div>
+            </div>
+          </section>
+          <!-- 3. CATEGORY EXPLORER & VIOLATION CATALOG -->
+          <section
+            class="ambient-card-shadow overflow-hidden rounded-[20px] border border-border-subtle bg-surface-card"
+          >
+            <!-- Editorial Category Tabs -->
+            <div
+              class="flex items-center gap-2 overflow-x-auto border-b border-border-subtle px-6 pt-5"
+              id="category-tabs"
+            >
+              <button
+                class="category-tab rounded-t-xl border-b-2 border-pine-deep px-4 py-2.5 font-label-md text-label-md font-semibold whitespace-nowrap text-pine-deep transition-colors"
+                data-category="Semua"
+                type="button"
+              >
+                Semua (24)
+              </button>
+              <button
+                class="category-tab rounded-t-xl border-b-2 border-transparent px-4 py-2.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-colors hover:text-text-primary"
+                data-category="Atribut"
+                type="button"
+              >
+                Atribut (7)
+              </button>
+              <button
+                class="category-tab rounded-t-xl border-b-2 border-transparent px-4 py-2.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-colors hover:text-text-primary"
+                data-category="Kerapihan"
+                type="button"
+              >
+                Kerapihan (5)
+              </button>
+              <button
+                class="category-tab rounded-t-xl border-b-2 border-transparent px-4 py-2.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-colors hover:text-text-primary"
+                data-category="Perilaku"
+                type="button"
+              >
+                Perilaku (8)
+              </button>
+              <button
+                class="category-tab rounded-t-xl border-b-2 border-transparent px-4 py-2.5 font-label-md text-label-md whitespace-nowrap text-text-muted transition-colors hover:text-text-primary"
+                data-category="Lainnya"
+                type="button"
+              >
+                Lainnya (4)
+              </button>
+            </div>
+            <!-- Filter & Search Bar -->
+            <div
+              class="flex flex-col justify-between gap-4 border-b border-border-subtle bg-canvas-base/50 p-6 lg:flex-row lg:items-center"
+            >
+              <!-- Search Input -->
+              <div class="relative max-w-md flex-1">
+                <span
+                  class="material-symbols-outlined pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[20px] text-text-muted"
+                  data-icon="search"
+                  >search</span
+                >
+                <input
+                  class="h-[44px] w-full rounded-xl border border-border-control bg-surface-card pr-4 pl-10 font-label-md text-label-md text-text-primary transition-all placeholder:text-text-muted focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  id="search-input"
+                  placeholder="Cari kode atau nama pelanggaran..."
+                  type="text"
+                />
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Status Segmented Filter -->
+                <div
+                  class="inline-flex rounded-xl border border-border-subtle bg-surface-container-low p-1"
+                  id="status-filter"
+                >
+                  <button
+                    class="status-btn rounded-lg bg-pine-deep px-3.5 py-1.5 font-caption text-caption font-semibold text-on-primary transition-all"
+                    data-status="Semua"
+                    type="button"
+                  >
+                    Semua
+                  </button>
+                  <button
+                    class="status-btn rounded-lg px-3.5 py-1.5 font-caption text-caption font-medium text-text-muted transition-all hover:text-text-primary"
+                    data-status="Aktif"
+                    type="button"
+                  >
+                    Aktif
+                  </button>
+                  <button
+                    class="status-btn rounded-lg px-3.5 py-1.5 font-caption text-caption font-medium text-text-muted transition-all hover:text-text-primary"
+                    data-status="Nonaktif"
+                    type="button"
+                  >
+                    Nonaktif
+                  </button>
+                </div>
+                <!-- Sort Dropdown -->
+                <div class="relative">
+                  <select
+                    class="h-[44px] cursor-pointer appearance-none rounded-xl border border-border-control bg-surface-card pr-10 pl-4 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:ring-2 focus:ring-pine-deep/10 focus:outline-none"
+                  >
+                    <option>Urutkan: Kode A–Z</option>
+                    <option>Urutkan: Poin Tertinggi</option>
+                    <option>Urutkan: Poin Terendah</option>
+                  </select>
+                  <span
+                    class="material-symbols-outlined pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[18px] text-text-muted"
+                    data-icon="expand_more"
+                    >expand_more</span
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- Enterprise Data Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-border-subtle bg-canvas-base/40">
+                    <th class="px-6 py-3.5 font-eyebrow text-eyebrow text-text-muted">KODE</th>
+                    <th class="px-6 py-3.5 font-eyebrow text-eyebrow text-text-muted">
+                      NAMA PELANGGARAN
+                    </th>
+                    <th class="px-6 py-3.5 font-eyebrow text-eyebrow text-text-muted">KATEGORI</th>
+                    <th class="px-6 py-3.5 font-eyebrow text-eyebrow text-text-muted">
+                      BOBOT POIN
+                    </th>
+                    <th class="px-6 py-3.5 font-eyebrow text-eyebrow text-text-muted">STATUS</th>
+                    <th class="px-6 py-3.5 text-right font-eyebrow text-eyebrow text-text-muted">
+                      AKSI
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle" id="violation-table-body">
+                  <!-- Row 1 -->
+                  <tr
+                    class="violation-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-category="Atribut"
+                    data-code="ATR-01"
+                    data-name="Tidak Memakai Dasi/Topi Upacara"
+                    data-status="Aktif"
+                  >
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-container-low px-2.5 py-1 font-mono text-caption font-semibold text-pine-deep"
+                        >ATR-01</span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <p class="font-label-md text-label-md font-semibold text-text-primary">
+                        Tidak Memakai Dasi/Topi Upacara
+                      </p>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-caption text-caption font-medium text-on-surface-variant"
+                        >Atribut</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >3 Poin</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                          type="button"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-pine-light"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label="Opsi lainnya"
+                          class="rounded-lg p-1 text-text-muted transition-colors hover:bg-surface-container-low hover:text-text-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" data-icon="more_vert"
+                            >more_vert</span
+                          >
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 2 -->
+                  <tr
+                    class="violation-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-category="Atribut"
+                    data-code="ATR-02"
+                    data-name="Sepatu Tidak Sesuai Ketentuan"
+                    data-status="Aktif"
+                  >
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-container-low px-2.5 py-1 font-mono text-caption font-semibold text-pine-deep"
+                        >ATR-02</span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <p class="font-label-md text-label-md font-semibold text-text-primary">
+                        Sepatu Tidak Sesuai Ketentuan
+                      </p>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-caption text-caption font-medium text-on-surface-variant"
+                        >Atribut</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >5 Poin</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                          type="button"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-pine-light"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label="Opsi lainnya"
+                          class="rounded-lg p-1 text-text-muted transition-colors hover:bg-surface-container-low hover:text-text-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" data-icon="more_vert"
+                            >more_vert</span
+                          >
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 3 -->
+                  <tr
+                    class="violation-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-category="Kerapihan"
+                    data-code="KRP-01"
+                    data-name="Seragam Tidak Dimasukkan"
+                    data-status="Aktif"
+                  >
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-container-low px-2.5 py-1 font-mono text-caption font-semibold text-pine-deep"
+                        >KRP-01</span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <p class="font-label-md text-label-md font-semibold text-text-primary">
+                        Seragam Tidak Dimasukkan
+                      </p>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-caption text-caption font-medium text-on-surface-variant"
+                        >Kerapihan</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >3 Poin</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                          type="button"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-pine-light"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label="Opsi lainnya"
+                          class="rounded-lg p-1 text-text-muted transition-colors hover:bg-surface-container-low hover:text-text-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" data-icon="more_vert"
+                            >more_vert</span
+                          >
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 4 -->
+                  <tr
+                    class="violation-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-category="Kerapihan"
+                    data-code="KRP-02"
+                    data-name="Rambut Melebihi Batas Kerapihan"
+                    data-status="Aktif"
+                  >
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-container-low px-2.5 py-1 font-mono text-caption font-semibold text-pine-deep"
+                        >KRP-02</span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <p class="font-label-md text-label-md font-semibold text-text-primary">
+                        Rambut Melebihi Batas Kerapihan
+                      </p>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-caption text-caption font-medium text-on-surface-variant"
+                        >Kerapihan</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >5 Poin</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                          type="button"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-pine-light"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label="Opsi lainnya"
+                          class="rounded-lg p-1 text-text-muted transition-colors hover:bg-surface-container-low hover:text-text-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" data-icon="more_vert"
+                            >more_vert</span
+                          >
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 5 -->
+                  <tr
+                    class="violation-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-category="Perilaku"
+                    data-code="PRL-01"
+                    data-name="Terlambat Masuk Kelas &gt; 15 Menit"
+                    data-status="Aktif"
+                  >
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-container-low px-2.5 py-1 font-mono text-caption font-semibold text-pine-deep"
+                        >PRL-01</span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <p class="font-label-md text-label-md font-semibold text-text-primary">
+                        Terlambat Masuk Kelas &gt; 15 Menit
+                      </p>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-caption text-caption font-medium text-on-surface-variant"
+                        >Perilaku</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >10 Poin</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                          type="button"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-pine-light"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label="Opsi lainnya"
+                          class="rounded-lg p-1 text-text-muted transition-colors hover:bg-surface-container-low hover:text-text-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" data-icon="more_vert"
+                            >more_vert</span
+                          >
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 6 -->
+                  <tr
+                    class="violation-row transition-colors duration-150 hover:bg-canvas-base"
+                    data-category="Perilaku"
+                    data-code="PRL-02"
+                    data-name="Membawa/Menggunakan Ponsel Saat KBM"
+                    data-status="Aktif"
+                  >
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-container-low px-2.5 py-1 font-mono text-caption font-semibold text-pine-deep"
+                        >PRL-02</span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <p class="font-label-md text-label-md font-semibold text-text-primary">
+                        Membawa/Menggunakan Ponsel Saat KBM
+                      </p>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-caption text-caption font-medium text-on-surface-variant"
+                        >Perilaku</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="font-label-md text-label-md font-semibold text-text-primary"
+                        >25 Poin</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-pine-deep"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-pine-deep"></span>
+                        Aktif
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                          type="button"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-pine-light"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label="Opsi lainnya"
+                          class="rounded-lg p-1 text-text-muted transition-colors hover:bg-surface-container-low hover:text-text-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" data-icon="more_vert"
+                            >more_vert</span
+                          >
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 7 (Nonaktif) -->
+                  <tr
+                    class="violation-row bg-canvas-base/30 transition-colors duration-150 hover:bg-canvas-base"
+                    data-category="Lainnya"
+                    data-code="LNY-01"
+                    data-name="Meninggalkan Lingkungan Sekolah Tanpa Izin"
+                    data-status="Nonaktif"
+                  >
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-container-low px-2.5 py-1 font-mono text-caption font-semibold text-text-muted"
+                        >LNY-01</span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <p class="font-label-md text-label-md font-semibold text-text-muted">
+                        Meninggalkan Lingkungan Sekolah Tanpa Izin
+                      </p>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-caption text-caption font-medium text-text-muted"
+                        >Lainnya</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="font-label-md text-label-md font-semibold text-text-muted"
+                        >15 Poin</span
+                      >
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center gap-1.5 font-caption text-caption font-medium text-text-muted"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-text-muted"></span>
+                        Nonaktif
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-text-muted transition-colors hover:bg-pine-light hover:text-pine-deep"
+                          type="button"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          class="rounded-lg px-2.5 py-1 font-caption text-caption font-medium text-pine-deep transition-colors hover:bg-pine-light"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label="Opsi lainnya"
+                          class="rounded-lg p-1 text-text-muted transition-colors hover:bg-surface-container-low hover:text-text-primary"
+                          type="button"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" data-icon="more_vert"
+                            >more_vert</span
+                          >
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Pagination Footer -->
+            <div
+              class="flex flex-col justify-between gap-4 border-t border-border-subtle bg-canvas-base/30 px-6 py-4 sm:flex-row sm:items-center"
+            >
+              <p class="font-caption text-caption text-text-muted" id="pagination-info">
+                Menampilkan 1–7 dari 24 jenis pelanggaran
+              </p>
+              <div class="flex items-center gap-1.5">
+                <button
+                  aria-label="Halaman sebelumnya"
+                  class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-xl border border-border-control bg-surface-card text-text-muted opacity-50"
+                  disabled=""
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]" data-icon="chevron_left"
+                    >chevron_left</span
+                  >
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl bg-pine-deep font-caption text-caption font-semibold text-on-primary"
+                  type="button"
+                >
+                  1
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl border border-border-control bg-surface-card font-caption text-caption font-medium text-text-primary transition-colors hover:bg-pine-light"
+                  type="button"
+                >
+                  2
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl border border-border-control bg-surface-card font-caption text-caption font-medium text-text-primary transition-colors hover:bg-pine-light"
+                  type="button"
+                >
+                  3
+                </button>
+                <button
+                  class="h-9 w-9 rounded-xl border border-border-control bg-surface-card font-caption text-caption font-medium text-text-primary transition-colors hover:bg-pine-light"
+                  type="button"
+                >
+                  4
+                </button>
+                <button
+                  aria-label="Halaman berikutnya"
+                  class="flex h-9 w-9 items-center justify-center rounded-xl border border-border-control bg-surface-card text-text-primary transition-colors hover:bg-pine-light"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]" data-icon="chevron_right"
+                    >chevron_right</span
+                  >
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const categoryTabs = document.querySelectorAll('.category-tab');
+        const statusBtns = document.querySelectorAll('.status-btn');
+        const searchInput = document.getElementById('search-input');
+        const rows = document.querySelectorAll('.violation-row');
+
+        let activeCategory = 'Semua';
+        let activeStatus = 'Semua';
+        let searchQuery = '';
+
+        function filterTable() {
+          rows.forEach((row) => {
+            const rowCategory = row.getAttribute('data-category');
+            const rowStatus = row.getAttribute('data-status');
+            const rowCode = row.getAttribute('data-code').toLowerCase();
+            const rowName = row.getAttribute('data-name').toLowerCase();
+
+            const matchesCategory = activeCategory === 'Semua' || rowCategory === activeCategory;
+            const matchesStatus = activeStatus === 'Semua' || rowStatus === activeStatus;
+            const matchesSearch = rowCode.includes(searchQuery) || rowName.includes(searchQuery);
+
+            if (matchesCategory && matchesStatus && matchesSearch) {
+              row.style.display = '';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        }
+
+        categoryTabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            categoryTabs.forEach((t) => {
+              t.classList.remove('font-semibold', 'text-pine-deep', 'border-pine-deep');
+              t.classList.add('text-text-muted', 'border-transparent');
+            });
+            tab.classList.remove('text-text-muted', 'border-transparent');
+            tab.classList.add('font-semibold', 'text-pine-deep', 'border-pine-deep');
+            activeCategory = tab.getAttribute('data-category');
+            filterTable();
+          });
+        });
+
+        statusBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            statusBtns.forEach((b) => {
+              b.classList.remove('bg-pine-deep', 'text-on-primary', 'font-semibold');
+              b.classList.add('text-text-muted', 'font-medium');
+            });
+            btn.classList.remove('text-text-muted', 'font-medium');
+            btn.classList.add('bg-pine-deep', 'text-on-primary', 'font-semibold');
+            activeStatus = btn.getAttribute('data-status');
+            filterTable();
+          });
+        });
+
+        searchInput.addEventListener('input', (e) => {
+          searchQuery = e.target.value.trim().toLowerCase();
+          filterTable();
+        });
+      });
+    </script>
+  </body>
+</html>
