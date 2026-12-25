@@ -155,6 +155,17 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
       {
         title: 'Aktivitas Mengajar',
         items: [
+          { icon: 'dashboard', label: 'Dashboard Guru', href: '/dashboard/guru' },
+          {
+            icon: 'fact_check',
+            label: 'Presensi Kelas Binaan',
+            href: '/dashboard/presensi',
+          },
+          {
+            icon: 'history_edu',
+            label: 'Riwayat & Rekap Kelas',
+            href: '/dashboard/presensi/histori',
+          },
           {
             icon: 'description',
             label: '',
@@ -162,25 +173,14 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
             href: '/dashboard/surat',
           },
           { icon: 'history', label: 'Riwayat Presensi Saya', href: '/dashboard/riwayat-presensi' },
-          { icon: 'co_present', label: 'Dashboard Guru', href: '/dashboard/guru' },
-          {
-            icon: 'checklist_rtl',
-            label: 'Presensi Kelas Binaan',
-            href: '/dashboard/presensi',
-          },
-          {
-            icon: 'history',
-            label: 'Riwayat & Rekap Kelas',
-            href: '/dashboard/presensi/histori',
-          },
         ],
       },
       {
         title: 'Perwalian Siswa',
         items: [
           {
-            icon: 'group',
-            label: 'Data Siswa Kelas Saya',
+            icon: 'groups',
+            label: 'Data Siswa Kelas Binaan',
             href: '/dashboard/siswa-kelas',
           },
         ],
@@ -189,9 +189,8 @@ export const roleConfigs: Record<DashboardRole, RoleConfig> = {
         title: 'Presensi Pribadi',
         items: [
           {
-            icon: 'qr_code_scanner',
-            label: '',
-            labelKey: 'nav_teacher_attendance',
+            icon: 'timer',
+            label: 'Presensi Masuk & Pulang',
             href: '/dashboard/absen',
           },
         ],

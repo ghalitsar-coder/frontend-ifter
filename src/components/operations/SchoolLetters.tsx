@@ -151,14 +151,14 @@ export function SchoolLetters({
   });
   const refresh = async () => {
     await Promise.all([
-      client.invalidateQueries({ queryKey: ['letters', schoolId] }),
+      client.invalidateQueries({ queryKey: ['letters'] }),
       client.invalidateQueries({ queryKey: ['presensi', 'session'] }),
     ]);
   };
   const submit = useMutation({
     mutationFn: async (data: FormData) => {
       const file = data.get('file');
-      if (!(file instanceof File) || file.size === 0 || file.size > 524_288) {
+      if (!(file instanceof File) || file.size === 0 || file.size > 2 * 1024 * 1024) {
         throw new Error(t('invalid_document'));
       }
       const student = students.data?.find((st) => String(st.student_id) === data.get('student'));

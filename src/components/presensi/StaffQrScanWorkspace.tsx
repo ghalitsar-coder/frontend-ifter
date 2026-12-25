@@ -4,66 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { MaterialIcon } from '@/components/landing/MaterialIcon';
 import { PresensiToast } from '@/components/presensi/PresensiToast';
+import { staffScanErrorKey } from '@/components/presensi/staffScanErrors';
 import { useQrCamera } from '@/components/presensi/useQrCamera';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/libs/I18nNavigation';
-import { PresensiApiError, scanStaffQr } from '@/services/presensiApi';
+import { scanStaffQr } from '@/services/presensiApi';
 import type { StaffQrScanResult } from '@/services/presensiApi';
-
-type ScanErrorKey =
-  | 'error_already_scanned'
-  | 'error_check_in_required'
-  | 'error_forbidden'
-  | 'error_generic'
-  | 'error_invalid_qr'
-  | 'error_expired_qr'
-  | 'error_not_found'
-  | 'error_outside_window'
-  | 'error_recap_locked'
-  | 'error_session_closed'
-  | 'error_unauthorized';
-
-function scanErrorKey(error: unknown): ScanErrorKey {
-  if (!(error instanceof PresensiApiError)) {
-    return 'error_generic';
-  }
-
-  switch (error.code) {
-    case 'already_scanned': {
-      return 'error_already_scanned';
-    }
-    case 'check_in_required': {
-      return 'error_check_in_required';
-    }
-    case 'forbidden': {
-      return 'error_forbidden';
-    }
-    case 'invalid_qr': {
-      return 'error_invalid_qr';
-    }
-    case 'expired_qr': {
-      return 'error_expired_qr';
-    }
-    case 'not_found': {
-      return 'error_not_found';
-    }
-    case 'outside_window': {
-      return 'error_outside_window';
-    }
-    case 'recap_locked': {
-      return 'error_recap_locked';
-    }
-    case 'session_closed': {
-      return 'error_session_closed';
-    }
-    case 'unauthorized': {
-      return 'error_unauthorized';
-    }
-    default: {
-      return 'error_generic';
-    }
-  }
-}
 
 function formatScanTime(result: StaffQrScanResult): string {
   return new Intl.DateTimeFormat('id-ID', {
@@ -144,7 +90,7 @@ export function StaffQrScanWorkspace() {
           error_session_closed: t('error_session_closed'),
           error_unauthorized: t('error_unauthorized'),
         };
-        setScanError(messages[scanErrorKey(error)]);
+        setScanError(messages[staffScanErrorKey(error)]);
       })
       .finally(() => {
         setProgress('idle');

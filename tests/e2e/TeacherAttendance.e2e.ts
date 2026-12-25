@@ -2,6 +2,7 @@ import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 const fixture = 'tests/fixtures/attendance-qr.png';
 const scanPath = '**/api/backend/v1/staff/attendance/scan';
@@ -16,6 +17,11 @@ function sessionToken(roles: string[]) {
     }),
   ).toString('base64url');
   return `${header}.${claims}.test-signature`;
+}
+
+async function openScanModal(page: Page) {
+  await page.getByRole('button', { name: 'Scan QR presensi masuk' }).click();
+  await expect(page.getByRole('heading', { name: 'Scan QR presensi sekolah' })).toBeVisible();
 }
 
 test.describe('Teacher attendance', () => {
@@ -97,7 +103,7 @@ test.describe('Teacher attendance', () => {
   });
 
   test.describe('Signed-in teacher', () => {
-    test.beforeEach(async ({ context }) => {
+    test.beforeEach(async ({ context, page }) => {
       await context.addCookies([
         {
           httpOnly: true,
@@ -106,6 +112,21 @@ test.describe('Teacher attendance', () => {
           value: sessionToken(['guru']),
         },
       ]);
+      await page.route('**/api/backend/v1/staff/attendance/me**', async (route) => {
+        await route.fulfill({
+          json: {
+            data: {
+              bulan: 11,
+              records: [],
+              tahun: 2026,
+              time_zone: 'Asia/Jakarta',
+            },
+          },
+        });
+      });
+      await page.route('**/api/backend/v1/classes**', async (route) => {
+        await route.fulfill({ json: { data: [] } });
+      });
     });
 
     for (const width of [390, 1440]) {
@@ -139,17 +160,15 @@ test.describe('Teacher attendance', () => {
           });
         });
         await page.goto('/dashboard/absen?role=guru');
-        await expect(page.getByRole('heading', { name: 'Scan QR code absensi' })).toBeVisible();
-        const fileChooser = page.waitForEvent('filechooser');
-        await page.getByRole('button', { name: 'Unggah gambar QR' }).click();
-        const chooser = await fileChooser;
-        await chooser.setFiles(fixture);
+        await expect(page.getByText('Presensi kepulangan guru harian')).toBeVisible();
+        await openScanModal(page);
+        await page.locator('#attendance-qr-image').setInputFiles(fixture);
         const notification = page
           .getByRole('status')
           .filter({ hasText: 'Absensi pulang berhasil dicatat' });
         await expect(notification).toBeInViewport();
-        await expect(page.getByText('Kehadiran berhasil dicatat')).toBeVisible();
-        await expect(page.getByText('Pulang tercatat')).toBeVisible();
+        await expect(notification).toContainText('18 Nov 2026');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
         expect(requests).toBe(1);
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -160,7 +179,6 @@ test.describe('Teacher attendance', () => {
         });
         await page.screenshot({ path: `test-results/absen-${width}.png`, fullPage: true });
         await expect(notification).toHaveCount(0);
-        await expect(page.getByText('Kehadiran berhasil dicatat')).toBeVisible();
       });
     }
 
@@ -181,9 +199,8 @@ test.describe('Teacher attendance', () => {
         });
       });
       await page.goto('/fr/dashboard/absen?role=guru');
+      await openScanModal(page);
       await page.locator('#attendance-qr-image').setInputFiles(fixture);
-      await expect(page.getByText('Kehadiran berhasil dicatat')).toBeVisible();
-      await expect(page.getByRole('complementary').getByText('Hadir terlambat')).toBeVisible();
       const toast = page.getByRole('status').filter({ hasText: 'Hadir terlambat' });
       await expect(toast).toContainText('Masuk pukul 07.30 WIB');
       await expect(toast).toHaveClass(/bg-amber-surface/u);
@@ -197,7 +214,7 @@ test.describe('Teacher attendance', () => {
           await Promise.reject(new DOMException('', 'NotAllowedError'));
       });
       await page.goto('/dashboard/absen?role=guru');
-      await page.getByRole('button', { name: 'Aktifkan kamera' }).click();
+      await openScanModal(page);
       await expect(
         page.getByText('Akses kamera ditolak. Izinkan kamera di pengaturan browser.'),
       ).toBeVisible();
@@ -232,16 +249,16 @@ test.describe('Teacher attendance', () => {
         });
         await page.goto('/dashboard/absen?role=guru');
         await expect(page.locator('html')).not.toHaveAttribute('data-camera-user-activation');
-        await page.getByRole('button', { name: 'Aktifkan kamera' }).click();
+        await page.getByRole('button', { name: 'Scan QR presensi masuk' }).click();
         await expect(page.locator('html')).toHaveAttribute('data-camera-user-activation', 'true');
         await expect(
           page.getByText('Menunggu izin kamera. Pilih Izinkan pada permintaan browser.'),
         ).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Unggah gambar QR' })).toBeDisabled();
         if (action === 'cancel') {
           await page.getByRole('button', { name: 'Batalkan kamera' }).click();
           await expect(page.getByRole('button', { name: 'Aktifkan kamera' })).toBeEnabled();
         } else {
+          await page.getByRole('button', { name: 'Tutup', exact: true }).first().click();
           await page.getByRole('button', { name: 'Buka navigasi', exact: true }).click();
           await page.locator('a[href*="/dashboard/presensi"]').first().click();
           await expect(page).toHaveURL(/\/dashboard\/presensi(?:\?.*)?$/u);
@@ -312,6 +329,8 @@ test.describe('Teacher attendance', () => {
         });
         await page.goto(url.toString());
         expect(await page.evaluate(() => window.isSecureContext)).toBeFalsy();
+        await openScanModal(page);
+        await expect(page.getByText('Kamera diblokir pada koneksi HTTP.', { exact: false })).toBeVisible();
         const fileChooser = page.waitForEvent('filechooser');
         await page.getByRole('button', { name: 'Aktifkan kamera' }).click();
         const chooser = await fileChooser;
@@ -321,7 +340,7 @@ test.describe('Teacher attendance', () => {
             ? 'tests/fixtures/attendance-qr-off-center.jpg'
             : 'tests/fixtures/attendance-qr-photo.jpg',
         );
-        await expect(page.getByText('Kehadiran berhasil dicatat')).toBeVisible();
+        await expect(page.getByRole('status').filter({ hasText: 'Hadir tepat waktu' })).toBeVisible();
         expect(requests).toBe(1);
         await expect(page.locator('video')).toBeHidden();
         expect(
@@ -333,8 +352,9 @@ test.describe('Teacher attendance', () => {
           fullPage: true,
         });
         // Cancelling the native photo picker leaves the scanner ready for another attempt.
+        await openScanModal(page);
         const nextChooser = page.waitForEvent('filechooser');
-        await page.getByRole('button', { name: 'Pindai QR lainnya' }).click();
+        await page.getByRole('button', { name: 'Aktifkan kamera' }).click();
         const cancelledChooser = await nextChooser;
         await cancelledChooser.setFiles([]);
         await expect(page.getByRole('button', { name: 'Aktifkan kamera' })).toBeEnabled();
@@ -388,13 +408,11 @@ test.describe('Teacher attendance', () => {
         });
       });
       await page.goto('/dashboard/absen?role=guru');
-      await page.getByRole('button', { name: 'Aktifkan kamera' }).click();
-      await expect(page.getByText('Kehadiran berhasil dicatat')).toBeVisible();
-      await expect(page.getByRole('complementary').getByText('Hadir tepat waktu')).toBeVisible();
+      await openScanModal(page);
       await expect(
         page.getByRole('status').filter({ hasText: 'Hadir tepat waktu' }),
       ).toBeInViewport();
-      await expect(page.getByRole('button', { name: 'Hentikan kamera' })).toHaveCount(0);
+      await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(page.locator('video')).toBeHidden();
       expect(requests).toBe(1);
       await page.screenshot({ path: 'test-results/absen-tepat-waktu-1440.png', fullPage: true });
@@ -408,11 +426,11 @@ test.describe('Teacher attendance', () => {
         });
       });
       await page.goto('/dashboard/absen?role=guru');
+      await openScanModal(page);
       await page.locator('#attendance-qr-image').setInputFiles(fixture);
       await expect(
         page.getByText('QR sudah berganti. Pindai kode terbaru di layar petugas.'),
       ).toBeVisible();
-      await expect(page.getByText('Kehadiran berhasil dicatat')).toHaveCount(0);
       await expect(
         page.getByRole('status').filter({ hasText: /Hadir|Absensi pulang/u }),
       ).toHaveCount(0);
@@ -426,6 +444,7 @@ test.describe('Teacher attendance', () => {
         await route.abort();
       });
       await page.goto('/dashboard/absen?role=guru');
+      await openScanModal(page);
       await page.locator('#attendance-qr-image').setInputFiles({
         name: 'invalid.png',
         mimeType: 'image/png',

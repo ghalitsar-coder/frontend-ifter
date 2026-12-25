@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd /home/ghalytsar/orca/frontend-ifter && git status --short | head -40 && echo \"--- scratch files\" && ls *-scratch.mjs | wc -l && echo \"--- presensi i18n keys\" && grep -c '\"' src/locales/en.json)",
+      "Bash(cd /home/ghalytsar/orca/frontend-ifter && echo \"--- .qoder\"; find .qoder -maxdepth 3 | head -20; echo \"--- templates/pages\"; du -sh src/templates/pages; find src/templates/pages -maxdepth 2 | head -20; echo \"--- gitignore diff\"; git diff .gitignore)",
+      "Bash(cd /home/ghalytsar/orca/frontend-ifter && ls -d .stitch-src 2>/dev/null && du -sh .stitch-src; git check-ignore -v .stitch-src .qoder/settings.local.json opencode.json pnpm-lock.yaml src/templates/pages/*.zip 2>&1 | head)"
+    ]
+  }
+}

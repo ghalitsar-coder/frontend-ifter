@@ -18,5 +18,12 @@ export default async function GuruDashboardPage(props: GuruDashboardPageProps) {
   setRequestLocale(locale);
   await requireDashboardRoles({ locale, page: 'presensi' });
   const profile = await readDashboardProfile(await readBackendToken());
-  return <GuruDashboardWorkspace displayName={profile?.name ?? 'Guru'} />;
+  return (
+    <GuruDashboardWorkspace
+      displayName={profile?.name ?? 'Guru'}
+      period={profile?.period}
+      school={profile?.school}
+      timeZone={profile?.time_zone}
+    />
+  );
 }

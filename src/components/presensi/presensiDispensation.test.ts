@@ -2,18 +2,25 @@ import { describe, expect, it } from 'vitest';
 import {
   DISPENSATION_FILE_MAX_BYTES,
   DISPENSATION_LAYOUT,
+  dispensationDateValue,
   EMPTY_DISPENSATION_DRAFT,
+  findApprovedLetter,
   formatMegabytes,
   isDispensationFormComplete,
   isDispensationUploadReady,
   listDispensationIssues,
   nextDispensationState,
+  parseDispensationDate,
   readDispensationDocument,
 } from '@/components/presensi/presensiDispensation';
 import type { DispensationDraft } from '@/components/presensi/presensiDispensation';
 import type { DispensationState } from '@/types/presensi';
 
 const VALID_RANGE = { endDate: '2026-10-09', startDate: '2026-10-07' };
+
+function fileOfKilobytes(kilobytes: number): File {
+  return new File([new Uint8Array(kilobytes * 1024)], 'Surat_Tugas_OSN.pdf');
+}
 
 function fileOfMegabytes(megabytes: number): File {
   return new File([new Uint8Array(megabytes * 1024 * 1024)], 'Surat_Tugas_OSN.pdf');
@@ -29,25 +36,25 @@ function submitWith(values: Partial<DispensationDraft>) {
 
 describe(nextDispensationState, () => {
   it('moves to uploading when an accepted file is submitted', () => {
-    expect(nextDispensationState('initial', submitWith({ document: fileOfMegabytes(2.4) }))).toBe(
+    expect(nextDispensationState('initial', submitWith({ document: fileOfKilobytes(400) }))).toBe(
       'uploading',
     );
   });
 
   it('moves to error when the file exceeds the size limit', () => {
-    expect(nextDispensationState('initial', submitWith({ document: fileOfMegabytes(6.8) }))).toBe(
+    expect(nextDispensationState('initial', submitWith({ document: fileOfKilobytes(2049) }))).toBe(
       'error',
     );
   });
 
   it('accepts a file at exactly the size limit', () => {
-    expect(nextDispensationState('initial', submitWith({ document: fileOfMegabytes(5) }))).toBe(
+    expect(nextDispensationState('initial', submitWith({ document: fileOfKilobytes(2048) }))).toBe(
       'uploading',
     );
   });
 
   it('retries from error back into uploading with a smaller file', () => {
-    expect(nextDispensationState('error', submitWith({ document: fileOfMegabytes(1.2) }))).toBe(
+    expect(nextDispensationState('error', submitWith({ document: fileOfKilobytes(400) }))).toBe(
       'uploading',
     );
   });
@@ -63,7 +70,7 @@ describe(nextDispensationState, () => {
       nextDispensationState(
         'initial',
         submitWith({
-          document: fileOfMegabytes(1.2),
+          document: fileOfKilobytes(400),
           endDate: '2026-10-06',
           startDate: '2026-10-07',
         }),
@@ -105,7 +112,7 @@ describe(listDispensationIssues, () => {
     expect(
       listDispensationIssues(
         draftWith({
-          document: fileOfMegabytes(6.8),
+          document: fileOfKilobytes(2049),
           endDate: '2026-10-06',
           startDate: '2026-10-07',
         }),
@@ -114,7 +121,7 @@ describe(listDispensationIssues, () => {
   });
 
   it('reports nothing for a complete draft that breaks no rule', () => {
-    expect(listDispensationIssues(draftWith({ document: fileOfMegabytes(1.8) }))).toStrictEqual([]);
+    expect(listDispensationIssues(draftWith({ document: fileOfKilobytes(400) }))).toStrictEqual([]);
   });
 
   it('treats missing input as unfinished rather than invalid', () => {
@@ -123,7 +130,7 @@ describe(listDispensationIssues, () => {
 
   it('compares dates only once both of them are filled in', () => {
     expect(
-      listDispensationIssues(draftWith({ document: fileOfMegabytes(1), endDate: '' })),
+      listDispensationIssues(draftWith({ document: fileOfKilobytes(400), endDate: '' })),
     ).toStrictEqual([]);
   });
 });
@@ -134,7 +141,7 @@ describe(isDispensationFormComplete, () => {
   });
 
   it('accepts a draft with a document and a full date range', () => {
-    expect(isDispensationFormComplete(draftWith({ document: fileOfMegabytes(1.8) }))).toBeTruthy();
+    expect(isDispensationFormComplete(draftWith({ document: fileOfKilobytes(400) }))).toBeTruthy();
   });
 
   it('still blocks a dated draft whose upload was cancelled', () => {
@@ -149,33 +156,33 @@ describe(isDispensationUploadReady, () => {
 
   it('enables the action once a compliant document and both dates are present', () => {
     expect(
-      isDispensationUploadReady('initial', draftWith({ document: fileOfMegabytes(2.4) })),
+      isDispensationUploadReady('initial', draftWith({ document: fileOfKilobytes(400) })),
     ).toBeTruthy();
   });
 
   it('lets a complete but broken form submit from the empty screen', () => {
     expect(
-      isDispensationUploadReady('initial', draftWith({ document: fileOfMegabytes(6.8) })),
+      isDispensationUploadReady('initial', draftWith({ document: fileOfKilobytes(2049) })),
     ).toBeTruthy();
   });
 
   it('blocks the action in the error screen until the violation is replaced', () => {
     expect(
-      isDispensationUploadReady('error', draftWith({ document: fileOfMegabytes(6.8) })),
+      isDispensationUploadReady('error', draftWith({ document: fileOfKilobytes(2049) })),
     ).toBeFalsy();
     expect(
-      isDispensationUploadReady('error', draftWith({ document: fileOfMegabytes(1.2) })),
+      isDispensationUploadReady('error', draftWith({ document: fileOfKilobytes(400) })),
     ).toBeTruthy();
   });
 
   it('leaves the action out of the progress and verified states', () => {
-    const complete = draftWith({ document: fileOfMegabytes(1.2) });
+    const complete = draftWith({ document: fileOfKilobytes(400) });
     expect(isDispensationUploadReady('uploading', complete)).toBeFalsy();
     expect(isDispensationUploadReady('verified', complete)).toBeFalsy();
   });
 
-  it('pins the size limit to the 5 MB the dropzone caption promises', () => {
-    expect(DISPENSATION_FILE_MAX_BYTES).toBe(5 * 1024 * 1024);
+  it('pins the size limit to the 2 MiB the backend accepts', () => {
+    expect(DISPENSATION_FILE_MAX_BYTES).toBe(2 * 1024 * 1024);
   });
 });
 
@@ -195,7 +202,7 @@ describe('dispensation layout state map', () => {
 describe(formatMegabytes, () => {
   it('captions sizes with one decimal, as the error banner reads them', () => {
     expect(formatMegabytes(fileOfMegabytes(6.8).size)).toBe('6.8');
-    expect(formatMegabytes(DISPENSATION_FILE_MAX_BYTES)).toBe('5.0');
+    expect(formatMegabytes(DISPENSATION_FILE_MAX_BYTES)).toBe('2.0');
   });
 });
 
@@ -204,7 +211,7 @@ describe(readDispensationDocument, () => {
     const percents: number[] = [];
 
     const outcome = await readDispensationDocument({
-      file: fileOfMegabytes(1.8),
+      file: fileOfKilobytes(400),
       onProgress: (percent) => percents.push(percent),
       signal: new AbortController().signal,
     });
@@ -220,7 +227,7 @@ describe(readDispensationDocument, () => {
 
     const outcome = await readDispensationDocument({
       chunkPaceMs: 1,
-      file: fileOfMegabytes(1.8),
+      file: fileOfKilobytes(400),
       onProgress: (percent) => {
         percents.push(percent);
         if (percents.length === 3) {
@@ -240,12 +247,72 @@ describe(readDispensationDocument, () => {
     const percents: number[] = [];
 
     const outcome = await readDispensationDocument({
-      file: fileOfMegabytes(1.8),
+      file: fileOfKilobytes(400),
       onProgress: (percent) => percents.push(percent),
       signal: controller.signal,
     });
 
     expect(outcome).toBe('cancelled');
     expect(percents).toStrictEqual([]);
+  });
+});
+
+describe(parseDispensationDate, () => {
+  it('round-trips a calendar day through the picker value format', () => {
+    const date = parseDispensationDate('2026-10-09');
+
+    expect(date).not.toBeNull();
+    expect(date === null ? '' : dispensationDateValue(date)).toBe('2026-10-09');
+  });
+
+  it('rejects impossible dates instead of rolling them forward', () => {
+    expect(parseDispensationDate('2026-02-30')).toBeNull();
+    expect(parseDispensationDate('not-a-date')).toBeNull();
+  });
+});
+
+describe(findApprovedLetter, () => {
+  const base = {
+    category: 'izin' as const,
+    class_id: 11,
+    class_name: 'VIII A',
+    created_at: '2026-10-01T00:00:00Z',
+    decided_at: null,
+    decision_reason: null,
+    document_size: 1024,
+    ends_on: '2026-10-09',
+    filename: 'surat.pdf',
+    id: 1,
+    note: '',
+    starts_on: '2026-10-07',
+    status: 'approved' as const,
+    student_id: 7,
+    student_name: 'Budi Santoso',
+  };
+
+  it('picks the newest matching letter covering the date', () => {
+    const older = { ...base, id: 1, note: 'Lama' };
+    const newer = { ...base, id: 2, note: 'Baru' };
+
+    expect(
+      findApprovedLetter({
+        classId: 11,
+        date: '2026-10-08',
+        letters: [newer, older],
+        studentId: 7,
+      })?.id,
+    ).toBe(2);
+  });
+
+  it('ignores letters for another class, student, or date', () => {
+    const letters = [
+      { ...base, class_id: 12, id: 2 },
+      { ...base, id: 3, student_id: 8 },
+      { ...base, ends_on: '2026-10-06', id: 4 },
+    ];
+
+    expect(
+      findApprovedLetter({ classId: 11, date: '2026-10-08', letters, studentId: 7 }),
+    ).toBeNull();
   });
 });

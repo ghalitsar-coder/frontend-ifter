@@ -17,6 +17,7 @@ export function PresensiSaveBar(props: {
   /** True when every student already has a status (nothing left to mark hadir). */
   markRemainingDisabled?: boolean;
   saving?: boolean;
+  finalizeAction?: React.ReactNode;
   onMarkRemainingAndSave: () => void;
   onSaveDraft: () => void;
 }) {
@@ -52,7 +53,8 @@ export function PresensiSaveBar(props: {
           </div>
         </div>
 
-        <div className="flex w-full items-center justify-end gap-3 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          {props.finalizeAction}
           <button
             className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 px-4 py-2.5 font-label-md text-label-md font-semibold text-white transition-all hover:bg-white/10 disabled:pointer-events-none disabled:opacity-50"
             disabled={props.disabled}

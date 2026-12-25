@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { MaterialIcon } from '@/components/landing/MaterialIcon';
 import { PresensiClassHero } from '@/components/presensi/PresensiClassHero';
+import { PresensiDispensationModal } from '@/components/presensi/PresensiDispensationModal';
+import { findApprovedLetter } from '@/components/presensi/presensiDispensation';
 import { isUnauthorized, presensiErrorKey } from '@/components/presensi/presensiErrors';
 import { PresensiMetricGrid } from '@/components/presensi/PresensiMetricGrid';
 import { PresensiNotice } from '@/components/presensi/PresensiNotice';
@@ -40,18 +42,27 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Env } from '@/libs/Env';
-import { Link } from '@/libs/I18nNavigation';
 import {
   AUTH_QUERY_KEY,
   createSession,
+  getApprovedLetters,
   getClasses,
+  getLetterStudents,
   getSession,
   lockAttendanceSession,
   recordAttendances,
+  submitLetter,
   toPresensiStudent,
   withAttendanceEdit,
+  withAttendanceNote,
 } from '@/services/presensiApi';
-import type { AttendanceDraft, AttendanceInput, SessionDetail } from '@/services/presensiApi';
+import type {
+  AttendanceDraft,
+  AttendanceInput,
+  LetterRecord,
+  LetterStudent,
+  SessionDetail,
+} from '@/services/presensiApi';
 import type { PresensiFilter, PresensiStatus, PresensiStudent } from '@/types/presensi';
 
 const ROSTER_PAGE_SIZE = 10;
@@ -59,7 +70,7 @@ const TOAST_DURATION_MS = 3500;
 const CLASSES_QUERY_KEY = ['presensi', 'classes'] as const;
 const SESSION_QUERY_KEY = ['presensi', 'session'] as const;
 type SessionQueryKey = readonly [...typeof SESSION_QUERY_KEY, number, string];
-type NoteRequest = { ordinal: number; student: PresensiStudent };
+type NoteRequest = { ordinal: number; studentId: string };
 
 /**
  * Keep roster rows that match the active status filter and search text.
@@ -182,53 +193,70 @@ function readDemoSnapshot(storageKey: string): Record<string, Exclude<PresensiSt
  * @param props - Draft counts and finalization actions for the visible session.
  * @returns The controls for the visible editable session.
  */
-function PresensiDraftControls(props: {
+function PresensiFinalizeButton(props: {
   canFinalize: boolean;
-  conflicts: number;
-  locked: boolean;
-  pending: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onReview: () => void;
   onFinalize: () => void;
 }) {
   const t = useTranslations('PresensiPage');
 
   return (
-    <>
-      {props.pending > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-text-muted">{t('pending_draft', { count: props.pending })}</p>
-          {props.conflicts > 0 && (
-            <Button onClick={props.onReview} type="button" variant="outline">
-              {t('review_conflicts', { count: props.conflicts })}
-            </Button>
-          )}
-        </div>
-      )}
-      {!props.locked && (
-        <AlertDialog open={props.open} onOpenChange={props.onOpenChange}>
-          <AlertDialogTrigger
-            disabled={!props.canFinalize}
-            render={<Button type="button" variant="outline" />}
+    <AlertDialog open={props.open} onOpenChange={props.onOpenChange}>
+      <AlertDialogTrigger
+        disabled={!props.canFinalize}
+        title={props.canFinalize ? undefined : t('finalize_hint')}
+        render={
+          <button
+            aria-label={t('finalize_title')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-white/5 px-4 py-2.5 font-label-md text-label-md font-semibold text-white transition-all hover:bg-white/10 disabled:pointer-events-none disabled:opacity-40"
+            type="button"
+          />
+        }
+      >
+        <span className="material-symbols-outlined text-[18px] text-amber-gold">lock</span>
+        <span>{t('finalize_title')}</span>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('finalize_title')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('finalize_confirm')}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('finalize_cancel')}</AlertDialogCancel>
+          <Button
+            className="bg-pine-deep text-white hover:bg-pine-hover"
+            onClick={props.onFinalize}
+            type="button"
           >
             {t('finalize_title')}
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t('finalize_title')}</AlertDialogTitle>
-              <AlertDialogDescription>{t('finalize_confirm')}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t('finalize_cancel')}</AlertDialogCancel>
-              <Button onClick={props.onFinalize} type="button">
-                {t('finalize_title')}
-              </Button>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function PresensiDraftControls(props: {
+  conflicts: number;
+  pending: number;
+  onReview: () => void;
+}) {
+  const t = useTranslations('PresensiPage');
+
+  if (props.pending === 0) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-card px-4 py-2.5">
+      <p className="text-sm text-text-muted">{t('pending_draft', { count: props.pending })}</p>
+      {props.conflicts > 0 && (
+        <Button onClick={props.onReview} type="button" variant="outline">
+          {t('review_conflicts', { count: props.conflicts })}
+        </Button>
       )}
-    </>
+    </div>
   );
 }
 
@@ -258,39 +286,55 @@ function attendanceActions(state: {
 }
 
 /**
- * Open the note form using the visible student's pending status.
+ * Pick the class id to show: the teacher's choice, or the first assigned class.
  *
- * @param props - Open note request, visible roster and edit callbacks.
- * @returns The note form for the selected student.
+ * @param selected - Class id chosen in the switcher, 0 before any choice.
+ * @param classes - Loaded class list.
+ * @returns Effective class id.
  */
-function PresensiSessionNote(props: { request: NoteRequest | null; onClose: () => void }) {
-  const t = useTranslations('SchoolLettersPage');
-  if (!props.request) {
+function resolveClassId(
+  selected: number,
+  classes: readonly { id: number }[] | undefined,
+): number {
+  return selected === 0 ? (classes?.[0]?.id ?? 0) : selected;
+}
+
+/**
+ * Resolve the student, approved letter and homeroom permission for an open note dialog.
+ *
+ * @param input - Pending note request, roster, approved letters, class id and date.
+ * @returns Dialog data, or null when the requested student is no longer in the roster.
+ */
+function resolveNoteDialog(input: {
+  classId: number;
+  date: string;
+  letters: readonly [LetterRecord[], LetterStudent[]] | undefined;
+  request: NoteRequest | null;
+  students: PresensiStudent[];
+}): { canSubmit: boolean; letter: LetterRecord | null; request: NoteRequest; student: PresensiStudent } | null {
+  if (input.request === null) {
     return null;
   }
-  return (
-    <AlertDialog
-      open
-      onOpenChange={(open) => {
-        if (!open) {
-          props.onClose();
-        }
-      }}
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Surat siswa</AlertDialogTitle>
-          <AlertDialogDescription>{t('attendance_help')}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Tutup</AlertDialogCancel>
-          <Link href="/dashboard/surat" className="rounded-lg bg-pine-deep px-4 py-2 text-white">
-            {t('nav_title')}
-          </Link>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
+  const student = input.students.find((entry) => entry.id === input.request?.studentId);
+  if (student === undefined) {
+    return null;
+  }
+  const [letters = [], homeroomStudents = []] = input.letters ?? [];
+  const studentId = Number(student.id);
+
+  return {
+    canSubmit: homeroomStudents.some(
+      (entry) => entry.class_id === input.classId && entry.student_id === studentId,
+    ),
+    letter: findApprovedLetter({
+      classId: input.classId,
+      date: input.date,
+      letters,
+      studentId,
+    }),
+    request: input.request,
+    student,
+  };
 }
 
 /**
@@ -402,7 +446,7 @@ export function PresensiWorkspace() {
     queryFn: async () => await guard(getClasses(true)),
     queryKey: CLASSES_QUERY_KEY,
   });
-  const selectedClassId = classId === 0 ? (classes.data?.[0]?.id ?? 0) : classId;
+  const selectedClassId = resolveClassId(classId, classes.data);
   const draftKey = `${selectedClassId}:${tanggal}`;
   const draft = drafts[draftKey] ?? {};
   const demoSnapshotKey = `${DEMO_SNAPSHOT_PREFIX}${draftKey}`;
@@ -423,6 +467,12 @@ export function PresensiWorkspace() {
       return detail;
     },
     queryKey: sessionQueryKey,
+  });
+
+  const letters = useQuery({
+    enabled: selectedClassId > 0,
+    queryFn: async () => await guard(Promise.all([getApprovedLetters(), getLetterStudents()])),
+    queryKey: ['letters', 'presensi', selectedClassId, tanggal],
   });
 
   const save = useMutation({
@@ -635,6 +685,14 @@ export function PresensiWorkspace() {
     presentToast(t('demo_capture_label'), t('demo_capture_description'));
   };
 
+  const noteDialog = resolveNoteDialog({
+    classId: activeClass.id,
+    date: tanggal,
+    letters: letters.data,
+    request: noteRequest,
+    students,
+  });
+
   return (
     <div className="flex w-full flex-col">
       <div className="flex w-full flex-col gap-space-lg">
@@ -694,14 +752,7 @@ export function PresensiWorkspace() {
           />
         )}
         <PresensiDraftControls
-          canFinalize={actions.finalize}
           conflicts={conflicts.size}
-          locked={locked}
-          onFinalize={() => {
-            setFinalizeOpen(false);
-            finalize.mutate({ queryKey: sessionQueryKey, sessionId: currentSession.id });
-          }}
-          onOpenChange={setFinalizeOpen}
           onReview={() => {
             setDrafts((current) => ({
               ...current,
@@ -710,7 +761,6 @@ export function PresensiWorkspace() {
               ),
             }));
           }}
-          open={finalizeOpen}
           pending={pendingCount}
         />
         <PresensiMetricGrid counts={counts} onFilterUnrecorded={handleFocusUnrecorded} />
@@ -734,7 +784,7 @@ export function PresensiWorkspace() {
             entries={visibleEntries}
             onPageChange={setPage}
             onOpenNote={(student, ordinal) => {
-              setNoteRequest({ ordinal, student });
+              setNoteRequest({ ordinal, studentId: student.id });
             }}
             onStatusChange={handleStatusChange}
             page={currentPage}
@@ -749,6 +799,17 @@ export function PresensiWorkspace() {
       {!locked && (
         <PresensiSaveBar
           disabled={!actions.save}
+          finalizeAction={
+            <PresensiFinalizeButton
+              canFinalize={actions.finalize}
+              onFinalize={() => {
+                setFinalizeOpen(false);
+                finalize.mutate({ queryKey: sessionQueryKey, sessionId: currentSession.id });
+              }}
+              onOpenChange={setFinalizeOpen}
+              open={finalizeOpen}
+            />
+          }
           markRemainingDisabled={!actions.markRemaining}
           onMarkRemainingAndSave={handleMarkRemainingAndSave}
           onSaveDraft={() => {
@@ -767,12 +828,71 @@ export function PresensiWorkspace() {
         visible={toast !== null}
       />
 
-      <PresensiSessionNote
-        onClose={() => {
-          setNoteRequest(null);
-        }}
-        request={noteRequest}
-      />
+      {noteDialog === null ? null : (
+        <PresensiDispensationModal
+          canSubmit={!actions.editingDisabled && noteDialog.canSubmit}
+          className={activeClass.nama_kelas}
+          date={tanggal}
+          existingLetter={noteDialog.letter}
+          key={noteDialog.student.id}
+          lettersError={letters.isError}
+          lettersLoading={letters.isPending}
+          onCategoryChange={(category) => {
+            handleStatusChange(noteDialog.student.id, category);
+          }}
+          onClose={() => {
+            setNoteRequest(null);
+          }}
+          onSaveNote={(note) => {
+            const row = roster.find((entry) => String(entry.student_id) === noteDialog.student.id);
+            if (row === undefined || actions.editingDisabled) {
+              return;
+            }
+            setNoteRequest(null);
+            const updatedDraft = withAttendanceNote({
+              draft,
+              note,
+              row,
+              status: noteDialog.student.status === 'none' ? undefined : noteDialog.student.status,
+            });
+            const entry = updatedDraft[noteDialog.student.id];
+            setDrafts((current) => ({ ...current, [draftKey]: updatedDraft }));
+            if (entry !== undefined) {
+              save.mutate({
+                attendances: [entry],
+                draftKey,
+                queryKey: sessionQueryKey,
+                sessionId: currentSession.id,
+              });
+            }
+          }}
+          onSubmit={async ({ draft: letterDraft, document, requestId, signal }) => {
+            const saved = await guard(
+              submitLetter(
+                {
+                  category: letterDraft.category,
+                  class_id: activeClass.id,
+                  document,
+                  ends_on: letterDraft.endDate,
+                  filename: letterDraft.document?.name ?? '',
+                  note: letterDraft.note,
+                  request_id: requestId,
+                  starts_on: letterDraft.startDate,
+                  student_id: Number(noteDialog.student.id),
+                },
+                signal,
+              ),
+            );
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: ['letters'] }),
+              queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY }),
+            ]);
+            return saved;
+          }}
+          ordinal={noteDialog.request.ordinal}
+          student={noteDialog.student}
+        />
+      )}
     </div>
   );
 }

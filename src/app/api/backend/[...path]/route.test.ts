@@ -1,16 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearBackendToken, readBackendToken } from '@/libs/BackendSession';
 import { Env } from '@/libs/Env';
-import { DELETE, GET, POST } from './route';
+import { DELETE, GET, POST, PUT } from './route';
 
-const handlers = { DELETE, GET, POST };
+const handlers = { DELETE, GET, POST, PUT };
 
 vi.mock(import('@/libs/BackendSession'), () => ({
   clearBackendToken: vi.fn<typeof clearBackendToken>(),
   readBackendToken: vi.fn<typeof readBackendToken>(),
 }));
 
-async function call(method: 'GET' | 'POST' | 'DELETE', path: string[], query = '') {
+// A Response body can be read once, so each forwarded call needs a fresh one.
+function freshReply() {
+  return Promise.resolve(Response.json({ data: { id: 1 } }));
+}
+
+async function call(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string[], query = '') {
   return await handlers[method](
     new Request(`http://app.test/api/backend/${path.join('/')}${query}`, { method }),
     {
@@ -127,5 +132,29 @@ describe('Backend proxy', () => {
     const accepted = await call('POST', path);
     expect(accepted.status).toBe(200);
     expect(fetchBackend).toHaveBeenCalledOnce();
+  });
+
+  it('permits the master data edit and delete routes the catalog UI drives', async () => {
+    vi.mocked(readBackendToken).mockResolvedValue('test-session');
+    // A Response body can be read once, so each forwarded call needs a fresh one.
+    const fetchBackend = vi.fn<typeof fetch>().mockImplementation(freshReply);
+    vi.stubGlobal('fetch', fetchBackend);
+    const permitted: ['PUT' | 'DELETE', string[]][] = [
+      ['PUT', ['v1', 'master-data', 'academic-years', '1']],
+      ['DELETE', ['v1', 'master-data', 'academic-years', '1']],
+      ['PUT', ['v1', 'master-data', 'subjects', '1']],
+      ['DELETE', ['v1', 'master-data', 'classes', '1', 'subjects', '1']],
+      ['PUT', ['v1', 'master-data', 'holidays', '1']],
+      ['DELETE', ['v1', 'master-data', 'holidays', '1']],
+      ['PUT', ['v1', 'master-data', 'school']],
+    ];
+    const statuses = await Promise.all(
+      permitted.map(async ([method, path]) => {
+        const response = await call(method, path);
+        return { label: `${method} ${path.join('/')}`, status: response.status };
+      }),
+    );
+    expect(statuses.filter((entry) => entry.status !== 200)).toStrictEqual([]);
+    expect(fetchBackend).toHaveBeenCalledTimes(permitted.length);
   });
 });

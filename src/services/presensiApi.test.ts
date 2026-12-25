@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toPresensiStudent, withAttendanceEdit } from '@/services/presensiApi';
+import { toPresensiStudent, withAttendanceEdit, withAttendanceNote } from '@/services/presensiApi';
 import type { SessionAttendance } from '@/services/presensiApi';
 
 function attendanceRow(overrides: Partial<SessionAttendance>): SessionAttendance {
@@ -58,6 +58,13 @@ describe('Presensi roster mapper', () => {
 
     expect([row.hasDocument, row.note]).toStrictEqual([undefined, undefined]);
   });
+
+  it('marks a row with an approved letter as carrying a document', () => {
+    const row = toPresensiStudent(attendanceRow({ approved_letter: 'sakit', status: 'sakit' }));
+
+    expect(row.approvedLetter).toBe('sakit');
+    expect(row.hasDocument).toBe(true);
+  });
 });
 
 describe('Presensi save payload', () => {
@@ -88,5 +95,45 @@ describe('Presensi save payload', () => {
     expect(
       withAttendanceEdit({ draft, row: { ...row, status: 'hadir' }, status: 'hadir' }),
     ).toStrictEqual({});
+  });
+});
+
+describe('Presensi absence note draft', () => {
+  it('adds a note to a recorded row with its current revision', () => {
+    const row = attendanceRow({ keterangan: 'Surat dokter', revision: 4, status: 'sakit' });
+    const draft = withAttendanceNote({ draft: {}, note: 'Kontrol pagi', row });
+
+    expect(draft['7']).toStrictEqual({
+      keterangan: 'Kontrol pagi',
+      revision: 4,
+      status: 'sakit',
+      student_id: 7,
+    });
+  });
+
+  it('keeps a pending status override when the note is saved', () => {
+    const row = attendanceRow({ revision: 0, status: null });
+    const pending = withAttendanceEdit({ draft: {}, row, status: 'alpa' });
+    const draft = withAttendanceNote({ draft: pending, note: 'Tanpa konfirmasi', row });
+
+    expect(draft['7']).toStrictEqual({
+      keterangan: 'Tanpa konfirmasi',
+      revision: 0,
+      status: 'alpa',
+      student_id: 7,
+    });
+  });
+
+  it('ignores a note on a row with no status', () => {
+    const row = attendanceRow({ status: null });
+
+    expect(withAttendanceNote({ draft: {}, note: 'Catatan', row })).toStrictEqual({});
+  });
+
+  it('stores an empty note as null', () => {
+    const row = attendanceRow({ keterangan: 'Surat dokter', status: 'sakit' });
+    const draft = withAttendanceNote({ draft: {}, note: '   ', row });
+
+    expect(draft['7']?.keterangan).toBeNull();
   });
 });

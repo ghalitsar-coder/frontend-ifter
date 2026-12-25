@@ -65,3 +65,4 @@ build-archive.log
 # local scratch/debug scripts (not part of the app)
 *-scratch.mjs
 *-scratch.config.ts
+opencode.json

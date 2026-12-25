@@ -156,9 +156,11 @@ export class PresensiApiError extends Error {
   }
 }
 
-type StaffAttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit' | 'alpa';
+/** Daily attendance status stored for one staff member. */
+export type StaffAttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit' | 'alpa';
 
-type StaffAttendanceRecord = {
+/** One daily staff attendance record from the personal history endpoint. */
+export type StaffAttendanceRecord = {
   tanggal: string;
   status: StaffAttendanceStatus;
   metode: 'qr' | 'manual';
@@ -183,7 +185,8 @@ export type StaffAttendanceDay = {
   staff: DailyStaffAttendance[];
 };
 
-type PersonalStaffHistory = {
+/** Personal monthly staff attendance history, from GET /v1/staff/attendance/me. */
+export type PersonalStaffHistory = {
   bulan: number;
   tahun: number;
   time_zone: string;
@@ -517,6 +520,46 @@ export function withAttendanceEdit(input: {
 }
 
 /**
+ * Update the absence note of a row, keeping the revision seen when the edit began.
+ *
+ * @param input - Pending changes, displayed row, note text, and optional status override.
+ * @returns Pending changes including the note edit.
+ */
+export function withAttendanceNote(input: {
+  draft: AttendanceDraft;
+  row: SessionAttendance;
+  note: string;
+  status?: AttendanceInput['status'];
+}): AttendanceDraft {
+  const studentId = String(input.row.student_id);
+  const previous = input.draft[studentId];
+  const status = input.status ?? previous?.status ?? input.row.status;
+  if (status === null) {
+    return input.draft;
+  }
+
+  const trimmed = input.note.trim();
+  const keterangan = trimmed === '' ? null : trimmed;
+  if (
+    previous === undefined &&
+    status === input.row.status &&
+    keterangan === input.row.keterangan
+  ) {
+    return input.draft;
+  }
+
+  return {
+    ...input.draft,
+    [studentId]: {
+      keterangan,
+      revision: previous?.revision ?? input.row.revision,
+      status,
+      student_id: input.row.student_id,
+    },
+  };
+}
+
+/**
  * First letters of the two first words of a name, the avatar label of the Stitch roster row.
  *
  * @param name - Full student name from the backend.
@@ -535,7 +578,7 @@ function toInitials(name: string): string {
  * Convert one backend roster row into the row the Attendly screen renders. The backend sends
  * `nis` where the screen shows `nisn`, `keterangan` becomes the row note, a null status means the
  * student is not recorded yet, and `student_id` becomes the row id so a save sends it back
- * unchanged. `hasDocument` has no backend source and stays unset.
+ * unchanged. An approved letter covering the session date marks the row as carrying a document.
  *
  * @param attendance - Row of `SessionDetail.attendances`.
  * @returns Roster row in the same order as the backend sent it.
@@ -546,10 +589,139 @@ export function toPresensiStudent(attendance: SessionAttendance): PresensiStuden
     initials: toInitials(attendance.nama),
     name: attendance.nama,
     nisn: attendance.nis ?? '',
-    ...(attendance.approved_letter && { approvedLetter: attendance.approved_letter }),
+    ...(attendance.approved_letter && {
+      approvedLetter: attendance.approved_letter,
+      hasDocument: true,
+    }),
     note: attendance.keterangan ?? undefined,
     status: attendance.status ?? 'none',
   };
+}
+
+export type LetterCategory = 'izin' | 'sakit';
+
+export type LetterRecord = {
+  id: number;
+  student_id: number;
+  student_name: string;
+  class_id: number;
+  class_name: string;
+  category: LetterCategory;
+  starts_on: string;
+  ends_on: string;
+  note: string;
+  filename: string;
+  document_size: number;
+  status: 'pending' | 'approved' | 'rejected';
+  decided_at: string | null;
+  decision_reason: string | null;
+  created_at: string;
+};
+
+export type LetterPage = {
+  items: LetterRecord[];
+  next_before_id: number | null;
+};
+
+export type LetterDocument = {
+  filename: string;
+  mime_type: string;
+  content: string;
+};
+
+export type LetterStudent = {
+  student_id: number;
+  class_id: number;
+  nama: string;
+  nama_kelas: string;
+};
+
+export type LetterSubmission = {
+  class_id: number;
+  student_id: number;
+  request_id: string;
+  category: LetterCategory;
+  starts_on: string;
+  ends_on: string;
+  note: string;
+  filename: string;
+  document: string;
+};
+
+/**
+ * List the homeroom students of the signed-in teacher.
+ *
+ * @returns Students whose class the teacher supervises.
+ */
+export async function getLetterStudents(): Promise<LetterStudent[]> {
+  return requireData(await requestEnvelope<LetterStudent[]>('v1/letters/students'));
+}
+
+/**
+ * List letters visible to the signed-in teacher by status.
+ *
+ * @param status - Letter decision status.
+ * @param before - Last id of the previous page.
+ * @returns One page of letter records.
+ */
+export async function getLetters(
+  status: LetterRecord['status'] = 'approved',
+  before?: number,
+): Promise<LetterPage> {
+  const query = new URLSearchParams({ status });
+  if (before !== undefined) {
+    query.set('before', String(before));
+  }
+  return requireData(await requestEnvelope<LetterPage>(`v1/letters?${query}`));
+}
+
+/**
+ * Read every approved letter visible to the signed-in teacher.
+ *
+ * @returns Approved letter records, newest first.
+ */
+export async function getApprovedLetters(): Promise<LetterRecord[]> {
+  const items: LetterRecord[] = [];
+  let before: number | undefined;
+  for (;;) {
+    // eslint-disable-next-line no-await-in-loop -- the cursor of the next page comes from this response
+    const page = await getLetters('approved', before);
+    items.push(...page.items);
+    if (page.next_before_id === null) {
+      return items;
+    }
+    before = page.next_before_id;
+  }
+}
+
+/**
+ * Read one stored letter document.
+ *
+ * @param id - Letter id.
+ * @returns Filename, MIME type, and base64 content.
+ */
+export async function getLetterDocument(id: number): Promise<LetterDocument> {
+  return requireData(await requestEnvelope<LetterDocument>(`v1/letters/${id}/document`));
+}
+
+/**
+ * Upload an absence letter for a homeroom student.
+ *
+ * @param input - Letter metadata and base64 document.
+ * @param signal - Optional abort signal for the browser request.
+ * @returns The saved approved letter record.
+ */
+export async function submitLetter(
+  input: LetterSubmission,
+  signal?: AbortSignal,
+): Promise<LetterRecord> {
+  return requireData(
+    await requestEnvelope<LetterRecord>('v1/letters', {
+      body: JSON.stringify(input),
+      method: 'POST',
+      signal,
+    }),
+  );
 }
 
 export type HomeroomStudent = {

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "pine-light": "#E9F0EE",
+          "primary-fixed-dim": "#a6cfc3",
+          "amber-hover": "#E5BB5A",
+          "primary-fixed": "#c1ebde",
+          "amber-gold": "#F2C96C",
+          "surface-container": "#edeeed",
+          "inverse-primary": "#a6cfc3",
+          "status-permission": "#C7D5E5",
+          "text-primary": "#111816",
+          "surface-container-lowest": "#ffffff",
+          "error": "#ba1a1a",
+          "surface-container-low": "#f3f4f3",
+          "outline": "#717975",
+          "text-muted": "#6E7A76",
+          "secondary-fixed": "#ffdf9b",
+          "on-tertiary-container": "#8ca89f",
+          "on-primary-fixed-variant": "#274e44",
+          "primary-container": "#173f36",
+          "canvas-base": "#F8F9F8",
+          "surface-container-highest": "#e1e3e2",
+          "border-subtle": "#E4E8E6",
+          "on-tertiary": "#ffffff",
+          "surface-bright": "#f9f9f8",
+          "on-secondary-container": "#795a00",
+          "status-active": "#F2C96C",
+          "surface-tint": "#3f665b",
+          "tertiary-fixed": "#cbe9df",
+          "surface": "#ffffff",
+          "secondary-container": "#ffd576",
+          "outline-variant": "#c0c8c4",
+          "on-primary": "#ffffff",
+          "on-secondary-fixed": "#251a00",
+          "inverse-surface": "#2e3131",
+          "on-tertiary-fixed": "#05201a",
+          "on-secondary-fixed-variant": "#5b4300",
+          "on-background": "#191c1c",
+          "pine-hover": "#1F4F44",
+          "on-error-container": "#93000a",
+          "border-control": "#D4DAD7",
+          "secondary-fixed-dim": "#eac165",
+          "tertiary-container": "#233d36",
+          "surface-dim": "#d9dad9",
+          "inverse-on-surface": "#f0f1f0",
+          "on-surface": "#111816",
+          "tertiary": "#0c2721",
+          "status-sick": "#E9D9A7",
+          "on-primary-fixed": "#00201a",
+          "amber-dark": "#7A5E12",
+          "background": "#f9f9f8",
+          "surface-card": "#FFFFFF",
+          "pine-deep": "#173F36",
+          "on-surface-variant": "#414846",
+          "amber-surface": "#FDF8ED",
+          "on-primary-container": "#82aa9e",
+          "on-secondary": "#ffffff",
+          "on-tertiary-fixed-variant": "#324c45",
+          "primary": "#173F36",
+          "on-error": "#ffffff",
+          "status-present": "#C5DCD8",
+          "tertiary-fixed-dim": "#b0cdc3",
+          "error-container": "#ffdad6",
+          "secondary": "#5a6864",
+          "surface-container-high": "#e7e8e7",
+          "status-absent": "#E7B9B9",
+          "surface-variant": "#e1e3e2"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "margin": "2rem",
+          "space-lg": "1.5rem",
+          "gutter": "1.25rem",
+          "space-md": "1rem",
+          "space-sm": "0.5rem",
+          "space-3xl": "4.5rem",
+          "gutter-mobile": "0.75rem",
+          "margin-mobile": "1rem",
+          "space-2xl": "3rem",
+          "space-xl": "2rem",
+          "space-xs": "0.25rem"
+        },
+        "fontFamily": {
+          "headline-lg": ["Inter"],
+          "display-hero": ["Inter"],
+          "headline-sm": ["Inter"],
+          "eyebrow": ["Inter"],
+          "label-md": ["Inter"],
+          "caption": ["Inter"],
+          "body-md": ["Inter"],
+          "headline-xl": ["Inter"],
+          "body-lg": ["Inter"],
+          "display-hero-mobile": ["Inter"],
+          "headline-xl-mobile": ["Inter"]
+        },
+        "fontSize": {
+          "headline-lg": ["36px", {"lineHeight": "1.12", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+          "display-hero": ["72px", {"lineHeight": "1.0", "letterSpacing": "-0.035em", "fontWeight": "800"}],
+          "headline-sm": ["24px", {"lineHeight": "1.25", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+          "eyebrow": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.08em", "fontWeight": "600"}],
+          "label-md": ["14px", {"lineHeight": "1.4", "letterSpacing": "-0.005em", "fontWeight": "500"}],
+          "caption": ["12px", {"lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "500"}],
+          "body-md": ["16px", {"lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400"}],
+          "headline-xl": ["48px", {"lineHeight": "1.08", "letterSpacing": "-0.025em", "fontWeight": "700"}],
+          "body-lg": ["18px", {"lineHeight": "1.5", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+          "display-hero-mobile": ["40px", {"lineHeight": "1.05", "letterSpacing": "-0.025em", "fontWeight": "800"}],
+          "headline-xl-mobile": ["32px", {"lineHeight": "1.15", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+        }
+      }
+    }
+  }
+</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/90 backdrop-blur-md border-b border-border-subtle shadow-[0_1px_8px_rgba(23,63,54,0.03)]"><div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-pine-deep flex items-center justify-center text-amber-gold shadow-sm"><span class="material-symbols-outlined text-[20px]">co_present</span></div><span class="font-headline-sm text-headline-sm tracking-tight text-pine-deep font-bold">Attendly</span></div><nav class="hidden lg:flex items-center gap-space-xs p-space-xs rounded-xl bg-surface-container-low border border-border-subtle" data-active-classes="bg-pine-deep text-on-primary font-label-md text-label-md rounded-xl shadow-sm"><a class="px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-pine-deep transition-colors" data-path="dashboard" href="#">Dashboard</a><a aria-current="page" class="px-space-md py-space-sm transition-colors bg-pine-deep text-on-primary font-label-md text-label-md rounded-xl shadow-sm" data-path="presensi-kelas" href="#">Presensi Kelas</a><a class="px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-pine-deep transition-colors" data-path="rekap-laporan" href="#">Rekap &amp; Laporan</a><a class="px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-pine-deep transition-colors" data-path="jadwal-mengajar" href="#">Jadwal Mengajar</a></nav></div><div class="flex items-center gap-space-md"><div class="hidden sm:flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-amber-surface text-amber-dark border border-amber-gold/40 font-caption text-caption font-semibold"><span class="material-symbols-outlined text-[16px] text-amber-dark">wb_twilight</span><span>Sore · Selesai KBM</span></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="hidden md:flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Ibu Sarah Rahma, S.Pd.</span><span class="font-caption text-caption text-secondary">Wali Kelas VIII A</span></div><div class="w-9 h-9 rounded-full bg-pine-deep text-amber-gold flex items-center justify-center shadow-sm border border-pine-hover"><span class="material-symbols-outlined text-[19px]">person</span></div></div></div></div></header><main class="w-full pt-20 bg-background min-h-screen"><div class="flex flex-col w-full">
+<div class="max-w-7xl mx-auto px-6 lg:px-12 py-space-xl flex flex-col gap-space-xl">
+<!-- SECTION 1: Editorial Header & Real-time Live Status Bar (Sore Hari - Selesai KBM) -->
+<header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg pb-space-lg bg-surface p-space-xl rounded-[28px] border border-border-subtle shadow-sm">
+<div class="flex flex-col gap-space-xs max-w-2xl">
+<div class="flex flex-wrap items-center gap-space-sm mb-space-xs">
+<span class="inline-flex items-center gap-1.5 px-space-md py-1 rounded-full bg-amber-surface text-amber-dark border border-amber-gold/50 font-caption text-caption font-bold">
+<span class="w-2 h-2 rounded-full bg-amber-gold animate-pulse"></span>
+            Presensi Pulang Dibuka (Batas 17:00 WIB)
+          </span>
+<span class="inline-flex items-center gap-1 px-space-md py-1 rounded-full bg-pine-light text-pine-deep border border-pine-deep/15 font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px] text-pine-deep">task_alt</span>
+            KBM Hari Ini Telah Tuntas
+          </span>
+<span class="font-eyebrow text-eyebrow text-amber-dark uppercase tracking-widest font-semibold">
+            SMP Negeri 1 Merdeka · TP 2026/2027
+          </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-pine-deep tracking-tight">
+          Selamat Sore, Ibu Sarah Rahma, S.Pd.
+        </h1>
+<p class="font-body-md text-body-md text-secondary">
+          NIP: 19880415 201201 2 004 · Seluruh rangkaian kegiatan belajar mengajar hari ini telah selesai dilaksanakan.
+        </p>
+</div>
+<!-- Live Digital Clock & Quick Context -->
+<div class="flex items-center gap-space-md bg-amber-surface/70 p-space-md rounded-2xl border border-amber-gold/40">
+<div class="w-12 h-12 rounded-xl bg-pine-deep flex items-center justify-center text-amber-gold shadow-sm">
+<span class="material-symbols-outlined text-[24px]">logout</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-baseline gap-2">
+<span class="font-headline-sm text-headline-sm text-pine-deep tracking-tight font-bold tabular-nums" id="live-clock">15:35:10</span>
+<span class="font-caption text-caption text-amber-dark font-semibold">WIB</span>
+</div>
+<span class="font-caption text-caption text-secondary">Senin, 5 Oktober 2026 · Jam Kepulangan Guru</span>
+</div>
+</div>
+</header>
+<!-- SECTION 2: Teacher Check-in Main Hub & Monthly Analytics Bento -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Primary Check-in Card (Left - 7 cols) - WAKTU PULANG TERBUKA STATE -->
+<div class="lg:col-span-7 bg-surface p-space-xl rounded-[28px] border-2 border-pine-deep/20 shadow-sm flex flex-col justify-between gap-space-lg relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-pine-deep"></div>
+<div class="flex items-start justify-between gap-space-md pt-1">
+<div class="flex items-center gap-space-md">
+<div class="relative w-16 h-16 rounded-2xl overflow-hidden bg-surface-container-high shrink-0 ring-2 ring-pine-light">
+<img class="w-full h-full object-cover" data-alt="Close up professional portrait photo of an Indonesian female teacher smiling warmly in smart hijab and modern cream blazer, natural soft studio lighting with a calm neutral background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAp8-J5vlrmt601OxRAZtD5NY1VPbbL4hTJT_SA78_bYEtTtESgFI9rJrjnzFmyHdw8ydIK4SRkBr63XqrKtqUCuERYZoGYHeuJp5fcuH2wcTYw0BYxIIw6K5_c1Y4nAf5oTJJ3vpvxHu-V5Gh4gkGtEaD5JF4anNvDN1m3Gdjx_b0QpycyhgtFDjY6q4QeG06zrxseu7wAMWCh2cPT7psR-kU73tTWdH9taG_MLjgMajLSUMcGOySDqA"/>
+<div class="absolute bottom-1 right-1 w-3.5 h-3.5 bg-pine-deep rounded-full ring-2 ring-surface"></div>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Presensi Kepulangan Guru Harian</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-surface text-amber-dark border border-amber-gold/40 font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">door_open</span>
+                  Siap Checkout
+                </span>
+</div>
+<span class="font-body-md text-body-md text-secondary">Masuk tercatat: <strong class="text-pine-deep font-semibold">06:48 WIB</strong> (Tepat Waktu)</span>
+</div>
+</div>
+<button class="text-secondary hover:text-pine-deep p-2 rounded-xl bg-surface-container-low border border-border-subtle transition-colors" id="toggle-detail-gps" title="Info Lokasi">
+<span class="material-symbols-outlined text-[20px]">info</span>
+</button>
+</div>
+<!-- Verification Badges (Live Sore Hari) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div class="flex items-center gap-space-sm p-space-md bg-pine-light/50 rounded-2xl border border-pine-deep/15">
+<span class="material-symbols-outlined text-pine-deep text-[20px]">near_me</span>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary">Geolokasi Terverifikasi</span>
+<span class="font-label-md text-label-md text-pine-deep font-bold">15m dari Titik Kampus A (Aman)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm p-space-md bg-pine-light/50 rounded-2xl border border-pine-deep/15">
+<span class="material-symbols-outlined text-pine-deep text-[20px]">verified_user</span>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary">Status Kesiapan Pulang</span>
+<span class="font-label-md text-label-md text-pine-deep font-bold">8 JP &amp; Jurnal Selesai</span>
+</div>
+</div>
+</div>
+<!-- Check-in Call To Action Buttons (Active Pulang) -->
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-space-sm pt-space-xs">
+<div class="w-full sm:w-auto px-4 h-12 rounded-xl bg-surface-container-low text-secondary font-label-md text-label-md flex items-center justify-center gap-2 border border-border-subtle shrink-0">
+<span class="material-symbols-outlined text-[18px] text-pine-deep">check_circle</span>
+<span>Masuk: 06:48 WIB</span>
+</div>
+<button class="w-full sm:w-auto flex-1 h-12 px-6 rounded-xl bg-pine-deep hover:bg-pine-hover text-white font-label-md text-label-md font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.99] border border-amber-gold/30" id="btn-checkout">
+<span class="material-symbols-outlined text-[20px] text-amber-gold">logout</span>
+<span>Konfirmasi Absen Pulang (Checkout)</span>
+</button><button class="w-full sm:w-auto h-12 px-4 rounded-xl bg-surface-container-low hover:bg-pine-light text-pine-deep font-label-md text-label-md font-semibold flex items-center justify-center gap-2 border border-pine-deep/20 transition-all shrink-0" id="btn-checkout-qr"><span class="material-symbols-outlined text-[20px] text-pine-deep">qr_code_2</span><span>Checkout dengan QR</span></button>
+</div>
+</div>
+<!-- Quick Metrics & Duty Summary (Right - 5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<!-- Monthly Stats Card (Deep Pine Green Editorial Theme) -->
+<div class="bg-pine-deep text-on-primary p-space-xl rounded-[28px] flex flex-col justify-between gap-space-md shadow-md border border-pine-hover relative overflow-hidden">
+<div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-amber-gold/10 blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between relative z-10">
+<div class="flex flex-col">
+<span class="font-caption text-caption text-primary-fixed-dim uppercase tracking-wider font-medium">Performa Kehadiran Guru</span>
+<span class="font-headline-sm text-headline-sm font-semibold tracking-tight text-white">Oktober 2026</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-pine-hover flex items-center justify-center text-amber-gold border border-amber-gold/20">
+<span class="material-symbols-outlined text-[20px]">insights</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-md pt-space-xs relative z-10">
+<div class="flex flex-col">
+<span class="font-display-hero-mobile text-display-hero-mobile font-bold text-amber-gold leading-none">98.4%</span>
+<span class="font-caption text-caption text-primary-fixed-dim mt-1">Tingkat Kehadiran</span>
+</div>
+<div class="flex flex-col justify-end">
+<div class="flex items-baseline gap-1">
+<span class="font-headline-sm text-headline-sm font-bold text-white">21</span>
+<span class="font-body-md text-body-md text-primary-fixed-dim">/ 22 Hari</span>
+</div>
+<span class="font-caption text-caption text-primary-fixed-dim">Hari Kerja Aktif</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-space-sm border-t border-pine-hover relative z-10">
+<div class="flex items-center justify-between p-2 rounded-xl bg-pine-hover/80 border border-white/5">
+<span class="font-caption text-caption text-primary-fixed-dim">Izin/Sakit</span>
+<span class="font-label-md text-label-md text-white font-semibold">0 Hari</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-xl bg-pine-hover/80 border border-white/5">
+<span class="font-caption text-caption text-primary-fixed-dim">Target JP</span>
+<span class="font-label-md text-label-md text-amber-gold font-semibold">24/24 JP Selesai</span>
+</div>
+</div>
+</div>
+<!-- Teacher Duty Info Pill (Warm Golden Amber Accent) -->
+<div class="bg-amber-surface border border-amber-gold/40 p-space-md rounded-2xl flex items-center gap-space-md shadow-xs">
+<div class="w-10 h-10 rounded-xl bg-amber-gold flex items-center justify-center text-pine-deep shrink-0 shadow-xs">
+<span class="material-symbols-outlined text-[20px] font-semibold">task_alt</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-caption text-caption text-amber-dark font-bold uppercase tracking-wider">Tugas Tambahan Selesai</span>
+<span class="text-[11px] font-semibold text-pine-deep bg-amber-gold/30 px-2 py-0.5 rounded-full">Lengkap</span>
+</div>
+<span class="font-label-md text-label-md text-pine-deep font-semibold leading-snug">Pembina Upacara Hari Kesaktian Pancasila &amp; Piket Pintu Gerbang</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 3: Class Schedule & Live Session Attendance Cards (ALL 4 SESSIONS COMPLETED) -->
+<section class="flex flex-col gap-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-2 mb-0.5">
+<h2 class="font-headline-sm text-headline-sm text-pine-deep tracking-tight">
+              Jadwal Mengajar &amp; Presensi Kelas Hari Ini
+            </h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-bold border border-pine-deep/15">
+<span class="material-symbols-outlined text-[13px] text-pine-deep">check_circle</span>
+              Semua Selesai
+            </span>
+</div>
+<p class="font-body-md text-body-md text-secondary">
+            4 Sesi Rampung (8 JP) · <strong class="text-pine-deep font-semibold">Semua Rombel Telah Diabsen (Rata-rata kehadiran siswa 97.2%)</strong>
+</p>
+</div>
+<!-- Filter Segmented Tabs -->
+<div class="flex items-center gap-1 p-1 bg-surface-container-low border border-border-subtle rounded-2xl self-start md:self-auto" id="filter-tabs">
+<button class="px-4 py-2 rounded-xl font-label-md text-label-md bg-pine-deep text-white shadow-sm font-semibold transition-all" data-filter="all">Semua (4)</button>
+<button class="px-4 py-2 rounded-xl font-label-md text-label-md text-secondary hover:text-pine-deep transition-all" data-filter="completed">Selesai (4)</button>
+</div>
+</div>
+<!-- Schedule Cards Grid (All 4 Completed) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- CARD 1: Completed Session (VIII A) -->
+<div class="session-card completed bg-surface p-4 rounded-2xl border border-border-subtle shadow-sm flex flex-col justify-between h-full gap-space-md transition-transform hover:-translate-y-1">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between gap-1 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-caption text-caption border border-border-subtle">
+<span class="material-symbols-outlined text-[14px]">history</span>
+        Jam 1-2 (07:30 - 09:00)
+      </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+        Selesai
+      </span>
+</div>
+<div class="mt-1">
+<span class="font-caption text-caption text-secondary uppercase tracking-wider block font-medium">Ruang 204 · Lantai 2</span>
+<h3 class="font-label-md text-label-md text-pine-deep font-bold tracking-tight mt-0.5">
+        Kelas VIII A · Bahasa Indonesia
+      </h3>
+<p class="font-caption text-caption text-secondary mt-1.5 leading-snug line-clamp-2">
+        Materi: Analisis Kaidah Kebahasaan Teks Eksplanasi Fenomena Alam.
+      </p>
+</div>
+</div>
+<div class="pt-3 border-t border-border-subtle flex flex-col gap-2.5 mt-auto">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-pine-light border border-pine-deep/15 flex items-center justify-center text-pine-deep font-caption text-caption font-bold shrink-0">
+          32
+        </div>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary text-[10px] leading-tight">Kehadiran Siswa</span>
+<span class="font-caption text-caption text-pine-deep font-semibold leading-tight">31 Hadir, 1 Sakit (96.8%)</span>
+</div>
+</div>
+</div>
+<button class="w-full py-2 px-3 rounded-xl bg-surface-container-low hover:bg-pine-light text-pine-deep font-caption text-caption font-semibold transition-colors flex items-center justify-center gap-1.5 border border-border-subtle">
+<span>Lihat Rekap</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- CARD 2: Completed Session (VIII B) -->
+<div class="session-card completed bg-surface p-4 rounded-2xl border border-border-subtle shadow-sm flex flex-col justify-between h-full gap-space-md transition-transform hover:-translate-y-1">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between gap-1 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-caption text-caption border border-border-subtle">
+<span class="material-symbols-outlined text-[14px]">history</span>
+        Jam 3-4 (09:15 - 10:45)
+      </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+        Selesai
+      </span>
+</div>
+<div class="mt-1">
+<span class="font-caption text-caption text-secondary uppercase tracking-wider block font-medium">Ruang 205 · Lab Bahasa</span>
+<h3 class="font-label-md text-label-md text-pine-deep font-bold tracking-tight mt-0.5">
+        Kelas VIII B · Bahasa Indonesia
+      </h3>
+<p class="font-caption text-caption text-secondary mt-1.5 leading-snug line-clamp-2">
+        Materi: Menulis Teks Ulasan Cerpen Remaja dengan Pilihan Diksi Efektif.
+      </p>
+</div>
+</div>
+<div class="pt-3 border-t border-border-subtle flex flex-col gap-2.5 mt-auto">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-pine-light border border-pine-deep/15 flex items-center justify-center text-pine-deep font-caption text-caption font-bold shrink-0">
+          34
+        </div>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary text-[10px] leading-tight">Kehadiran Siswa</span>
+<span class="font-caption text-caption text-pine-deep font-semibold leading-tight">34 Hadir, 0 Absen (100%)</span>
+</div>
+</div>
+</div>
+<button class="w-full py-2 px-3 rounded-xl bg-surface-container-low hover:bg-pine-light text-pine-deep font-caption text-caption font-semibold transition-colors flex items-center justify-center gap-1.5 border border-border-subtle">
+<span>Lihat Rekap</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- CARD 3: Completed Session (IX C) -->
+<div class="session-card completed bg-surface p-4 rounded-2xl border border-border-subtle shadow-sm flex flex-col justify-between h-full gap-space-md transition-transform hover:-translate-y-1">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between gap-1 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-caption text-caption border border-border-subtle">
+<span class="material-symbols-outlined text-[14px]">history</span>
+        Jam 5-6 (11:00 - 12:30)
+      </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+        Selesai
+      </span>
+</div>
+<div class="mt-1">
+<span class="font-caption text-caption text-secondary uppercase tracking-wider block font-medium">Ruang 301 · Gd B Lt 3</span>
+<h3 class="font-label-md text-label-md text-pine-deep font-bold tracking-tight mt-0.5">
+        Kelas IX C · Literasi &amp; Bahasa
+      </h3>
+<p class="font-caption text-caption text-secondary mt-1.5 leading-snug line-clamp-2">
+        Materi: Bedah Karya Puisi Kontemporer &amp; Pementasan Monolog Singkat.
+      </p>
+</div>
+</div>
+<div class="pt-3 border-t border-border-subtle flex flex-col gap-2.5 mt-auto">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-pine-light border border-pine-deep/15 flex items-center justify-center text-pine-deep font-caption text-caption font-bold shrink-0">
+          30
+        </div>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary text-[10px] leading-tight">Kehadiran Siswa</span>
+<span class="font-caption text-caption text-pine-deep font-semibold leading-tight">29 Hadir, 1 Izin (96.6%)</span>
+</div>
+</div>
+</div>
+<button class="w-full py-2 px-3 rounded-xl bg-surface-container-low hover:bg-pine-light text-pine-deep font-caption text-caption font-semibold transition-colors flex items-center justify-center gap-1.5 border border-border-subtle">
+<span>Lihat Rekap</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- CARD 4: Completed Session (VIII D Ekstrakurikuler) -->
+<div class="session-card completed bg-surface p-4 rounded-2xl border border-border-subtle shadow-sm flex flex-col justify-between h-full gap-space-md transition-transform hover:-translate-y-1">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between gap-1 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-caption text-caption border border-border-subtle">
+<span class="material-symbols-outlined text-[14px]">history</span>
+        Jam 7-8 (13:15 - 14:45)
+      </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+        Selesai
+      </span>
+</div>
+<div class="mt-1">
+<span class="font-caption text-caption text-secondary uppercase tracking-wider block font-medium">Ruang Multimedia &amp; Podcast</span>
+<h3 class="font-label-md text-label-md text-pine-deep font-bold tracking-tight mt-0.5">
+        Kelas VIII D · Ekstrakurikuler
+      </h3>
+<p class="font-caption text-caption text-secondary mt-1.5 leading-snug line-clamp-2">
+        Agenda: Pelatihan Teknik Wawancara Narasumber &amp; Majalah Dinding.
+      </p>
+</div>
+</div>
+<div class="pt-3 border-t border-border-subtle flex flex-col gap-2.5 mt-auto">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-pine-light border border-pine-deep/15 flex items-center justify-center text-pine-deep font-caption text-caption font-bold shrink-0">
+          28
+        </div>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary text-[10px] leading-tight">Kehadiran Anggota</span>
+<span class="font-caption text-caption text-pine-deep font-semibold leading-tight">27 Hadir, 1 Izin (96.4%)</span>
+</div>
+</div>
+</div>
+<button class="w-full py-2 px-3 rounded-xl bg-surface-container-low hover:bg-pine-light text-pine-deep font-caption text-caption font-semibold transition-colors flex items-center justify-center gap-1.5 border border-border-subtle">
+<span>Lihat Rekap</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 4: Teacher Teaching Journal & Daily Reflections (COMPLETED & VERIFIED STATE) -->
+<section class="bg-surface p-space-xl rounded-[28px] border border-border-subtle shadow-sm flex flex-col gap-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-pine-deep tracking-tight">
+              Jurnal Mengajar &amp; Refleksi Harian
+            </h2>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-bold border border-pine-deep/15">
+<span class="material-symbols-outlined text-[15px] text-pine-deep">check_circle</span>
+              Lengkap &amp; Terverifikasi
+            </span>
+</div>
+<p class="font-body-md text-body-md text-secondary">
+            Semua jurnal 4 sesi mengajar hari ini telah terisi, terdokumentasi, dan diverifikasi otomatis oleh sistem kurikulum sekolah.
+          </p>
+</div>
+<div class="flex items-center gap-2 text-pine-deep font-caption text-caption font-semibold bg-pine-light px-3.5 py-1.5 rounded-full border border-pine-deep/15">
+<span class="material-symbols-outlined text-[18px] text-pine-deep">verified</span>
+          Tersinkronisasi ke Akun Kurikulum (15:02 WIB)
+        </div>
+</div>
+<!-- Daily Journal Summary Bento Card -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Completed Journal Entries List (8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-3">
+<!-- Entry 1 -->
+<div class="p-4 rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-pine-light/20 transition-colors">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-xl bg-pine-deep text-amber-gold flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md text-pine-deep font-bold">Kelas VIII A · Kaidah Teks Eksplanasi</span>
+<span class="px-2 py-0.5 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">2 JP</span>
+</div>
+<p class="font-caption text-caption text-secondary mt-0.5">Refleksi: 31/32 siswa tuntas memahami konjungsi kausalitas. 1 siswa izin sakit diberikan materi mandiri.</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 font-caption text-caption text-pine-deep font-bold shrink-0 self-end sm:self-auto">
+<span class="material-symbols-outlined text-[16px] text-pine-deep">task_alt</span> Terverifikasi
+</span>
+</div>
+<!-- Entry 2 -->
+<div class="p-4 rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-pine-light/20 transition-colors">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-xl bg-pine-deep text-amber-gold flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md text-pine-deep font-bold">Kelas VIII B · Ulasan Cerpen Remaja</span>
+<span class="px-2 py-0.5 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">2 JP</span>
+</div>
+<p class="font-caption text-caption text-secondary mt-0.5">Refleksi: Draft resensi kelompok rampung 100%. Diksi variatif &amp; apresiasi sastra berkembang positif.</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 font-caption text-caption text-pine-deep font-bold shrink-0 self-end sm:self-auto">
+<span class="material-symbols-outlined text-[16px] text-pine-deep">task_alt</span> Terverifikasi
+</span>
+</div>
+<!-- Entry 3 -->
+<div class="p-4 rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-pine-light/20 transition-colors">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-xl bg-pine-deep text-amber-gold flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">theater_comedy</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md text-pine-deep font-bold">Kelas IX C · Puisi Kontemporer &amp; Monolog</span>
+<span class="px-2 py-0.5 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">2 JP</span>
+</div>
+<p class="font-caption text-caption text-secondary mt-0.5">Refleksi: Praktik pementasan berjalan aktif. Penilaian formatif terunggah pada Google Drive sekolah.</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 font-caption text-caption text-pine-deep font-bold shrink-0 self-end sm:self-auto">
+<span class="material-symbols-outlined text-[16px] text-pine-deep">task_alt</span> Terverifikasi
+</span>
+</div>
+<!-- Entry 4 -->
+<div class="p-4 rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-pine-light/20 transition-colors">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-xl bg-pine-deep text-amber-gold flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">campaign</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md text-pine-deep font-bold">Kelas VIII D · Ekstrakurikuler Jurnalistik</span>
+<span class="px-2 py-0.5 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">2 JP</span>
+</div>
+<p class="font-caption text-caption text-secondary mt-0.5">Refleksi: Simulasi wawancara narasumber terlaksana. Edisi Mading Bulan Bahasa siap naik cetak.</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 font-caption text-caption text-pine-deep font-bold shrink-0 self-end sm:self-auto">
+<span class="material-symbols-outlined text-[16px] text-pine-deep">task_alt</span> Terverifikasi
+</span>
+</div>
+</div>
+<!-- Right Stats & Quick Action (4 cols) -->
+<div class="lg:col-span-4 bg-amber-surface/70 border border-amber-gold/40 p-space-lg rounded-2xl flex flex-col justify-between gap-space-md">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-amber-gold text-pine-deep flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-[18px]">checklist</span>
+</div>
+<span class="font-label-md text-label-md text-pine-deep font-bold">
+              Rekap Kelengkapan Hari Ini
+            </span>
+</div>
+<p class="font-caption text-caption text-secondary">
+            Semua kewajiban administrasi mengajar hari ini berstatus <strong class="text-pine-deep">100% Selesai</strong> dan siap diajukan ke laporan SKP berkala.
+          </p>
+<div class="flex flex-col gap-2 pt-2">
+<div class="flex items-center justify-between font-caption text-caption">
+<span class="text-secondary">Sesi Mengajar:</span>
+<span class="font-bold text-pine-deep">4 dari 4 Sesi</span>
+</div>
+<div class="flex items-center justify-between font-caption text-caption">
+<span class="text-secondary">Total Jam Pembelajaran:</span>
+<span class="font-bold text-pine-deep">8 / 8 JP</span>
+</div>
+<div class="flex items-center justify-between font-caption text-caption">
+<span class="text-secondary">Presensi Siswa Masuk:</span>
+<span class="font-bold text-pine-deep">121 / 124 Siswa Hadir (97.2%)</span>
+</div>
+<div class="flex items-center justify-between font-caption text-caption">
+<span class="text-secondary">Lampiran Bukti KBM:</span>
+<span class="font-bold text-pine-deep">4 Dokumen Terunggah</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-2 pt-space-xs border-t border-amber-gold/30">
+<button class="w-full h-11 px-4 rounded-xl bg-pine-deep hover:bg-pine-hover text-white font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-sm transition-all" id="btn-edit-journal">
+<span class="material-symbols-outlined text-[18px] text-amber-gold">edit</span>
+<span>Koreksi / Tambah Catatan</span>
+</button>
+<button class="w-full h-10 px-4 rounded-xl bg-white hover:bg-pine-light text-pine-deep border border-border-subtle font-label-md text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>Lihat Lembar Jurnal Penuh</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 5: Weekly Attendance Log (Riwayat Presensi Guru Pekan Ini) -->
+<section class="bg-surface p-space-xl rounded-[28px] border border-border-subtle shadow-sm flex flex-col gap-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-pine-deep tracking-tight">
+            Riwayat Presensi Guru Pekan Ini
+          </h2>
+<p class="font-body-md text-body-md text-secondary">
+            Rekap log datang, pulang, dan jam mengajar tanggal 29 Sept - 5 Okt 2026.
+          </p>
+</div>
+<button class="h-10 px-4 rounded-xl bg-surface-container-low hover:bg-pine-light text-pine-deep border border-border-subtle font-label-md text-label-md font-semibold flex items-center gap-1.5 self-start sm:self-auto transition-colors">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Unduh Rekap Bulanan (PDF)</span>
+</button>
+</div>
+<!-- Minimal Table / Roster Grid -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-border-subtle">
+<th class="py-3 px-4 font-caption text-caption text-secondary uppercase font-semibold">Hari / Tanggal</th>
+<th class="py-3 px-4 font-caption text-caption text-secondary uppercase font-semibold">Jam Datang</th>
+<th class="py-3 px-4 font-caption text-caption text-secondary uppercase font-semibold">Jam Pulang</th>
+<th class="py-3 px-4 font-caption text-caption text-secondary uppercase font-semibold">Metode &amp; Lokasi</th>
+<th class="py-3 px-4 font-caption text-caption text-secondary uppercase font-semibold">JP Diajar</th>
+<th class="py-3 px-4 font-caption text-caption text-secondary uppercase font-semibold">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-subtle">
+<!-- Row: Today (Senin - Checkout Pending/Ready) -->
+<tr class="hover:bg-pine-light/30 transition-colors bg-amber-surface/20">
+<td class="py-4 px-4 font-label-md text-label-md text-pine-deep font-semibold">
+                Senin, 5 Okt 2026 (Hari Ini)
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface font-medium">
+                06:48 WIB
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-amber-dark font-semibold">
+                Siap Checkout
+              </td>
+<td class="py-4 px-4 font-caption text-caption text-secondary">
+                GPS (15m Kampus A)
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface font-semibold">
+                8 JP (Lengkap)
+              </td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-surface border border-amber-gold/50 text-amber-dark font-caption text-caption font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-gold animate-pulse"></span>
+                  Waktu Pulang Terbuka
+                </span>
+</td>
+</tr>
+<!-- Row: Jumat -->
+<tr class="hover:bg-pine-light/30 transition-colors">
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                Jumat, 2 Okt 2026
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                06:50 WIB
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                14:30 WIB
+              </td>
+<td class="py-4 px-4 font-caption text-caption text-secondary">
+                GPS + Wajah (Kampus A)
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                4 JP
+              </td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+                  Tepat Waktu
+                </span>
+</td>
+</tr>
+<!-- Row: Kamis (Dinas Luar) -->
+<tr class="hover:bg-pine-light/30 transition-colors">
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                Kamis, 1 Okt 2026
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                07:05 WIB
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                15:45 WIB
+              </td>
+<td class="py-4 px-4 font-caption text-caption text-secondary">
+                Dinas Luar (MGMP Kab. Sleman)
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                6 JP
+              </td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-surface border border-amber-gold/50 text-amber-dark font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">business_center</span>
+                  Tugas Dinas Luar
+                </span>
+</td>
+</tr>
+<!-- Row: Rabu -->
+<tr class="hover:bg-pine-light/30 transition-colors">
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                Rabu, 30 Sept 2026
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                06:42 WIB
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                15:35 WIB
+              </td>
+<td class="py-4 px-4 font-caption text-caption text-secondary">
+                GPS + Wajah (Kampus A)
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                6 JP
+              </td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+                  Tepat Waktu
+                </span>
+</td>
+</tr>
+<!-- Row: Selasa -->
+<tr class="hover:bg-pine-light/30 transition-colors">
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                Selasa, 29 Sept 2026
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                06:55 WIB
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                15:30 WIB
+              </td>
+<td class="py-4 px-4 font-caption text-caption text-secondary">
+                GPS + Wajah (Kampus A)
+              </td>
+<td class="py-4 px-4 font-label-md text-label-md text-on-surface">
+                6 JP
+              </td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pine-light text-pine-deep font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+                  Tepat Waktu
+                </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+<script>
+  // Simple live clock for teacher attendance precision (Sore 15:35 WIB)
+  let currentTime = new Date();
+  currentTime.setHours(15, 35, 10);
+
+  function updateLiveClock() {
+    currentTime.setSeconds(currentTime.getSeconds() + 1);
+    const clockEl = document.getElementById('live-clock');
+    if (!clockEl) return;
+    const hours = String(currentTime.getHours()).padStart(2, '0');
+    const minutes = String(currentTime.getMinutes()).padStart(2, '0');
+    const seconds = String(currentTime.getSeconds()).padStart(2, '0');
+    clockEl.textContent = `${hours}:${minutes}:${seconds}`;
+  }
+  setInterval(updateLiveClock, 1000);
+
+  // Filter tabs behavior
+  const filterTabs = document.querySelectorAll('#filter-tabs button');
+  const cards = document.querySelectorAll('.session-card');
+
+  filterTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterTabs.forEach(b => {
+        b.className = 'px-4 py-2 rounded-xl font-label-md text-label-md text-secondary hover:text-pine-deep transition-all';
+      });
+      btn.className = 'px-4 py-2 rounded-xl font-label-md text-label-md bg-pine-deep text-white shadow-sm font-semibold transition-all';
+
+      const filter = btn.getAttribute('data-filter');
+      cards.forEach(card => {
+        if (filter === 'all' || card.classList.contains(filter)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Checkout Micro-interaction
+  const checkoutBtn = document.getElementById('btn-checkout');
+  if (checkoutBtn) {
+    checkoutBtn.addEventListener('click', () => {
+      checkoutBtn.disabled = true;
+      checkoutBtn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">sync</span><span>Memproses Verifikasi Wajah & GPS...</span>';
+      setTimeout(() => {
+        checkoutBtn.className = 'w-full sm:w-auto flex-1 h-12 px-6 rounded-xl bg-pine-light text-pine-deep font-label-md text-label-md font-bold flex items-center justify-center gap-2 border border-pine-deep/20 cursor-default';
+        checkoutBtn.innerHTML = '<span class="material-symbols-outlined text-[20px] text-pine-deep">check_circle</span><span>Presensi Pulang Berhasil Tercatat (15:35 WIB)</span>';
+      }, 1500);
+    });
+  }
+</script></main><footer class="w-full bg-surface py-space-xl border-t border-border-subtle"><div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="flex items-center gap-space-sm"><span class="font-label-md text-label-md text-pine-deep font-bold">Attendly</span><span class="font-caption text-caption text-secondary">© 2026 Attendly School Attendance System. Seluruh hak cipta dilindungi.</span></div><div class="flex items-center gap-space-lg"><a class="font-caption text-caption text-secondary hover:text-pine-deep transition-colors" href="#">Pusat Bantuan</a><a class="font-caption text-caption text-secondary hover:text-pine-deep transition-colors" href="#">Panduan Guru</a><a class="font-caption text-caption text-secondary hover:text-pine-deep transition-colors" href="#">Kebijakan Privasi</a><a class="font-caption text-caption text-secondary hover:text-pine-deep transition-colors" href="#">Status Sistem</a></div></div></footer>
+<div aria-labelledby="qr-modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-pine-deep/60 backdrop-blur-sm" id="qr-checkout-modal" role="dialog"><div class="w-full max-w-md bg-surface rounded-[28px] border border-border-subtle shadow-2xl overflow-hidden flex flex-col"><div class="p-6 pb-4 border-b border-border-subtle flex items-start justify-between gap-4"><div class="flex items-start gap-3"><div class="w-11 h-11 rounded-2xl bg-pine-light text-pine-deep flex items-center justify-center shrink-0 border border-pine-deep/15"><span class="material-symbols-outlined text-[24px]">qr_code_2</span></div><div class="flex flex-col"><h3 class="font-headline-sm text-[19px] text-pine-deep font-bold tracking-tight leading-snug" id="qr-modal-title">Scan QR Presensi Sekolah</h3><p class="font-caption text-caption text-secondary mt-0.5 leading-snug">Arahkan kamera ke kode QR pada perangkat presensi di lobi atau pos piket sekolah</p></div></div><button aria-label="Tutup modal" class="w-8 h-8 rounded-xl bg-surface-container-low hover:bg-pine-light text-secondary hover:text-pine-deep flex items-center justify-center transition-colors shrink-0 border border-border-subtle" id="btn-close-qr-modal"><span class="material-symbols-outlined text-[18px]">close</span></button></div><div class="p-6 flex flex-col items-center gap-4"><div class="flex items-center justify-between w-full"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pine-light text-pine-deep border border-pine-deep/15 font-caption text-caption font-bold"><span class="w-2 h-2 rounded-full bg-pine-deep animate-pulse"></span>Kamera Aktif • Mencari Kode QR...</span><span class="font-caption text-caption text-amber-dark bg-amber-surface px-2.5 py-1 rounded-full border border-amber-gold/40 font-semibold">Checkout / Absen Pulang</span></div><div class="w-full h-72 rounded-2xl bg-[#0B1210] relative overflow-hidden flex flex-col items-center justify-center p-4 border border-pine-deep/30 shadow-inner"><div class="relative w-44 h-44 flex items-center justify-center"><div class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-[#F2C96C] rounded-tl-lg"></div><div class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-[#F2C96C] rounded-tr-lg"></div><div class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-[#F2C96C] rounded-bl-lg"></div><div class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-[#F2C96C] rounded-br-lg"></div><div class="w-full h-0.5 bg-[#F2C96C] shadow-[0_0_12px_#F2C96C] opacity-90"></div></div><div class="absolute bottom-3 left-0 right-0 flex items-center justify-center gap-2.5 px-4"><button class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-caption text-caption font-medium flex items-center gap-1.5 backdrop-blur-sm transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-[#F2C96C]">cameraswitch</span><span>Ganti Kamera</span></button><button class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-caption text-caption font-medium flex items-center gap-1.5 backdrop-blur-sm transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-[#F2C96C]">flashlight_on</span><span>Lampu Kilat</span></button></div></div><div class="w-full p-3 rounded-2xl bg-pine-light/50 border border-pine-deep/15 flex items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-pine-deep text-[18px]">near_me</span><span class="font-caption text-caption text-pine-deep font-semibold">Geolokasi Terverifikasi (15m dari Titik Kampus A)</span></div></div></div><div class="p-6 pt-4 border-t border-border-subtle bg-surface-container-low/50 flex items-center justify-end gap-3"><button class="h-11 px-5 rounded-xl bg-white hover:bg-surface-container-high text-secondary hover:text-pine-deep border border-border-subtle font-label-md text-label-md font-semibold transition-colors" id="btn-cancel-qr-modal">Tutup</button><button class="h-11 px-5 rounded-xl bg-pine-deep hover:bg-pine-hover text-white font-label-md text-label-md font-semibold flex items-center gap-2 shadow-sm transition-all"><span class="material-symbols-outlined text-[18px] text-amber-gold">qr_code_2</span><span>Tampilkan Kode QR Saya</span></button></div></div></div></body></html>

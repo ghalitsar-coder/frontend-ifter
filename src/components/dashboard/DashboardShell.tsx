@@ -1,5 +1,6 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -8,6 +9,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { DashboardProfile } from '@/libs/DashboardSession';
 import { Link, usePathname } from '@/libs/I18nNavigation';
+import { getHomeroomStudents } from '@/services/presensiApi';
+import { listStudentRecaps } from '@/services/recapApi';
+import { schoolDate, summarizeHomeroomRecaps } from './guruDashboardData';
 import { roleConfigs } from './navigation';
 import type { DashboardRole, NavBadgeTone, NavItem, RoleCallout } from './navigation';
 import { ProfileMenu } from './ProfileMenu';
@@ -198,9 +202,56 @@ export const DashboardShell = (props: {
   profile: DashboardProfile | null;
 }) => {
   const searchParams = useSearchParams();
-  const config = roleConfigs[props.role];
+  const baseConfig = roleConfigs[props.role];
   const t = useTranslations('DashboardLayout');
   const { profile } = props;
+  const date = schoolDate(profile?.time_zone);
+  const homeroom = useQuery({
+    queryKey: ['homeroom-students'],
+    queryFn: getHomeroomStudents,
+    enabled: props.role === 'guru',
+    retry: false,
+  });
+  const recaps = useQuery({
+    queryKey: ['guru-recap', date.month, date.year],
+    queryFn: async () => await listStudentRecaps(date.month, date.year),
+    enabled: props.role === 'guru',
+    retry: false,
+  });
+  const className = props.role === 'guru' ? homeroom.data?.[0]?.nama_kelas : undefined;
+  const pendingStudents =
+    props.role === 'guru' ? summarizeHomeroomRecaps(recaps.data ?? []).incompleteStudents : 0;
+  const config =
+    props.role === 'guru'
+      ? {
+          ...baseConfig,
+          sections: baseConfig.sections.map((section) => ({
+            ...section,
+            items: section.items.map((item) => {
+              if (item.href === '/dashboard/presensi' && className !== undefined) {
+                return {
+                  ...item,
+                  label: `Presensi Kelas ${className}`,
+                  ...(pendingStudents > 0 && {
+                    badge: { label: `${pendingStudents} Belum`, tone: 'amber' as const },
+                  }),
+                };
+              }
+              if (
+                item.href === '/dashboard/siswa-kelas' &&
+                homeroom.data !== undefined &&
+                homeroom.data.length > 0
+              ) {
+                return {
+                  ...item,
+                  badge: { label: String(homeroom.data.length), tone: 'surface' as const },
+                };
+              }
+              return item;
+            }),
+          })),
+        }
+      : baseConfig;
   const displayName = profile?.name ?? config.headerRole;
   const initials = displayName
     .trim()
@@ -280,9 +331,16 @@ export const DashboardShell = (props: {
               </div>
               {effectiveCollapsed ? null : (
                 <div className="flex flex-col">
-                  <span className="font-headline-sm text-lg leading-none font-bold tracking-tight text-on-primary">
-                    Attendly
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-headline-sm text-lg leading-none font-bold tracking-tight text-on-primary">
+                      Attendly
+                    </span>
+                    {className !== undefined ? (
+                      <span className="rounded-md bg-pine-hover px-1.5 py-0.5 font-caption text-[10px] font-semibold text-primary-fixed-dim">
+                        {className}
+                      </span>
+                    ) : null}
+                  </div>
                   <span className="mt-1 flex items-center gap-1.5 font-caption text-caption tracking-wider text-primary-fixed-dim uppercase">
                     {config.workspace}
                   </span>

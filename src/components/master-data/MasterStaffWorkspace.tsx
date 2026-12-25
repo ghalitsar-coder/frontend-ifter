@@ -11,13 +11,19 @@ import {
 } from '@/components/master-data/MasterStitchPrimitives';
 import {
   assignSubject,
+  createStaff,
   loadMasterData,
   MASTER_DATA_QUERY_KEY,
   setHomeroomTeacher,
   unassignSubject,
   updateStaffProfile,
 } from '@/services/masterDataApi';
-import type { MasterClass, MasterData, MasterStaff } from '@/services/masterDataApi';
+import type {
+  MasterClass,
+  MasterData,
+  MasterStaff,
+  SchoolStaffRole,
+} from '@/services/masterDataApi';
 import { PresensiApiError } from '@/services/presensiApi';
 import { neutralizeFormula } from '@/utils/excelCell';
 
@@ -415,6 +421,232 @@ function EditStaffDialog(props: {
   );
 }
 
+function AddStaffDialog(props: { onClose: () => void; onSaved: () => Promise<void> }) {
+  const [nama, setNama] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [nip, setNip] = useState('');
+  const [jabatan, setJabatan] = useState('');
+  const [noHp, setNoHp] = useState('');
+  const [roles, setRoles] = useState<SchoolStaffRole[]>(['guru']);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const roleOptions: { value: SchoolStaffRole; label: string }[] = [
+    { label: 'Guru', value: 'guru' },
+    { label: 'Tata Usaha', value: 'tu' },
+    { label: 'Kepala Sekolah', value: 'kepala_sekolah' },
+    { label: 'Kesiswaan', value: 'kesiswaan' },
+  ];
+  const toggleRole = (role: SchoolStaffRole) => {
+    setRoles((current) =>
+      current.includes(role) ? current.filter((item) => item !== role) : [...current, role],
+    );
+  };
+  const submit = async () => {
+    if (roles.length === 0) {
+      setErrorMessage('Pilih minimal satu peran untuk akun ini.');
+      return;
+    }
+    setSaving(true);
+    setErrorMessage(null);
+    try {
+      await createStaff({
+        nama: nama.trim(),
+        username: username.trim(),
+        password,
+        roles,
+        nip: nip.trim() || undefined,
+        jabatan: jabatan.trim() || undefined,
+        no_hp: noHp.trim() || undefined,
+      });
+      await props.onSaved();
+      props.onClose();
+    } catch (error) {
+      if (error instanceof PresensiApiError && error.status === 409) {
+        setErrorMessage('Username atau NIP sudah digunakan personel lain.');
+      } else if (error instanceof PresensiApiError && error.status === 422) {
+        setErrorMessage('Periksa kembali isian. Password minimal 12 karakter.');
+      } else {
+        setErrorMessage('Periksa kembali data personel.');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <dialog
+      aria-label="Tambah Guru atau Pegawai"
+      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-none items-center justify-center bg-transparent p-4"
+      open
+    >
+      <button
+        aria-label="Tutup modal"
+        className="fixed inset-0 bg-primary/20 backdrop-blur-[2px]"
+        onClick={props.onClose}
+        type="button"
+      />
+      <form
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-[20px] border border-border-control bg-surface-card shadow-[0_16px_40px_rgba(17,24,22,0.12)]"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-6 py-5">
+          <div>
+            <p className="font-eyebrow text-eyebrow tracking-[0.08em] text-text-muted uppercase">
+              MASTER DATA PERSONEL
+            </p>
+            <h2 className="mt-1 font-headline-sm text-headline-sm text-text-primary">
+              Tambah Guru atau Pegawai
+            </h2>
+          </div>
+          <button
+            aria-label="Tutup modal"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-text-muted hover:bg-pine-light"
+            onClick={props.onClose}
+            type="button"
+          >
+            <MasterIcon className="text-[20px]" name="close" />
+          </button>
+        </div>
+        <div className="grid grid-cols-2 gap-4 px-6 py-5">
+          <label className="col-span-2 block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              Nama
+            </span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={100}
+              onChange={(event) => {
+                setNama(event.currentTarget.value);
+              }}
+              required
+              value={nama}
+            />
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              Username
+            </span>
+            <input
+              autoComplete="off"
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={254}
+              onChange={(event) => {
+                setUsername(event.currentTarget.value);
+              }}
+              required
+              value={username}
+            />
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              Password awal
+            </span>
+            <input
+              autoComplete="new-password"
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={72}
+              minLength={12}
+              onChange={(event) => {
+                setPassword(event.currentTarget.value);
+              }}
+              required
+              type="password"
+              value={password}
+            />
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              NIP (opsional)
+            </span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={30}
+              onChange={(event) => {
+                setNip(event.currentTarget.value);
+              }}
+              value={nip}
+            />
+          </label>
+          <label className="block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              No. HP (opsional)
+            </span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={20}
+              onChange={(event) => {
+                setNoHp(event.currentTarget.value);
+              }}
+              type="tel"
+              value={noHp}
+            />
+          </label>
+          <label className="col-span-2 block">
+            <span className="font-label-md text-label-md font-semibold text-text-primary">
+              Jabatan (opsional)
+            </span>
+            <input
+              className="mt-1.5 h-11 w-full rounded-xl border border-border-control bg-surface-card px-3.5 font-label-md text-label-md text-text-primary focus:border-pine-deep focus:outline-none"
+              maxLength={50}
+              onChange={(event) => {
+                setJabatan(event.currentTarget.value);
+              }}
+              value={jabatan}
+            />
+          </label>
+          <fieldset className="col-span-2">
+            <legend className="font-label-md text-label-md font-semibold text-text-primary">
+              Peran
+            </legend>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {roleOptions.map((option) => (
+                <label
+                  className="flex items-center gap-2 font-label-md text-label-md text-text-primary"
+                  key={option.value}
+                >
+                  <input
+                    checked={roles.includes(option.value)}
+                    className="size-4 accent-pine-deep"
+                    onChange={() => {
+                      toggleRole(option.value);
+                    }}
+                    type="checkbox"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {errorMessage ? (
+            <p className="col-span-2 font-caption text-caption text-error" role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex items-center justify-end gap-3 border-t border-border-subtle px-6 py-4">
+          <button
+            className="h-11 rounded-xl border border-border-control bg-surface-card px-5 font-label-md text-label-md font-semibold text-pine-deep hover:bg-canvas-base"
+            onClick={props.onClose}
+            type="button"
+          >
+            Batal
+          </button>
+          <button
+            className="h-11 rounded-xl bg-pine-deep px-5 font-label-md text-label-md font-semibold text-on-primary hover:bg-pine-hover disabled:opacity-50"
+            disabled={saving}
+            type="submit"
+          >
+            {saving ? 'Menyimpan…' : 'Simpan Personel'}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
 function DirectorView(props: {
   data: MasterData;
   onDetail: (staff: MasterStaff) => void;
@@ -444,13 +676,6 @@ function DirectorView(props: {
   const activeCount = activeStaff(props.data).length;
   return (
     <div className="space-y-8">
-      <MasterPageHeader
-        eyebrow="Guru & Pegawai"
-        eyebrowTone="pine"
-        subtitle="Kelola identitas personel sekolah, status kepegawaian, dan penugasan akademik secara terpadu."
-        title="Master Data Guru & Pegawai"
-      />
-
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="flex flex-col justify-between rounded-[20px] bg-pine-deep p-6 text-on-primary shadow-[0_8px_24px_rgba(23,63,54,0.05)] lg:col-span-3">
           <div>
@@ -730,31 +955,101 @@ function exportTeacherAssignmentMatrix(rows: TeacherAssignmentRow[]) {
   }, 1000);
 }
 
-function AssignmentWorkspaceTabs(props: {
+/**
+ * Fixed top-level tab strip for the staff workspace. Rendered once by the workspace chrome so the
+ * tab geometry never depends on which view is painted underneath.
+ *
+ * @param props - Active tab, attention badge count, and tab change handler.
+ * @returns The underline tab strip.
+ */
+function StaffTabBar(props: {
   attentionCount: number;
+  tab: StaffTab;
   onTabChange: (tab: StaffTab) => void;
 }) {
+  const tabs: { key: StaffTab; label: string }[] = [
+    { key: 'direktori', label: 'Direktori Personel' },
+    { key: 'penugasan', label: 'Penugasan Akademik' },
+  ];
   return (
-    <div className="flex items-center gap-2 border-b border-border-subtle">
-      <button
-        className="border-b-2 border-transparent px-4 py-3 font-label-md text-label-md text-text-muted transition-colors hover:text-pine-deep"
-        onClick={() => {
-          props.onTabChange('direktori');
-        }}
-        type="button"
-      >
-        Direktori Personel
-      </button>
-      <button
-        aria-current="page"
-        className="flex items-center gap-2 border-b-2 border-pine-deep px-4 py-3 font-label-md text-label-md font-semibold text-pine-deep"
-        type="button"
-      >
-        <span>Penugasan Akademik</span>
-        <span className="rounded-full border border-amber-gold bg-amber-surface px-2 py-0.5 font-caption text-caption text-amber-dark">
-          {props.attentionCount} Perlu Perhatian
-        </span>
-      </button>
+    <div
+      aria-label="Bagian Master Data Guru & Pegawai"
+      className="flex items-center gap-2 border-b border-border-subtle"
+      role="tablist"
+    >
+      {tabs.map((item) => {
+        const active = props.tab === item.key;
+        return (
+          <button
+            aria-selected={active}
+            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-3 font-label-md text-label-md transition-colors ${
+              active
+                ? 'border-pine-deep font-semibold text-pine-deep'
+                : 'border-transparent text-text-muted hover:text-text-primary'
+            }`}
+            key={item.key}
+            onClick={() => {
+              props.onTabChange(item.key);
+            }}
+            role="tab"
+            type="button"
+          >
+            <span>{item.label}</span>
+            {item.key === 'penugasan' && props.attentionCount > 0 ? (
+              <span className="rounded-full border border-amber-gold bg-amber-surface px-2 py-0.5 font-caption text-caption text-amber-dark">
+                {props.attentionCount} Perlu Perhatian
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Fixed perspective switcher for the academic assignment views. Always rendered in the same
+ * position and order so switching perspective never moves the control itself.
+ *
+ * @param props - Active perspective and change handler.
+ * @returns The segmented perspective control.
+ */
+function AssignmentPerspectiveSwitcher(props: {
+  view: AssignmentView;
+  onChange: (view: AssignmentView) => void;
+}) {
+  const options: { key: AssignmentView; label: string }[] = [
+    { key: 'guru', label: 'Berdasarkan Guru' },
+    { key: 'rombel', label: 'Berdasarkan Rombel' },
+    { key: 'mapel', label: 'Berdasarkan Mata Pelajaran' },
+  ];
+  return (
+    <div
+      aria-label="Perspektif Penugasan"
+      className="inline-flex shrink-0 rounded-xl border border-border-subtle bg-surface-container p-1"
+      role="tablist"
+    >
+      {options.map((item) => {
+        const active = props.view === item.key;
+        return (
+          <button
+            aria-selected={active}
+            className={`rounded-lg px-3 py-2 font-label-md text-label-md whitespace-nowrap transition-all min-[1400px]:px-4 ${
+              active
+                ? 'bg-surface-card font-semibold text-pine-deep shadow-sm'
+                : 'font-medium text-text-muted hover:text-text-primary'
+            }`}
+            key={item.key}
+            onClick={() => {
+              props.onChange(item.key);
+            }}
+            role="tab"
+            type="button"
+          >
+            {item.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -1068,51 +1363,6 @@ function RombelHomeroomCard(props: {
   );
 }
 
-function AssignmentPerspectiveSwitcher(props: {
-  view: AssignmentView;
-  order: AssignmentView[];
-  tone: 'dark' | 'light';
-  onChange: (view: AssignmentView) => void;
-}) {
-  const labels: Record<AssignmentView, string> = {
-    guru: 'Berdasarkan Guru',
-    rombel: 'Berdasarkan Rombel',
-    mapel: 'Berdasarkan Mata Pelajaran',
-  };
-  return (
-    <div
-      aria-label="Perspektif Penugasan"
-      className="inline-flex shrink-0 self-start rounded-xl border border-border-subtle bg-surface-container p-1"
-      role="tablist"
-    >
-      {props.order.map((key) => {
-        const active = props.view === key;
-        const activeTone =
-          props.tone === 'dark'
-            ? 'bg-pine-deep font-semibold text-on-primary shadow-sm'
-            : 'bg-surface-card font-semibold text-pine-deep shadow-sm';
-        const idleTone = 'font-medium text-text-muted hover:text-text-primary';
-        return (
-          <button
-            aria-selected={active}
-            className={`rounded-lg px-3 py-2 font-label-md text-label-md whitespace-nowrap transition-all min-[1400px]:px-4 ${
-              active ? activeTone : idleTone
-            }`}
-            key={key}
-            onClick={() => {
-              props.onChange(key);
-            }}
-            role="tab"
-            type="button"
-          >
-            {labels[key]}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function TeacherHomeroomStatus(props: { homeroom: MasterClass | undefined; unassigned: boolean }) {
   if (props.homeroom) {
     return (
@@ -1385,47 +1635,25 @@ function GuruAssignmentsView(props: {
   onHomeroom: (classId: number) => void;
   onAssign: (staffId: number) => void;
   onExport: () => void;
-  onTabChange: (tab: StaffTab) => void;
 }) {
   return (
-    <div className="space-y-8">
-      <section className="flex flex-col gap-5">
-        <MasterPageHeader
-          actions={
-            <>
-              <MasterSecondaryButton icon="download" onClick={props.onExport}>
-                Ekspor Matriks
-              </MasterSecondaryButton>
-              <MasterButton
-                icon="add"
-                onClick={() => {
-                  props.onModal({ staffId: props.teachers[0]?.id ?? 0, type: 'assign' });
-                }}
-              >
-                Tambah Penugasan
-              </MasterButton>
-            </>
-          }
-          eyebrow="Master Data & Rombel"
-          subtitle="Kelola direktori pendidik, distribusi wali kelas, serta penugasan mata pelajaran per rombongan belajar."
-          title="Master Data Guru & Pegawai"
-        />
-        <AssignmentWorkspaceTabs
-          attentionCount={props.unassignedCount}
-          onTabChange={props.onTabChange}
-        />
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <AssignmentPerspectiveSwitcher
-            onChange={props.onChangeView}
-            order={['guru', 'rombel', 'mapel']}
-            tone="dark"
-            view={props.view}
-          />
-          <span className="flex items-center gap-2 font-caption text-caption text-text-muted">
-            Menampilkan perspektif beban ajar &amp; wali kelas per individu guru
-          </span>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AssignmentPerspectiveSwitcher onChange={props.onChangeView} view={props.view} />
+        <div className="flex flex-wrap items-center gap-2">
+          <MasterSecondaryButton icon="download" onClick={props.onExport}>
+            Ekspor Matriks
+          </MasterSecondaryButton>
+          <MasterButton
+            icon="add"
+            onClick={() => {
+              props.onModal({ staffId: props.teachers[0]?.id ?? 0, type: 'assign' });
+            }}
+          >
+            Tambah Penugasan
+          </MasterButton>
         </div>
-      </section>
+      </div>
 
       <section aria-label="Ringkasan Penugasan Akademik">
         <AssignmentOverviewCards
@@ -1458,7 +1686,6 @@ function RombelAssignmentsView(props: {
   removeError: string | null;
   removingId: number | null;
   onChangeView: (view: AssignmentView) => void;
-  onTabChange: (tab: StaffTab) => void;
   onModal: (modal: AssignModal) => void;
   onUnassign: (item: MasterData['assignments'][number]) => void;
 }) {
@@ -1494,76 +1721,23 @@ function RombelAssignmentsView(props: {
     : [];
   return (
     <div className="space-y-6">
-      <section className="space-y-4">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <div className="mb-1.5 flex items-center gap-2">
-              <span className="font-eyebrow text-eyebrow text-pine-deep uppercase">
-                Master Data &amp; Rombel
-              </span>
-              <span className="text-border-control">•</span>
-              <span className="font-eyebrow text-eyebrow text-text-muted uppercase">
-                Data Guru &amp; PTK
-              </span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg text-text-primary">
-              Master Data Guru &amp; Pegawai
-            </h1>
-            <p className="mt-1 font-label-md text-label-md text-text-muted">
-              Kelola identitas personel sekolah, status kepegawaian, dan penugasan akademik secara
-              terpadu.
-            </p>
-          </div>
-          {missingCount > 0 ? (
-            <div className="flex items-center gap-2.5 rounded-xl border border-amber-gold bg-amber-surface px-4 py-2.5">
-              <MasterIcon className="text-[18px] text-amber-dark" filled name="warning" />
-              <span className="font-label-md text-label-md text-amber-dark">
-                <strong>{missingCount} Rombel</strong> belum memiliki Wali Kelas
-              </span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-pine-light px-4 py-2.5">
-              <MasterIcon className="text-[18px] text-pine-deep" name="check_circle" />
-              <span className="font-label-md text-label-md text-pine-deep">
-                Semua {props.data.classes.length} Rombel memiliki Wali Kelas
-              </span>
-            </div>
-          )}
+      {missingCount > 0 ? (
+        <div className="flex items-center gap-2.5 rounded-xl border border-amber-gold bg-amber-surface px-4 py-2.5">
+          <MasterIcon className="text-[18px] text-amber-dark" filled name="warning" />
+          <span className="font-label-md text-label-md text-amber-dark">
+            <strong>{missingCount} Rombel</strong> belum memiliki Wali Kelas
+          </span>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-3">
-          <div
-            aria-label="Workspace Master Data"
-            className="inline-flex rounded-xl border border-border-subtle bg-surface-container p-1"
-            role="tablist"
-          >
-            <button
-              className="flex items-center gap-2 rounded-lg px-4 py-2 font-label-md text-label-md text-text-muted transition-all hover:text-text-primary"
-              onClick={() => {
-                props.onTabChange('direktori');
-              }}
-              type="button"
-            >
-              <MasterIcon className="text-[18px]" name="badge" />
-              <span>Direktori Personel</span>
-            </button>
-            <button
-              aria-selected="true"
-              className="flex items-center gap-2 rounded-lg bg-pine-deep px-4 py-2 font-label-md text-label-md font-semibold text-on-primary shadow-sm"
-              role="tab"
-              type="button"
-            >
-              <MasterIcon className="text-[18px]" filled name="account_tree" />
-              <span>Penugasan Akademik</span>
-            </button>
-          </div>
-          <AssignmentPerspectiveSwitcher
-            onChange={props.onChangeView}
-            order={['guru', 'rombel', 'mapel']}
-            tone="light"
-            view={props.view}
-          />
+      ) : (
+        <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-pine-light px-4 py-2.5">
+          <MasterIcon className="text-[18px] text-pine-deep" name="check_circle" />
+          <span className="font-label-md text-label-md text-pine-deep">
+            Semua {props.data.classes.length} Rombel memiliki Wali Kelas
+          </span>
         </div>
-      </section>
+      )}
+
+      <AssignmentPerspectiveSwitcher onChange={props.onChangeView} view={props.view} />
 
       <section className="ambient-card flex flex-col justify-between gap-4 rounded-[20px] border border-border-subtle bg-surface-card p-4 md:flex-row md:items-center md:p-5">
         <div className="flex flex-wrap items-center gap-2">
@@ -1705,7 +1879,7 @@ function RombelAssignmentsView(props: {
                 type="button"
               >
                 <MasterIcon className="text-[18px]" name="add" />
-                <span>Tambah Guru Pengampu</span>
+                <span>Tambah Penugasan Mapel</span>
               </button>
             </div>
             <div className="divide-y divide-border-subtle">
@@ -1795,7 +1969,6 @@ function MapelAssignmentsView(props: {
   data: MasterData;
   view: AssignmentView;
   onChangeView: (view: AssignmentView) => void;
-  onTabChange: (tab: StaffTab) => void;
   onModal: (modal: AssignModal) => void;
   onExport: () => void;
 }) {
@@ -1856,50 +2029,13 @@ function MapelAssignmentsView(props: {
       (left.klass?.nama_kelas ?? '').localeCompare(right.klass?.nama_kelas ?? '', 'id'),
     );
   return (
-    <div className="space-y-8">
-      <div>
-        <MasterPageHeader
-          actions={
-            <MasterSecondaryButton icon="download" onClick={props.onExport}>
-              Ekspor Matriks
-            </MasterSecondaryButton>
-          }
-          eyebrow="Master Data & Rombel • Data Guru & PTK"
-          eyebrowTone="pine"
-          subtitle="Kelola identitas personel sekolah, status kepegawaian, dan penugasan akademik secara terpadu."
-          title="Master Data Guru & Pegawai"
-        />
-        <div className="mt-6 mb-6 flex flex-wrap items-center gap-2 border-b border-border-subtle pb-4">
-          <button
-            className="rounded-xl px-4 py-2.5 font-label-md text-label-md text-text-muted transition-all hover:bg-pine-light hover:text-pine-deep"
-            onClick={() => {
-              props.onTabChange('direktori');
-            }}
-            type="button"
-          >
-            Direktori Personel
-          </button>
-          <button
-            aria-current="page"
-            className="rounded-xl bg-primary-container px-4 py-2.5 font-label-md text-label-md font-semibold text-on-primary shadow-sm transition-all"
-            type="button"
-          >
-            Penugasan Akademik
-          </button>
-        </div>
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <AssignmentPerspectiveSwitcher
-            onChange={props.onChangeView}
-            order={['guru', 'mapel', 'rombel']}
-            tone="light"
-            view={props.view}
-          />
-          <div className="flex items-center gap-2 font-caption text-caption text-text-muted">
-            <MasterIcon className="text-[16px] text-pine-deep" name="info" />
-            <span>
-              Menampilkan {subjectOptions.length} mata pelajaran aktif pada Kurikulum Merdeka
-            </span>
-          </div>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AssignmentPerspectiveSwitcher onChange={props.onChangeView} view={props.view} />
+        <div className="flex flex-wrap items-center gap-2">
+          <MasterSecondaryButton icon="download" onClick={props.onExport}>
+            Ekspor Matriks
+          </MasterSecondaryButton>
         </div>
       </div>
 
@@ -2232,7 +2368,6 @@ function AssignByView(props: {
   data: MasterData;
   onModal: (modal: AssignModal) => void;
   onRefresh: () => Promise<void>;
-  onTabChange: (tab: StaffTab) => void;
 }) {
   const [view, setView] = useState<AssignmentView>('guru');
   const [guruFilter, setGuruFilter] = useState<TeacherFilter>('all');
@@ -2286,7 +2421,6 @@ function AssignByView(props: {
           }}
           onModal={props.onModal}
           onSearch={setGuruSearch}
-          onTabChange={props.onTabChange}
           removeError={removeError}
           search={guruSearch}
           teacherRows={teacherRows}
@@ -2300,7 +2434,6 @@ function AssignByView(props: {
           data={props.data}
           onChangeView={changeView}
           onModal={props.onModal}
-          onTabChange={props.onTabChange}
           onUnassign={(item) => {
             void removeAssignment(item);
           }}
@@ -2315,7 +2448,6 @@ function AssignByView(props: {
           onChangeView={changeView}
           onExport={exportRows}
           onModal={props.onModal}
-          onTabChange={props.onTabChange}
           view={view}
         />
       ) : null}
@@ -2498,6 +2630,7 @@ export function MasterStaffWorkspace() {
   const [tab, setTab] = useState<StaffTab>('direktori');
   const [detail, setDetail] = useState<MasterStaff | null>(null);
   const [editStaff, setEditStaff] = useState<MasterStaff | null>(null);
+  const [addStaff, setAddStaff] = useState(false);
   const [modal, setModal] = useState<AssignModal>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -2508,6 +2641,13 @@ export function MasterStaffWorkspace() {
     retry: false,
   });
   const { data } = inventory;
+  // shortcut: the tab badge recomputes the unassigned-guru count here instead of lifting it from
+  // AssignByView. Fine for a few hundred staff; hoist into a shared selector if the list grows.
+  const unassignedCount = data
+    ? buildTeacherAssignmentRows(data, activeStaff(data).filter(isGuru)).filter(
+        (row) => row.assignments.length === 0,
+      ).length
+    : 0;
   const closeModal = () => {
     setModal(null);
     setError(null);
@@ -2545,33 +2685,30 @@ export function MasterStaffWorkspace() {
   return (
     <div className="attendly w-full text-body-md text-on-surface">
       <div className="flex w-full flex-col gap-5">
-        {tab === 'direktori' || !data ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle">
-            <div className="flex items-center gap-2">
-              {(
-                [
-                  ['direktori', 'Direktori Personel'],
-                  ['penugasan', 'Penugasan Akademik'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  className={`border-b-2 px-4 py-3 font-label-md text-label-md transition-colors ${
-                    tab === key
-                      ? 'border-pine-deep font-semibold text-pine-deep'
-                      : 'border-transparent text-text-muted hover:text-text-primary'
-                  }`}
-                  key={key}
-                  onClick={() => {
-                    setTab(key);
-                  }}
-                  type="button"
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        <MasterPageHeader
+          actions={
+            <MasterButton
+              icon="person_add"
+              onClick={() => {
+                setAddStaff(true);
+              }}
+            >
+              Tambah Guru
+            </MasterButton>
+          }
+          eyebrow="Guru & Pegawai"
+          eyebrowTone="pine"
+          subtitle="Kelola identitas personel sekolah, status kepegawaian, dan penugasan akademik secara terpadu."
+          title="Master Data Guru & Pegawai"
+        />
+        <StaffTabBar
+          attentionCount={unassignedCount}
+          onTabChange={(next) => {
+            setTab(next);
+            setDetail(null);
+          }}
+          tab={tab}
+        />
         {inventory.isError ? (
           <MasterTableError
             columns={1}
@@ -2604,7 +2741,6 @@ export function MasterStaffWorkspace() {
             onRefresh={async () => {
               await inventory.refetch();
             }}
-            onTabChange={setTab}
           />
         ) : null}
         {!data && inventory.isPending ? (
@@ -2636,6 +2772,16 @@ export function MasterStaffWorkspace() {
               setDetail(updated);
             }}
             staff={editStaff}
+          />
+        ) : null}
+        {addStaff ? (
+          <AddStaffDialog
+            onClose={() => {
+              setAddStaff(false);
+            }}
+            onSaved={async () => {
+              await inventory.refetch();
+            }}
           />
         ) : null}
         {data && modal ? (

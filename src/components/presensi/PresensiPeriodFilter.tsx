@@ -202,7 +202,10 @@ export function PresensiPeriodFilter(props: {
           </span>
           <span className="material-symbols-outlined text-[18px] text-text-muted">expand_more</span>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto p-0">
+        <PopoverContent
+          align="start"
+          className="w-auto border border-border-control bg-surface-card p-0 text-on-surface shadow-xl"
+        >
           <Calendar
             mode="single"
             required
@@ -217,7 +220,7 @@ export function PresensiPeriodFilter(props: {
               props.onDateSelect(date);
               setOpen(false);
             }}
-            className="[--cell-size:--spacing(9)]"
+            className="[--cell-size:--spacing(9)] bg-surface-card text-on-surface"
           />
           <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-3 py-2">
             <span className="font-caption text-caption text-text-muted">

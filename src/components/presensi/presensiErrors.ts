@@ -3,11 +3,13 @@ import { PresensiApiError } from '@/services/presensiApi';
 const ERROR_KEYS = {
   account_disabled: 'error_account_disabled',
   attendance_conflict: 'error_attendance_conflict',
+  conflict: 'error_letter_conflict',
   date_outside_period: 'error_date_outside_period',
   empty_attendances: 'error_empty_attendances',
   empty_attendance_roster: 'error_empty_roster',
   forbidden: 'error_forbidden',
   incomplete_attendance: 'error_incomplete_attendance',
+  invalid_letter: 'error_letter_invalid',
   internal_error: 'error_generic',
   invalid_credentials: 'error_invalid_credentials',
   locked: 'error_locked',

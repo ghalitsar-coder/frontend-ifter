@@ -1,3 +1,4 @@
+import type { LetterRecord } from '@/services/presensiApi';
 import type { DispensationState } from '@/types/presensi';
 
 /**
@@ -9,7 +10,7 @@ export type DispensationLayout = 'record' | 'register' | 'upload';
 /**
  * Absence category the teacher files the dispensation under.
  */
-type DispensationCategory = 'izin' | 'sakit';
+export type DispensationCategory = 'izin' | 'sakit';
 
 /**
  * Values collected by the upload form.
@@ -18,6 +19,7 @@ export type DispensationDraft = {
   category: DispensationCategory;
   document: File | null;
   endDate: string;
+  note: string;
   startDate: string;
 };
 
@@ -36,9 +38,9 @@ export type DispensationEvent =
   | { type: 'ratified' };
 
 /**
- * Rejection threshold the dropzone caption promises: PDF, JPG, PNG at 5 MB.
+ * Rejection threshold the backend enforces: PDF, JPG, PNG up to 2 MiB.
  */
-export const DISPENSATION_FILE_MAX_BYTES = 5 * 1024 * 1024;
+export const DISPENSATION_FILE_MAX_BYTES = 2 * 1024 * 1024;
 
 /**
  * Bytes the upload reader hands over per step, fixed so the progress bar advances
@@ -53,6 +55,7 @@ export const EMPTY_DISPENSATION_DRAFT: DispensationDraft = {
   category: 'izin',
   document: null,
   endDate: '',
+  note: '',
   startDate: '',
 };
 
@@ -211,4 +214,133 @@ export async function readDispensationDocument(options: {
 
   onProgress(100);
   return 'done';
+}
+
+/**
+ * Read a chosen document slice by slice into a base64 string the letter endpoint accepts.
+ * Reports progress in percent and stops when the signal aborts.
+ *
+ * @param options - File, progress sink, and cancel signal.
+ * @returns Base64 content, or null when cancelled.
+ */
+export async function readDispensationBase64(options: {
+  file: File;
+  onProgress?: (percent: number) => void;
+  signal?: AbortSignal;
+}): Promise<string | null> {
+  const { file, onProgress, signal } = options;
+  const chunks: string[] = [];
+  let bytesRead = 0;
+
+  while (bytesRead < file.size) {
+    if (signal?.aborted) {
+      return null;
+    }
+
+    // eslint-disable-next-line no-await-in-loop -- slices must stay in order to keep the base64 bytes intact
+    const slice = await file.slice(bytesRead, bytesRead + READ_SLICE_BYTES).arrayBuffer();
+    let binary = '';
+    for (const byte of new Uint8Array(slice)) {
+      binary += String.fromCodePoint(byte);
+    }
+    chunks.push(binary);
+    bytesRead += slice.byteLength;
+    onProgress?.(Math.min(99, Math.round((bytesRead / file.size) * 100)));
+  }
+
+  onProgress?.(100);
+  return btoa(chunks.join(''));
+}
+
+/**
+ * Parse a YYYY-MM-DD value as a local calendar day, rejecting impossible dates.
+ *
+ * @param value - Date as YYYY-MM-DD.
+ * @returns Local date at midnight, or null when invalid.
+ */
+export function parseDispensationDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+  if (match === null) {
+    return null;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return null;
+  }
+  return date;
+}
+
+/**
+ * Format a local calendar day as the YYYY-MM-DD value the letter API expects.
+ *
+ * @param date - Date to serialize.
+ * @returns ISO calendar date without timezone drift.
+ */
+export function dispensationDateValue(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Format an ISO date for the Indonesian modal labels.
+ *
+ * @param value - Date as YYYY-MM-DD.
+ * @returns Short readable date, or the raw value when unparseable.
+ */
+export function formatDispensationDate(value: string): string {
+  if (value === '') {
+    return '';
+  }
+  const date = parseDispensationDate(value);
+  if (date === null) {
+    return value;
+  }
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
+/**
+ * Count the inclusive calendar days between two ISO dates.
+ *
+ * @param start - First day as YYYY-MM-DD.
+ * @param end - Last day as YYYY-MM-DD.
+ * @returns Positive day count, or zero when either date is invalid or reversed.
+ */
+export function dispensationDurationDays(start: string, end: string): number {
+  const startTime = new Date(`${start}T00:00:00`).getTime();
+  const endTime = new Date(`${end}T00:00:00`).getTime();
+  if (Number.isNaN(startTime) || Number.isNaN(endTime) || endTime < startTime) {
+    return 0;
+  }
+  return Math.round((endTime - startTime) / 86_400_000) + 1;
+}
+
+/**
+ * Pick the most recent approved letter covering a student's session date.
+ *
+ * @param input - Approved letters newest first, student and class ids, and session date.
+ * @returns Matching letter, or null when none covers the date.
+ */
+export function findApprovedLetter(input: {
+  letters: LetterRecord[];
+  studentId: number;
+  classId: number;
+  date: string;
+}): LetterRecord | null {
+  return (
+    input.letters.find(
+      (letter) =>
+        letter.class_id === input.classId &&
+        letter.student_id === input.studentId &&
+        letter.starts_on <= input.date &&
+        input.date <= letter.ends_on,
+    ) ?? null
+  );
 }
